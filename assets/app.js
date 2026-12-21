@@ -53,7 +53,7 @@
 
   function speakEn(text) {
     if (!("speechSynthesis" in window)) {
-      alert("Browser kamu tidak mendukung fitur suara otomatis (TTS). Baca langsung teks bahasa Inggrisnya ya!");
+      alert("Text-to-speech is not supported in this browser. Read the English answer out loud directly!");
       return;
     }
     window.speechSynthesis.cancel();
@@ -108,7 +108,7 @@
               <span class="brand-badge">GROUP 4 • 08:15 WIB</span>
             </a>
             <div class="topbar-right">
-              <div class="progress-pill">Skor: ${stats.correct}/${stats.total}</div>
+              <div class="progress-pill">Score: ${stats.correct}/${stats.total}</div>
               <button type="button" class="menu-toggle" onclick="toggleMobileNav()">☰ Menu</button>
             </div>
           </div>
@@ -129,9 +129,9 @@
           ${next ? `<a class="btn btn-primary" href="${next.href}">${next.label} →</a>` : `<span></span>`}
         </div>
         <div class="mobile-dock">
-          ${prev ? `<a class="btn" href="${prev.href}">← Sebelumnya</a>` : `<a class="btn" href="index.html">🏠 Home</a>`}
-          <a class="btn" style="background:#f59e0b;border-color:#f59e0b;color:#0f172a;" href="wawancara-penguji.html">👨‍🏫 Uji</a>
-          ${next ? `<a class="btn btn-primary" href="${next.href}">Lanjut →</a>` : `<a class="btn btn-primary" href="index.html">🏠 Home</a>`}
+          ${prev ? `<a class="btn" href="${prev.href}">← Back</a>` : `<a class="btn" href="index.html">🏠 Home</a>`}
+          <a class="btn" style="background:#f59e0b;border-color:#f59e0b;color:#0f172a;" href="wawancara-penguji.html?mode=random">🎲 Random</a>
+          ${next ? `<a class="btn btn-primary" href="${next.href}">Next →</a>` : `<a class="btn btn-primary" href="index.html">🏠 Home</a>`}
         </div>
       `;
     }
@@ -142,9 +142,35 @@
     if (el) el.classList.toggle("open");
   };
 
-  // ==================== QUIZ ENGINE (CALM STEPPER OR LIST) ====================
+  // ==================== LIGHTBOX FOR PAPER VISUALS ====================
+  window.openPaperZoom = function (src, title) {
+    let lb = document.getElementById("paper-lightbox");
+    if (!lb) {
+      lb = document.createElement("div");
+      lb.id = "paper-lightbox";
+      lb.className = "lightbox";
+      document.body.appendChild(lb);
+    }
+    lb.style.display = "flex";
+    lb.innerHTML = `
+      <div class="lightbox-bar">
+        <strong style="font-size:13px;">${esc(title)} (Pinch / scroll to zoom)</strong>
+        <button class="btn" style="min-height:34px;padding:4px 12px;" onclick="closePaperZoom()">✕ Close</button>
+      </div>
+      <div class="lightbox-scroll" onclick="if(event.target===this) closePaperZoom()">
+        <img src="${src}" alt="${esc(title)}" />
+      </div>
+    `;
+  };
+  window.closePaperZoom = function () {
+    const lb = document.getElementById("paper-lightbox");
+    if (lb) lb.style.display = "none";
+  };
+
+  // ==================== QUIZ ENGINE ====================
   let quizPos = 0;
   let quizShowAll = false;
+  let quizIndoMap = {};
 
   window.setQuizPos = function (p, cat, mountId) {
     const len = (D.quizzes[cat] || []).length;
@@ -155,6 +181,11 @@
     quizShowAll = !quizShowAll;
     renderQuizMount(cat, mountId);
   };
+  window.toggleQuizIndo = function (key, cat, mountId) {
+    quizIndoMap[key] = !quizIndoMap[key];
+    if (mountId === "master") renderMasterQuiz();
+    else renderQuizMount(cat, mountId);
+  };
 
   window.pickQuizOpt = function (cat, idx, oi, mountId) {
     const key = `${cat}:${idx}`;
@@ -162,11 +193,8 @@
     state.quiz[key] = oi;
     saveState(state);
     renderHeaderFooter();
-    if (mountId === "master") {
-      renderMasterQuiz();
-    } else {
-      renderQuizMount(cat, mountId);
-    }
+    if (mountId === "master") renderMasterQuiz();
+    else renderQuizMount(cat, mountId);
   };
 
   window.resetCatQuiz = function (cat, mountId) {
@@ -179,7 +207,7 @@
   };
 
   window.resetAllProgress = function () {
-    if (!confirm("Reset semua jawaban kuis & riwayat wawancara dari awal?")) return;
+    if (!confirm("Reset all quiz answers and interview progress?")) return;
     state = { quiz: {}, iv: {} };
     saveState(state);
     renderPage();
@@ -191,6 +219,7 @@
     const done = chosen !== undefined;
     const isCorrect = done && chosen === item.ans;
     const total = (D.quizzes[cat] || []).length;
+    const showIndo = !!quizIndoMap[key];
 
     const optsHtml = item.opts.map((opt, oi) => {
       let cls = "opt-btn";
@@ -206,25 +235,29 @@
     let fbHtml = "";
     if (done) {
       const wrongReason = (!isCorrect && item.wrong && item.wrong[chosen])
-        ? `<div class="fb-detail"><strong>Kenapa ${LETTERS[chosen]} salah:</strong> ${esc(item.wrong[chosen])}</div>`
+        ? `<div class="fb-detail"><strong>Why ${LETTERS[chosen]} is wrong:</strong> ${esc(item.wrong[chosen])}</div>`
         : "";
       const trapSummary = isCorrect
         ? item.wrong.map((w, wi) => w ? `<strong>${LETTERS[wi]}:</strong> ${esc(w)}` : "").filter(Boolean).join(" • ")
         : "";
       const trapBlock = trapSummary
-        ? `<div class="fb-detail" style="font-size:12px;color:#475569;"><strong>Jebakan lain:</strong> ${trapSummary}</div>`
+        ? `<div class="fb-detail" style="font-size:12px;color:#475569;"><strong>Other traps:</strong> ${trapSummary}</div>`
+        : "";
+      const indoBtn = item.indoTip
+        ? `<button class="btn" style="min-height:32px;padding:3px 9px;font-size:11.5px;" onclick="toggleQuizIndo('${key}','${cat}','${mountId}')">${showIndo ? "Hide Indo Tip" : "🇮🇩 Quick Indo Clue"}</button>`
         : "";
       const nextBtn = (showNextBtn && idx < total - 1)
-        ? `<div style="margin-top:9px;"><button class="btn btn-primary" onclick="setQuizPos(${idx + 1},'${cat}','${mountId}')">Soal Berikutnya (#${idx + 2}) →</button></div>`
+        ? `<button class="btn btn-primary" style="min-height:34px;padding:4px 12px;font-size:12.5px;" onclick="setQuizPos(${idx + 1},'${cat}','${mountId}')">Next Question (#${idx + 2}) →</button>`
         : "";
 
       fbHtml = `
         <div class="fb-box ${isCorrect ? "ok" : "bad"}">
-          <div><strong>${isCorrect ? "✓ BENAR!" : `✕ SALAH! (Kunci: ${LETTERS[item.ans]})`}</strong></div>
+          <div><strong>${isCorrect ? "✓ CORRECT!" : `✕ WRONG (Answer: ${LETTERS[item.ans]})`}</strong></div>
           ${wrongReason}
-          <div class="fb-detail"><strong>Kenapa ${LETTERS[item.ans]} benar:</strong> ${esc(item.right)}</div>
+          <div class="fb-detail"><strong>Why ${LETTERS[item.ans]} is right:</strong> ${esc(item.right)}</div>
           ${trapBlock}
-          ${nextBtn}
+          ${showIndo ? `<div class="fb-detail" style="font-size:12px;background:#fff;padding:5px 8px;border-radius:6px;margin-top:6px;"><b>Indo:</b> ${esc(item.indoTip)}</div>` : ""}
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">${nextBtn}${indoBtn}</div>
         </div>
       `;
     }
@@ -232,8 +265,8 @@
     return `
       <div class="q-card">
         <div class="q-meta">
-          <span class="pill">${cat === "meth" ? "Metode & Fakta" : "Artikel " + D.articles[cat].num}</span>
-          <span style="color:var(--muted);font-weight:700;">Soal ${idx + 1} / ${total}</span>
+          <span class="pill">${cat === "meth" ? "Methods" : "Article " + D.articles[cat].num}</span>
+          <span style="color:var(--muted);font-weight:700;">Question ${idx + 1} / ${total}</span>
         </div>
         <div class="q-text">${esc(item.q)}</div>
         <div class="opts-grid">${optsHtml}</div>
@@ -268,25 +301,25 @@
         <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:11px;">${dots}</div>
         ${buildQuizCard(cat, quizPos, arr[quizPos], mountId, true)}
         <div style="display:flex;justify-content:space-between;gap:8px;margin-top:8px;">
-          <button class="btn" onclick="setQuizPos(${quizPos - 1},'${cat}','${mountId}')">← Sebelumnya</button>
-          <button class="btn" onclick="setQuizPos(${quizPos + 1},'${cat}','${mountId}')">Selanjutnya →</button>
+          <button class="btn" onclick="setQuizPos(${quizPos - 1},'${cat}','${mountId}')">← Prev</button>
+          <button class="btn" onclick="setQuizPos(${quizPos + 1},'${cat}','${mountId}')">Next →</button>
         </div>
       `;
 
     const ctaNext = (st.answered === st.total && D.articles[cat])
       ? `<div class="box box-accent" style="margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-           <div><b>Kuis Artikel ${D.articles[cat].num} selesai (${st.correct}/${st.total})!</b> Siap dites langsung oleh Mr. Harris?</div>
-           <a class="btn btn-primary" href="wawancara-penguji.html?art=${cat}">👨‍🏫 Uji Wawancara Artikel ${D.articles[cat].num} →</a>
+           <div><b>Article ${D.articles[cat].num} Quiz complete (${st.correct}/${st.total})!</b> Ready for Mr. Harris?</div>
+           <a class="btn btn-primary" href="wawancara-penguji.html?art=${cat}">👨‍🏫 Test Article ${D.articles[cat].num} Oral Exam →</a>
          </div>`
       : "";
 
     el.innerHTML = `
       <div class="card">
         <div class="card-title">
-          <span>📝 Latihan Soal (${st.correct}/${st.total} Benar)</span>
+          <span>📝 Practice Check (${st.correct}/${st.total} Correct)</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn" style="font-size:12px;min-height:34px;padding:4px 10px;" onclick="toggleQuizAll('${cat}','${mountId}')">${quizShowAll ? "Mode 1 Soal" : `Lihat Semua (${arr.length})`}</button>
-            <button class="btn" style="font-size:12px;min-height:34px;padding:4px 10px;" onclick="resetCatQuiz('${cat}','${mountId}')">🔄 Ulangi</button>
+            <button class="btn" style="font-size:12px;min-height:34px;padding:4px 10px;" onclick="toggleQuizAll('${cat}','${mountId}')">${quizShowAll ? "1-by-1 View" : `Show All (${arr.length})`}</button>
+            <button class="btn" style="font-size:12px;min-height:34px;padding:4px 10px;" onclick="resetCatQuiz('${cat}','${mountId}')">🔄 Reset</button>
           </div>
         </div>
         ${bodyHtml}
@@ -295,7 +328,7 @@
     `;
   }
 
-  // ==================== HOME PAGE (MINIMALIST CHOOSER) ====================
+  // ==================== HOME PAGE (MINIMALIST ENGLISH LAUNCHER) ====================
   function renderHome() {
     const app = document.getElementById("page-mount");
     const st = totalQuizStats();
@@ -303,11 +336,11 @@
     const methSt = catStats("meth");
 
     const artTiles = [
-      { key: "art1", href: "artikel-1.html", col: "#1d4ed8", tag: "Artikel 1", title: "Web Jodoh Ta'aruf", hook: "Syari'ah Mate • Skor B2 = 90%" },
-      { key: "art2", href: "artikel-2.html", col: "#0e7490", tag: "Artikel 2", title: "Ruang Ganti 3D AR", hook: "1 Kinect V2 • Error < 10%" },
-      { key: "art5", href: "artikel-5.html", col: "#15803d", tag: "Artikel 5", title: "Pecahan Anak SD", hook: "Kuasi 30 vs 30 • Sig. 0.103" },
-      { key: "art7", href: "artikel-7.html", col: "#6d28d9", tag: "Artikel 7", title: "Payroll Desktop Pabrik", hook: "VB + SQL Server • PPh 21" },
-      { key: "art9", href: "artikel-9.html", col: "#c2410c", tag: "Artikel 9", title: "Web Prodi TI UMY", hook: "Laravel MVC • 22/22 Succeed" }
+      { key: "art1", href: "artikel-1.html", col: "#1d4ed8", tag: "Article 1", title: "Ta'aruf Matchmaking Web", hook: "Syari'ah Mate • B2 = 90%" },
+      { key: "art2", href: "artikel-2.html", col: "#0e7490", tag: "Article 2", title: "3D Virtual Dressing Room", hook: "1 Kinect V2 • Error < 10%" },
+      { key: "art5", href: "artikel-5.html", col: "#15803d", tag: "Article 5", title: "Elementary Fraction App", hook: "Quasi 30 vs 30 • Sig. 0.103" },
+      { key: "art7", href: "artikel-7.html", col: "#6d28d9", tag: "Article 7", title: "Desktop Factory Payroll", hook: "VB + SQL Server • PPh 21" },
+      { key: "art9", href: "artikel-9.html", col: "#c2410c", tag: "Article 9", title: "UMY IT Announcement Web", hook: "Laravel MVC • 22/22 Succeed" }
     ].map(t => {
       const cs = catStats(t.key);
       return `
@@ -320,82 +353,88 @@
             <h3 class="tile-title">${t.title}</h3>
             <p class="tile-hint">${t.hook}</p>
           </div>
-          <div class="tile-cta"><span>Pelajari &amp; Kuis</span><span>→</span></div>
+          <div class="tile-cta"><span>Explain + Visuals + Quiz</span><span>→</span></div>
         </a>
       `;
     }).join("");
 
+    // 6th balanced tile in the grid: Random Topic Roulette!
+    const randomTile = `
+      <a class="tile-card" style="--tile-c:#0f172a;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;" href="wawancara-penguji.html?mode=random">
+        <div class="tile-top">
+          <span class="tile-badge" style="background:#f59e0b;color:#0f172a;">LIVE DRILL</span>
+          <span class="tile-score" style="color:#fbbf24;">25 Prompts</span>
+        </div>
+        <div>
+          <h3 class="tile-title" style="color:#fff;">Random Topic Roulette</h3>
+          <p class="tile-hint" style="color:#cbd5e1;">Any article + any random examiner angle</p>
+        </div>
+        <div class="tile-cta" style="color:#fbbf24;border-top-color:rgba(255,255,255,0.16);"><span>Test Yourself Now</span><span>🎲</span></div>
+      </a>
+    `;
+
     app.innerHTML = `
       <section class="home-welcome">
-        <span class="home-eyebrow">UCP2 • Group 4 • Selasa 08:15 WIB</span>
-        <h1>Mau belajar bagian mana dulu?</h1>
-        <p class="home-sub">Semua materi diringkas santai per halaman supaya gampang dicerna. Mulai dari pengenalan, pilih artikel, lalu tes wawancara.</p>
+        <span class="home-eyebrow">UCP2 • Group 4 • Tue 08:15 WIB</span>
+        <h1>What do you want to master first?</h1>
+        <p class="home-sub">Focus on <strong>explaining in simple English</strong>—each page gives you real paper visuals, key proof, and an examiner drill.</p>
         <div class="home-actions">
           <div class="stat-row">
-            <span class="stat-chip">📝 Kuis: ${st.correct}/${st.total}</span>
-            <span class="stat-chip">🎙️ Wawancara: ${ivDoneCount}/5</span>
+            <span class="stat-chip">📝 Quiz: ${st.correct}/${st.total}</span>
+            <span class="stat-chip">🎙️ Mock Exam: ${ivDoneCount}/5</span>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a class="btn btn-primary" href="aturan-ujian.html">📋 Baca Aturan Main →</a>
-            <button class="btn" onclick="resetAllProgress()" title="Reset progres">↺ Reset</button>
+            <a class="btn btn-primary" href="wawancara-penguji.html?mode=random">🎲 Random Topic Drill</a>
+            <button class="btn" onclick="resetAllProgress()">↺ Reset</button>
           </div>
         </div>
       </section>
 
-      <div class="section-kicker">Langkah 1 • Pemanasan &amp; Pondasi</div>
+      <div class="section-kicker">Step 1 • Briefing &amp; Core Concepts</div>
       <div class="tile-grid">
         <a class="tile-card" style="--tile-c:#0f172a;" href="aturan-ujian.html">
           <div class="tile-top">
-            <span class="tile-badge">Pengenalan</span>
-            <span class="tile-score">3 Menit</span>
+            <span class="tile-badge">Briefing</span>
+            <span class="tile-score">3 Min</span>
           </div>
           <div>
-            <h3 class="tile-title">Alur Ujian &amp; Rumus 4 Menit</h3>
-            <p class="tile-hint">Jadwal Group 4, topik wajib, &amp; trik A-R-E-C</p>
+            <h3 class="tile-title">Exam Rules &amp; 4-Min Pattern</h3>
+            <p class="tile-hint">Group 4 flow, rubric, &amp; A-R-E-C speaking steps</p>
           </div>
-          <div class="tile-cta"><span>Buka Briefing</span><span>→</span></div>
+          <div class="tile-cta"><span>Open Briefing</span><span>→</span></div>
         </a>
 
         <a class="tile-card" style="--tile-c:#0f766e;" href="metode-dan-istilah.html">
           <div class="tile-top">
-            <span class="tile-badge">Pondasi</span>
+            <span class="tile-badge">Foundations</span>
             <span class="tile-score">${methSt.correct}/${methSt.total}</span>
           </div>
           <div>
-            <h3 class="tile-title">Kamus Metode &amp; Fakta vs Opini</h3>
-            <p class="tile-hint">Versi gampang Kuanti, Kuali, Kuasi, Black Box</p>
+            <h3 class="tile-title">Research Methods &amp; Facts vs Opinions</h3>
+            <p class="tile-hint">Quantitative vs Qualitative, Quasi, &amp; Group 4 table</p>
           </div>
-          <div class="tile-cta"><span>Pelajari &amp; Kuis</span><span>→</span></div>
+          <div class="tile-cta"><span>Learn &amp; Quiz</span><span>→</span></div>
         </a>
       </div>
 
-      <div class="section-kicker">Langkah 2 • Pilih Artikel Ujianmu (5 Artikel)</div>
-      <div class="tile-grid">${artTiles}</div>
-
-      <a class="boss-banner" href="wawancara-penguji.html">
-        <div>
-          <span class="pill" style="background:#f59e0b;color:#0f172a;">LANGKAH 3 • SIMULASI AKHIR</span>
-          <h2 style="margin:8px 0 3px;font-size:18px;">👨‍🏫 Simulasi Wawancara Mr. Harris</h2>
-          <p style="margin:0;color:#cbd5e1;font-size:13px;">Cabut gulungan acak, nyalakan timer 4 menit, dan jawab pertanyaan dosen (25 ronde + 48 soal).</p>
-        </div>
-        <span class="btn" style="background:#f59e0b;border-color:#f59e0b;color:#0f172a;">Mulai Wawancara →</span>
-      </a>
+      <div class="section-kicker">Step 2 • Pick Any Article (or Draw a Random Question)</div>
+      <div class="tile-grid">${artTiles}${randomTile}</div>
     `;
   }
 
-  // ==================== BRIEFING / PENGENALAN PAGE ====================
+  // ==================== BRIEFING / RULES PAGE ====================
   function renderBriefingPage() {
     const app = document.getElementById("page-mount");
     const sc = D.schedule;
     app.innerHTML = `
       <div class="hero-banner">
-        <div class="hero-kicker">Pengenalan • Briefing Sebelum Masuk Ruangan</div>
-        <h1>Aturan Main UCP2 &amp; Trik Jawab 4 Menit</h1>
+        <div class="hero-kicker">Briefing • Before Entering Mr. Harris's Room</div>
+        <h1>UCP2 Oral Exam Rules &amp; 4-Minute Speaking Formula</h1>
         <div class="hero-meta">${sc.course} • ${sc.date} • ${sc.group} • ${sc.room}</div>
       </div>
 
       <div class="card">
-        <div class="card-title"><span>1️⃣ Urutan Kejadian di Ruangan Mr. Harris (±10 Menit)</span></div>
+        <div class="card-title"><span>1️⃣ What Happens Inside (~10 Minutes)</span></div>
         ${sc.rules.map((r, i) => `
           <div class="step-item">
             <div class="step-num">${i + 1}</div>
@@ -405,43 +444,43 @@
       </div>
 
       <div class="card">
-        <div class="card-title"><span>2️⃣ Profil Group 4 &amp; Penilaian Dosen</span></div>
+        <div class="card-title"><span>2️⃣ Group 4 Team &amp; Grading Rubric</span></div>
         <div class="grid-2">
           <div class="box box-accent">
-            <div class="box-label">Anggota &amp; Topik Wajib Group 4</div>
+            <div class="box-label">Members &amp; Group 4 Focus Skill</div>
             <p style="margin:4px 0 0;font-size:13.5px;">
-              <b>Anggota:</b> ${sc.members.join(", ")}.<br /><br />
-              <b>Topik Presentasi Group 4:</b> <i>${sc.topic}</i> (siap bedakan fakta angka vs opini penulis!).
+              <b>Members:</b> ${sc.members.join(", ")}.<br /><br />
+              <b>Group 4 Skill:</b> <i>${sc.topic}</i> (separate proven table numbers from author opinions!).
             </p>
           </div>
           <div class="box">
-            <div class="box-label">3 Aspek yang Dinilai (Rubric)</div>
+            <div class="box-label">3 Grading Criteria</div>
             <ul style="margin:4px 0 0 18px;padding:0;font-size:13.5px;">
-              <li><b>Content:</b> Jawaban benar sesuai isi artikel &amp; ada angka bukti.</li>
-              <li><b>Clarity:</b> Penjelasan runtut, tidak muter-muter.</li>
-              <li><b>Vocabulary:</b> Pakai kata kunci tepat (e.g., <i>quasi-experimental, Cosine Similarity, Black Box</i>).</li>
+              <li><b>Content:</b> Accurate facts, method, and real numbers from the paper.</li>
+              <li><b>Clarity:</b> Structured, easy-to-follow spoken explanation.</li>
+              <li><b>Vocabulary:</b> Right keywords (e.g., <i>quasi-experimental, Cosine Similarity, Black Box</i>).</li>
             </ul>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title"><span>3️⃣ Rumus Berdiri 4 Menit: Pola A – R – E – C</span></div>
+        <div class="card-title"><span>3️⃣ 4-Minute Explaining Formula: A – R – E – C</span></div>
         <div class="grid-2">
-          <div class="box" style="border-left:5px solid #1d4ed8;"><b>A — Answer:</b> Langsung jawab inti di kalimat ke-1. <br><i>"Article [X] is about..."</i></div>
-          <div class="box" style="border-left:5px solid #0e7490;"><b>R — Reason:</b> Jelaskan masalah &amp; metodenya. <br><i>"The problem was... They used..."</i></div>
-          <div class="box" style="border-left:5px solid #15803d;"><b>E — Evidence:</b> Sebut 1–2 angka nyata. <br><i>"The result shows 90% / under 10%."</i></div>
-          <div class="box" style="border-left:5px solid #6d28d9;"><b>C — Critique:</b> Tutup dengan 1 kritik tajam. <br><i>"However, a weakness is..."</i></div>
+          <div class="box" style="border-left:5px solid #1d4ed8;"><b>A — Answer First:</b> Name the topic directly. <br><i>"Article [X] is about..."</i></div>
+          <div class="box" style="border-left:5px solid #0e7490;"><b>R — Reason / Method:</b> State the problem &amp; how they built/tested it. <br><i>"The problem was... They used..."</i></div>
+          <div class="box" style="border-left:5px solid #15803d;"><b>E — Evidence:</b> Give 1–2 exact numbers or test outcomes. <br><i>"Table 2 shows... / 22 cases succeeded."</i></div>
+          <div class="box" style="border-left:5px solid #6d28d9;"><b>C — Critique:</b> Close with 1 flaw or Fact vs. Opinion point. <br><i>"However, a weakness is..."</i></div>
         </div>
         <div style="margin-top:14px;display:flex;justify-content:flex-end;">
-          <a class="btn btn-primary" href="metode-dan-istilah.html">Lanjut: Kamus Metode &amp; Fakta vs Opini →</a>
+          <a class="btn btn-primary" href="metode-dan-istilah.html">Next: Research Methods &amp; Facts vs Opinions →</a>
         </div>
       </div>
     `;
   }
 
-  // ==================== PAGE 0: METHODS (3-TAB CALM FLOW) ====================
-  let methTab = "guide"; // "guide" | "table" | "quiz"
+  // ==================== PAGE 0: METHODS (ENGLISH 3-TAB FLOW) ====================
+  let methTab = "guide";
   window.setMethTab = function (t) { methTab = t; renderMethodsPage(); };
 
   function renderMethodsPage() {
@@ -452,82 +491,82 @@
     if (methTab === "guide") {
       panel = `
         <div class="card">
-          <div class="card-title"><span>🧒 Versi Gampang (Analogi SD–SMP)</span></div>
+          <div class="card-title"><span>💡 How to Explain Each Research Method Clearly</span></div>
           <div class="grid-2">
             <div class="box" style="border-left:5px solid #15803d;background:#f0fdf4;">
-              <div class="box-label" style="color:#15803d;">1. Kuantitatif = Main Angka &amp; Hitungan</div>
-              <p style="margin:0;font-size:13.5px;">Ada <b>skor tes, persentase (%), rata-rata, atau hitung SPSS</b>.<br>• <b>Artikel 5</b> paling jelas: tulis <i>"quantitative quasi-experimental method"</i>.<br>• <b>Artikel 2</b> juga menguji angka akurasi (% error 11 pria).</p>
+              <div class="box-label" style="color:#15803d;">1. Quantitative (Numbers &amp; Statistics)</div>
+              <p style="margin:0;font-size:13.5px;">Uses <b>scores, percentages, or SPSS tests</b>.<br>• <b>Article 5:</b> explicitly uses a <i>"quantitative quasi-experimental method"</i>.<br>• <b>Article 2:</b> includes quantitative accuracy checks (% error on 11 males).</p>
             </div>
             <div class="box" style="border-left:5px solid #c2410c;background:#fff7ed;">
-              <div class="box-label" style="color:#c2410c;">2. Kualitatif = Main Cerita &amp; Wawancara</div>
-              <p style="margin:0;font-size:13.5px;">Data berupa <b>wawancara, observasi, atau buku SOP</b> (non-statistik).<br>• Di 5 artikel kita, dipakai hanya di <b>awal mencari masalah</b> (panitia Art. 1, guru/murid Art. 5, SOP Art. 7).</p>
+              <div class="box-label" style="color:#c2410c;">2. Qualitative (Interviews &amp; Observations)</div>
+              <p style="margin:0;font-size:13.5px;">Uses <b>interviews, open feedback, or SOP observation</b> without statistics.<br>• Appears only at the <b>early planning stage</b> (committee meeting Art. 1, school interviews Art. 5, SOP check Art. 7).</p>
             </div>
             <div class="box" style="border-left:5px solid #0e7490;background:#ecfeff;">
-              <div class="box-label" style="color:#0e7490;">3. Kuasi-Eksperimen = Lomba 2 Kelas Asli</div>
-              <p style="margin:0;font-size:13.5px;">Mengadu 2 kelas murid sungguhan (Kelas A pakai app vs Kelas B biasa). Murid sekolah <b>tidak bisa dikontrol 100% seperti bahan lab</b>! (Hanya <b>Artikel 5</b>).</p>
+              <div class="box-label" style="color:#0e7490;">3. Quasi-Experimental (2 Real Classes)</div>
+              <p style="margin:0;font-size:13.5px;">Compares <b>two real school classes</b> (with app vs without app). Called <i>quasi</i> because real students cannot be strictly controlled like lab objects (<b>Article 5 only</b>).</p>
             </div>
             <div class="box" style="border-left:5px solid #1d4ed8;background:#eff6ff;">
               <div class="box-label" style="color:#1d4ed8;">4. System Dev / Prototyping / Black Box</div>
-              <p style="margin:0;font-size:13.5px;">Fokusnya <b>merakit aplikasi</b>.<br>• <b>Prototyping (Art. 9):</b> buat rancangan 7 tahap.<br>• <b>Black Box (Art. 1 &amp; 9):</b> tes pencet tombol/fitur dari luar tanpa buka kodingan.</p>
+              <p style="margin:0;font-size:13.5px;">Focuses on <b>building software</b>.<br>• <b>Prototyping (Art. 9):</b> 7 iterative stages.<br>• <b>Black Box (Art. 1 &amp; 9):</b> testing inputs and buttons from the outside without reading code.</p>
             </div>
           </div>
           <div style="margin-top:12px;display:flex;justify-content:flex-end;">
-            <button class="btn btn-primary" onclick="setMethTab('table')">Lanjut: Tabel Fakta vs Opini →</button>
+            <button class="btn btn-primary" onclick="setMethTab('table')">Next: Fact vs Opinion Table →</button>
           </div>
         </div>
       `;
     } else if (methTab === "table") {
       panel = `
         <div class="card">
-          <div class="card-title"><span>📊 Posisi Metode &amp; Fakta vs Opini (Bekal Group 4)</span></div>
-          <div class="table-hint">← Geser tabel ke samping untuk membaca penuh →</div>
+          <div class="card-title"><span>📊 5 Articles: Method, Verifiable Facts &amp; Author Opinions</span></div>
+          <div class="table-hint">← Swipe table sideways →</div>
           <div class="table-scroll">
           <table>
             <thead>
               <tr>
-                <th>Artikel</th>
-                <th>Metode Utama (Cara Bilang Inggris)</th>
-                <th>FAKTA (Ada Bukti Angka / Data)</th>
-                <th>OPINI / ARGUMEN PENULIS</th>
+                <th>Article</th>
+                <th>How to State the Method</th>
+                <th>FACT (Proven in Tables / Design)</th>
+                <th>OPINION (Unproven Author Claim)</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><b>Art. 1</b></td>
                 <td>System Dev + Cosine Similarity<br><i>"PHP &amp; MySQL with Cosine Similarity &amp; Black Box testing."</i></td>
-                <td>B2 meraih skor tertinggi <b>0.897085 (90%)</b> dibanding B1–B6; ada 18 keyword.</td>
-                <td>Menyebut cocokkan WhatsApp manual lambat tanpa mengukur durasi menitnya.</td>
+                <td>Female B2 scored <b>0.897085 (90%)</b> across 18 keywords in Table 3.</td>
+                <td>Calling manual WhatsApp matching slow without measuring actual minutes.</td>
               </tr>
               <tr>
                 <td><b>Art. 2</b></td>
-                <td>3D System Engineering + Uji % Error<br><i>"Single Kinect V2 tested quantitatively on 11 males."</i></td>
-                <td>Semua rata-rata error pada 11 pria <b>&lt; 10%</b> (2.86% bahu hingga 8.22% lutut).</td>
-                <td>Menilai 1 sensor sudah praktis bagi pembeli online tanpa survei pembeli toko.</td>
+                <td>3D Engineering + % Error Test<br><i>"Single Kinect V2 tested quantitatively on 11 males."</i></td>
+                <td>All average errors across 11 males stayed <b>&lt; 10%</b> (2.86%–8.22%).</td>
+                <td>Claiming online shoppers will love it without surveying buyers.</td>
               </tr>
               <tr>
                 <td><b>Art. 5</b></td>
-                <td><b>Kuantitatif Kuasi-Eksperimen</b><br><i>"Quantitative quasi-experimental method in SPSS."</i></td>
-                <td>Post-test <b>87.00 vs 85.67</b>, Alpha <b>0.870</b>, dan Tabel 2 <b>Sig. = 0.103</b>.</td>
-                <td>Menyebut ajaran langsung membosankan (<i>excessively dull</i>) &amp; klaim unggul meski Sig. &gt; 0.05.</td>
+                <td><b>Quantitative Quasi-Experimental</b><br><i>"Quantitative quasi-experimental method in SPSS."</i></td>
+                <td>Post-test <b>87.00 vs 85.67</b>, Alpha <b>0.870</b>, Table 2 <b>Sig. = 0.103</b>.</td>
+                <td>Calling direct teaching <i>"excessively dull"</i> &amp; claiming significance above 0.05.</td>
               </tr>
               <tr>
                 <td><b>Art. 7</b></td>
-                <td>Case Study &amp; Desktop System Dev<br><i>"Desktop app modeled with UML diagrams."</i></td>
-                <td>Pakai VB + SQL Server, <b>3 aktor Use Case</b>, dan <b>7 tabel Class Diagram</b>.</td>
-                <td>Mengklaim sistem memuaskan user tanpa melampirkan tabel uji atau survei karyawan.</td>
+                <td>Case Study &amp; Desktop System Dev<br><i>"Offline Visual Basic + SQL Server with UML."</i></td>
+                <td>Contains <b>3 Use Case actors</b> and <b>7 database tables</b>.</td>
+                <td>Claiming staff satisfaction and accuracy with zero test table or survey.</td>
               </tr>
               <tr>
                 <td><b>Art. 9</b></td>
-                <td>SDLC Prototyping (7 tahap) + Laravel<br><i>"SDLC Prototyping with 22 functional tests."</i></td>
-                <td>MySQL 12 tabel (<code>info_proditi</code>) &amp; <b>22 dari 22 uji fitur = Succeed</b>.</td>
-                <td>Mengklaim masalah info mahasiswa sudah tuntas tanpa menyurvei mahasiswa/dosen.</td>
+                <td>7-Stage SDLC Prototyping + Laravel<br><i>"Laravel MVC with 22 functional tests."</i></td>
+                <td>12 MySQL tables (<code>info_proditi</code>) &amp; <b>22/22 Admin tests = Succeed</b>.</td>
+                <td>Claiming students are helped without surveying students or lecturers.</td>
               </tr>
             </tbody>
           </table>
           </div>
           <div style="margin-top:12px;display:flex;justify-content:space-between;gap:8px;">
-            <button class="btn" onclick="setMethTab('guide')">← Kamus SD–SMP</button>
-            <button class="btn btn-primary" onclick="setMethTab('quiz')">Siap? Lanjut Kuis 8 Soal →</button>
+            <button class="btn" onclick="setMethTab('guide')">← Methods</button>
+            <button class="btn btn-primary" onclick="setMethTab('quiz')">Test Methods Quiz →</button>
           </div>
         </div>
       `;
@@ -537,15 +576,15 @@
 
     app.innerHTML = `
       <div class="hero-banner">
-        <div class="hero-kicker">Pondasi • Metode Penelitian &amp; Fakta vs Opini</div>
-        <h1>Kamus Santai: Kuanti vs Kuali &amp; Topik Group 4</h1>
-        <div class="hero-meta">Ikuti 3 tab berurutan biar tidak bingung: Kamus → Tabel Perbandingan → Kuis.</div>
+        <div class="hero-kicker">Foundations • Research Methods &amp; Fact vs. Opinion</div>
+        <h1>Methods Guide &amp; Group 4 Evidence Table</h1>
+        <div class="hero-meta">Learn in simple English so you can explain the method and separate facts from opinions automatically.</div>
       </div>
 
       <div class="seg-tabs">
-        <button class="seg-btn ${methTab === "guide" ? "active" : ""}" onclick="setMethTab('guide')">1. Kamus SD–SMP</button>
-        <button class="seg-btn ${methTab === "table" ? "active" : ""}" onclick="setMethTab('table')">2. Tabel 5 Artikel</button>
-        <button class="seg-btn ${methTab === "quiz" ? "active" : ""}" onclick="setMethTab('quiz')">3. Kuis (${st.correct}/${st.total})</button>
+        <button class="seg-btn ${methTab === "guide" ? "active" : ""}" onclick="setMethTab('guide')">1. Methods</button>
+        <button class="seg-btn ${methTab === "table" ? "active" : ""}" onclick="setMethTab('table')">2. Fact vs Opinion</button>
+        <button class="seg-btn ${methTab === "quiz" ? "active" : ""}" onclick="setMethTab('quiz')">3. Quiz (${st.correct}/${st.total})</button>
       </div>
 
       ${panel}
@@ -553,13 +592,24 @@
     if (methTab === "quiz") renderQuizMount("meth", "quiz-mount");
   }
 
-  // ==================== ARTICLE PAGE (CALM 3-TAB FLOW) ====================
-  let artTab = "quick"; // "quick" | "detail" | "quiz"
+  // ==================== ARTICLE PAGE (EXPLAIN FOCUS + REAL PAPER VISUALS + QUIZ) ====================
+  let artTab = "explain"; // "explain" | "visuals" | "quiz"
+  let artVisIdx = 0;
+  let showIndoSummary = false;
+  let showSpeakModel = false;
+
   window.setArtTab = function (t, artKey) {
     artTab = t;
     quizPos = 0;
+    artVisIdx = 0;
     renderArticlePage(artKey);
   };
+  window.setVisPage = function (idx, artKey) {
+    artVisIdx = idx;
+    renderArticlePage(artKey);
+  };
+  window.toggleArtIndo = function (artKey) { showIndoSummary = !showIndoSummary; renderArticlePage(artKey); };
+  window.toggleSpeakModel = function (artKey) { showSpeakModel = !showSpeakModel; renderArticlePage(artKey); };
 
   function renderArticlePage(artKey) {
     const a = D.articles[artKey];
@@ -567,44 +617,41 @@
     const app = document.getElementById("page-mount");
 
     let panel = "";
-    if (artTab === "quick") {
+    if (artTab === "explain") {
       panel = `
         <div class="card box-kid">
-          <div class="box-label" style="color:#a16207;">🧒 Paham dalam 10 Detik (Analogi SD–SMP)</div>
-          <p style="margin:2px 0 0;font-size:14.5px;font-weight:600;color:#1e293b;">${esc(a.kidAnalogy)}</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="box-label" style="color:#a16207;margin:0;">💡 Big Picture (In Plain English)</div>
+            <button class="btn" style="min-height:30px;padding:2px 9px;font-size:11.5px;" onclick="toggleArtIndo('${artKey}')">${showIndoSummary ? "Hide Indo Clue" : "🇮🇩 Indo Clue"}</button>
+          </div>
+          <p style="margin:6px 0 0;font-size:14.5px;font-weight:600;color:#1e293b;">${esc(a.plainEnglish)}</p>
+          ${showIndoSummary ? `<p style="margin:6px 0 0;font-size:12.5px;color:#475569;border-top:1px dashed #eab308;padding-top:6px;"><b>Indo Clue:</b> ${esc(a.indoHint)}</p>` : ""}
         </div>
 
         <div class="card">
-          <div class="grid-2">
+          <div class="card-title"><span>🎯 4-Step Guide to EXPLAIN This Paper Out Loud</span></div>
+          <div class="bp-grid">
+            ${a.explainBlueprint.map(b => `
+              <div class="bp-card">
+                <div class="bp-cue">${esc(b.cue)}</div>
+                <div style="font-size:13px;">${esc(b.say)}</div>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="grid-2" style="margin-top:12px;">
             <div class="box" style="border-left:5px solid #dc2626;background:#fef2f2;">
-              <div class="box-label" style="color:#dc2626;">Masalah Sebelum Sistem Ada</div>
+              <div class="box-label" style="color:#dc2626;">Problem</div>
               <div>${esc(a.problem)}</div>
             </div>
             <div class="box box-accent">
-              <div class="box-label">Ide Pokok / Solusi Utama</div>
+              <div class="box-label">Main Idea / Solution</div>
               <div>${esc(a.mainIdea)}</div>
             </div>
           </div>
 
-          <div class="say-box" style="margin-top:12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-              <strong style="font-size:13px;color:var(--accent);">🗣️ Cara Jawab Singkat Q1 (Tentang Apa &amp; Masalah):</strong>
-              <button class="btn" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="ucpSpeak(UCP_DATA.articles['${artKey}'].sayQ1)">🔊 Suara</button>
-            </div>
-            <div class="say-en">"${esc(a.sayQ1)}"</div>
-            <div class="say-id">Arti: ${esc(a.sayQ1Id)}</div>
-          </div>
-
-          <div style="margin-top:12px;display:flex;justify-content:flex-end;">
-            <button class="btn btn-primary" onclick="setArtTab('detail','${artKey}')">Lanjut: Angka, Metode &amp; Kritik →</button>
-          </div>
-        </div>
-      `;
-    } else if (artTab === "detail") {
-      panel = `
-        <div class="card">
-          <div class="box">
-            <div class="box-label">Metode &amp; Alur Kerja (Method)</div>
+          <div class="box" style="margin-top:10px;">
+            <div class="box-label">Method &amp; Workflow</div>
             <p style="margin:2px 0 6px;font-weight:700;">${esc(a.method)}</p>
             <ul style="margin:0 0 0 18px;padding:0;font-size:13.5px;">
               ${a.steps.map(s => `<li>${esc(s)}</li>`).join("")}
@@ -613,13 +660,13 @@
 
           <div class="grid-2" style="margin-top:10px;">
             <div class="box" style="border-left:5px solid #0891b2;background:#ecfeff;">
-              <div class="box-label" style="color:#0891b2;">Hasil &amp; Angka Kunci</div>
+              <div class="box-label" style="color:#0891b2;">Key Numbers &amp; Results</div>
               <ul style="margin:2px 0 0 18px;padding:0;font-size:13.5px;">
                 ${a.results.map(r => `<li>${esc(r)}</li>`).join("")}
               </ul>
             </div>
             <div class="box box-warn">
-              <div class="box-label" style="color:#b45309;">Kelemahan / Kritik Tajam</div>
+              <div class="box-label" style="color:#b45309;">Weaknesses &amp; Critique</div>
               <ul style="margin:2px 0 0 18px;padding:0;font-size:13.5px;">
                 ${a.flaws.map(f => `<li>${esc(f)}</li>`).join("")}
               </ul>
@@ -627,32 +674,86 @@
           </div>
 
           <div class="box" style="margin-top:10px;border-left:5px solid #0f172a;">
-            <div class="box-label" style="color:#0f172a;">Khusus Group 4: Fakta vs Opini</div>
+            <div class="box-label" style="color:#0f172a;">Group 4 Special: Fact vs. Opinion</div>
             <div style="font-size:13.5px;">
-              <b>✓ Fakta:</b> ${esc(a.factVsOpinion.fact)}<br />
-              <b>⚠ Opini:</b> ${esc(a.factVsOpinion.opinion)}
+              <b>✓ Fact:</b> ${esc(a.factVsOpinion.fact)}<br />
+              <b>⚠ Opinion:</b> ${esc(a.factVsOpinion.opinion)}
             </div>
           </div>
 
           <div style="margin-top:10px;">
-            <div class="box-label">Kosakata Wajib (Vocabulary)</div>
+            <div class="box-label">Key Vocabulary</div>
             <div class="vocab-list">
-              ${a.vocab.map(([en, id]) => `<span class="vocab-chip"><b>${esc(en)}:</b> ${esc(id)}</span>`).join("")}
+              ${a.vocab.map(([en, mean]) => `<span class="vocab-chip"><b>${esc(en)}:</b> ${esc(mean)}</span>`).join("")}
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🗣️ Practice Explaining (No Memorizing Scripts!)</span>
+            <button class="btn" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="toggleSpeakModel('${artKey}')">${showSpeakModel ? "Hide Sample Answers" : "👁️ Compare Sample Answers"}</button>
+          </div>
+          <p style="margin:0 0 6px;font-size:13px;color:var(--muted);">Try writing or saying your own 3-sentence English explanation using the 4 cues above, then compare with the sample:</p>
+          <textarea class="prep-pad" rows="3" placeholder="Practice explaining Article ${a.num} in your own words: What is it? Problem? Method + Number? Weakness?"></textarea>
+          ${showSpeakModel ? `
+            <div class="say-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                <strong style="font-size:12.5px;color:var(--accent);">Sample 1 (Topic &amp; Problem):</strong>
+                <button class="btn" style="min-height:32px;padding:3px 9px;font-size:11.5px;" onclick="ucpSpeak(UCP_DATA.articles['${artKey}'].sayQ1)">🔊 Listen</button>
+              </div>
+              <div class="say-en">"${esc(a.sayQ1)}"</div>
+            </div>
+            <div class="say-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                <strong style="font-size:12.5px;color:var(--accent);">Sample 2 (Method, Numbers &amp; Flaw):</strong>
+                <button class="btn" style="min-height:32px;padding:3px 9px;font-size:11.5px;" onclick="ucpSpeak(UCP_DATA.articles['${artKey}'].sayQ2)">🔊 Listen</button>
+              </div>
+              <div class="say-en">"${esc(a.sayQ2)}"</div>
+            </div>
+          ` : ""}
+          <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary" onclick="setArtTab('visuals','${artKey}')">Next: Real Paper Visuals →</button>
+          </div>
+        </div>
+      `;
+    } else if (artTab === "visuals") {
+      const visuals = a.visuals || [];
+      if (artVisIdx >= visuals.length) artVisIdx = 0;
+      const v = visuals[artVisIdx];
+      const pageBtns = visuals.map((vp, idx) =>
+        `<button class="btn ${idx === artVisIdx ? "btn-primary" : ""}" style="min-height:36px;padding:5px 11px;font-size:12px;" onclick="setVisPage(${idx},'${artKey}')">${esc(vp.label.split("—")[0].trim())}</button>`
+      ).join("");
+
+      panel = `
+        <div class="card">
+          <div class="card-title">
+            <span>📄 Real Paper Breakdown (Exact PDF Proof)</span>
+            <button class="btn" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="openPaperZoom('${v.img}', '${esc(v.label)}')">🔍 Full-Screen Zoom</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">${pageBtns}</div>
+          <p style="margin:0 0 10px;font-size:13px;font-weight:700;color:var(--accent);">${esc(v.label)}</p>
+
+          <div class="paper-grid">
+            <div class="paper-frame">
+              <img class="paper-img" src="${v.img}" alt="${esc(v.label)}" onclick="openPaperZoom('${v.img}', '${esc(v.label)}')" />
+            </div>
+            <div>
+              <div class="box-label" style="margin-bottom:6px;">What Each Highlighted Box Means (Match [1]–[${v.callouts.length}])</div>
+              <div class="callout-list">
+                ${v.callouts.map(c => `
+                  <div class="callout-item" style="--c:${c.color};">
+                    <span class="callout-tag">[${c.num}] ${esc(c.tag)}</span>
+                    <div>${esc(c.text)}</div>
+                  </div>
+                `).join("")}
+              </div>
             </div>
           </div>
 
-          <div class="say-box" style="margin-top:12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-              <strong style="font-size:13px;color:var(--accent);">🗣️ Cara Jawab Q2 (Metode, Hasil &amp; Kelemahan):</strong>
-              <button class="btn" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="ucpSpeak(UCP_DATA.articles['${artKey}'].sayQ2)">🔊 Suara</button>
-            </div>
-            <div class="say-en">"${esc(a.sayQ2)}"</div>
-            <div class="say-id">Arti: ${esc(a.sayQ2Id)}</div>
-          </div>
-
-          <div style="margin-top:12px;display:flex;justify-content:space-between;gap:8px;">
-            <button class="btn" onclick="setArtTab('quick','${artKey}')">← Paham Cepat</button>
-            <button class="btn btn-primary" onclick="setArtTab('quiz','${artKey}')">Lanjut: Kuis 8 Soal →</button>
+          <div style="margin-top:14px;display:flex;justify-content:space-between;gap:8px;">
+            <button class="btn" onclick="setArtTab('explain','${artKey}')">← Core &amp; Explain</button>
+            <button class="btn btn-primary" onclick="setArtTab('quiz','${artKey}')">Next: Take 8-Q Quiz →</button>
           </div>
         </div>
       `;
@@ -662,15 +763,15 @@
 
     app.innerHTML = `
       <div class="hero-banner">
-        <div class="hero-kicker">${a.pageNum} • Artikel ${a.num} • ${esc(a.shortHook)}</div>
+        <div class="hero-kicker">${a.pageNum} • Article ${a.num} • ${esc(a.shortHook)}</div>
         <h1>${esc(a.title)}</h1>
         <div class="hero-meta">${esc(a.authors)} • ${esc(a.place)}</div>
       </div>
 
       <div class="seg-tabs">
-        <button class="seg-btn ${artTab === "quick" ? "active" : ""}" onclick="setArtTab('quick','${artKey}')">💡 1. Paham Cepat</button>
-        <button class="seg-btn ${artTab === "detail" ? "active" : ""}" onclick="setArtTab('detail','${artKey}')">🔍 2. Angka &amp; Kritik</button>
-        <button class="seg-btn ${artTab === "quiz" ? "active" : ""}" onclick="setArtTab('quiz','${artKey}')">📝 3. Kuis (${st.correct}/${st.total})</button>
+        <button class="seg-btn ${artTab === "explain" ? "active" : ""}" onclick="setArtTab('explain','${artKey}')">🎯 1. Explain</button>
+        <button class="seg-btn ${artTab === "visuals" ? "active" : ""}" onclick="setArtTab('visuals','${artKey}')">📄 2. Paper Visuals</button>
+        <button class="seg-btn ${artTab === "quiz" ? "active" : ""}" onclick="setArtTab('quiz','${artKey}')">📝 3. Quiz (${st.correct}/${st.total})</button>
       </div>
 
       ${panel}
@@ -678,13 +779,30 @@
     if (artTab === "quiz") renderQuizMount(artKey, "quiz-mount");
   }
 
-  // ==================== PAGE 6: MR. HARRIS INTERVIEW SIMULATOR ====================
+  // ==================== EXAMINER INTERVIEW + RANDOM TOPIC ROULETTE ====================
   const params = new URLSearchParams(window.location.search);
   const reqArt = params.get("art");
-  let ivMode = "interview"; // "interview" | "master"
+  const reqMode = params.get("mode");
+
+  // Build flat pool of all 25 random topics across 5 articles
+  const ALL_RANDOM = [];
+  Object.entries(D.interviews).forEach(([artKey, rounds]) => {
+    rounds.forEach((r, rIndex) => {
+      ALL_RANDOM.push({ artKey, rIndex, artNum: D.articles[artKey].num, hook: D.articles[artKey].shortHook, color: D.articles[artKey].color, item: r });
+    });
+  });
+
+  let ivMode = (reqMode === "random" || reqMode === "master") ? reqMode : (reqArt ? "interview" : "random");
+  let rndIdx = Math.floor(Math.random() * ALL_RANDOM.length);
+  let rndChoice = undefined;
+  let rndHint = false;
+  let rndIndo = false;
+  let rndStats = { done: 0, ok: 0 };
+
   let ivArt = (reqArt && D.interviews[reqArt]) ? reqArt : "art1";
   let ivRound = 0;
   let ivAnswers = {};
+  let ivIndo = false;
   let showHint = false;
   let timer = { sec: 240, running: false, id: null };
   let masterFilter = "all";
@@ -696,10 +814,34 @@
   }
 
   window.setIvMode = function (m) { ivMode = m; renderInterviewPage(); };
+
+  // Random Topic Roulette handlers
+  window.nextRandomTopic = function () {
+    let next = Math.floor(Math.random() * ALL_RANDOM.length);
+    if (ALL_RANDOM.length > 1 && next === rndIdx) next = (next + 1) % ALL_RANDOM.length;
+    rndIdx = next;
+    rndChoice = undefined;
+    rndHint = false;
+    rndIndo = false;
+    resetTimer();
+    renderInterviewPage();
+  };
+  window.pickRandomOpt = function (oi) {
+    if (rndChoice !== undefined) return;
+    rndChoice = oi;
+    rndStats.done++;
+    if (oi === ALL_RANDOM[rndIdx].item.ans) rndStats.ok++;
+    renderInterviewPage();
+  };
+  window.toggleRndHint = function () { rndHint = !rndHint; renderInterviewPage(); };
+  window.toggleRndIndo = function () { rndIndo = !rndIndo; renderInterviewPage(); };
+
+  // Full 5-round per-article interview handlers
   window.selectIvArt = function (k) {
     ivArt = k;
     ivRound = 0;
     ivAnswers = {};
+    ivIndo = false;
     showHint = false;
     resetTimer();
     renderInterviewPage();
@@ -736,13 +878,13 @@
   }
   window.resetIvTimer = function () { resetTimer(); renderInterviewPage(); };
   window.toggleHint = function () { showHint = !showHint; renderInterviewPage(); };
+  window.toggleIvIndo = function () { ivIndo = !ivIndo; renderInterviewPage(); };
 
   window.answerInterview = function (oi) {
     if (ivAnswers[ivRound] !== undefined) return;
     ivAnswers[ivRound] = oi;
     const rounds = D.interviews[ivArt];
-    const doneAll = Object.keys(ivAnswers).length === rounds.length;
-    if (doneAll) {
+    if (Object.keys(ivAnswers).length === rounds.length) {
       let score = 0;
       rounds.forEach((r, idx) => { if (ivAnswers[idx] === r.ans) score++; });
       state.iv[ivArt] = { score, total: rounds.length, completed: score >= 4 };
@@ -751,16 +893,98 @@
     }
     renderInterviewPage();
   };
-  window.setIvRound = function (r) { ivRound = r; renderInterviewPage(); };
-  window.restartIv = function () { ivRound = 0; ivAnswers = {}; renderInterviewPage(); };
+  window.setIvRound = function (r) { ivRound = r; ivIndo = false; renderInterviewPage(); };
+  window.restartIv = function () { ivRound = 0; ivAnswers = {}; ivIndo = false; renderInterviewPage(); };
   window.setMasterFilter = function (f) { masterFilter = f; renderMasterQuiz(); };
+
+  function renderRandomMode(stage) {
+    const pick = ALL_RANDOM[rndIdx];
+    const cur = pick.item;
+    const art = D.articles[pick.artKey];
+
+    const optsHtml = cur.opts.map((opt, oi) => {
+      let cls = "opt-btn";
+      let mark = "";
+      if (rndChoice !== undefined) {
+        if (oi === cur.ans) { cls += " right"; mark = " ✓"; }
+        else if (oi === rndChoice) { cls += " wrong"; mark = " ✕"; }
+        else { cls += " dim"; }
+      }
+      return `<button class="${cls}" ${rndChoice !== undefined ? "disabled" : ""} onclick="pickRandomOpt(${oi})"><strong>${LETTERS[oi]}.</strong> ${esc(opt)}${mark}</button>`;
+    }).join("");
+
+    let fbHtml = "";
+    if (rndChoice !== undefined) {
+      const ok = rndChoice === cur.ans;
+      const wrongWhy = !ok && cur.expWrong[rndChoice]
+        ? `<div class="fb-detail"><strong>Why ${LETTERS[rndChoice]} is wrong:</strong> ${esc(cur.expWrong[rndChoice])}</div>`
+        : "";
+      fbHtml = `
+        <div class="fb-box ${ok ? "ok" : "bad"}">
+          <div><strong>👨‍🏫 Mr. Harris:</strong> "${esc(ok ? cur.praise : cur.scold)}"</div>
+          ${wrongWhy}
+          <div class="fb-detail"><strong>Key Explanation (${LETTERS[cur.ans]}):</strong> ${esc(cur.expRight)}</div>
+          ${rndIndo ? `<div class="fb-detail" style="font-size:12px;background:#fff;padding:5px 8px;border-radius:6px;margin-top:6px;"><b>Indo:</b> ${esc(cur.indoTip)}</div>` : ""}
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="nextRandomTopic()">🎲 Next Random Question →</button>
+            <button class="btn" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="ucpSpeak(UCP_DATA.interviews['${pick.artKey}'][${pick.rIndex}].opts[${cur.ans}])">🔊 Listen Model</button>
+            <button class="btn" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="toggleRndIndo()">${rndIndo ? "Hide Indo" : "🇮🇩 Indo Clue"}</button>
+            <a class="btn" style="min-height:34px;padding:4px 10px;font-size:12px;" href="${D.nav.find(n => n.id === pick.artKey).href}">📄 See Paper Visuals</a>
+          </div>
+        </div>
+      `;
+    }
+
+    stage.innerHTML = `
+      <div class="card">
+        <div class="card-title">
+          <span>🎲 Random Topic Roulette (Score: ${rndStats.ok}/${rndStats.done})</span>
+          <button class="btn btn-primary" onclick="nextRandomTopic()">🎲 Draw New Random Topic</button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="box" style="border-left:5px solid ${pick.color};background:#f8fafc;">
+            <span class="pill" style="background:${pick.color};">Drawn: Article ${pick.artNum} • ${esc(cur.stage)}</span>
+            <div style="font-weight:800;font-size:15px;margin-top:6px;">${esc(art.shortHook)}</div>
+            <textarea class="prep-pad" rows="2" placeholder="Practice outlining your spoken explanation (A-R-E-C)..."></textarea>
+            <button class="btn" style="margin-top:6px;min-height:34px;padding:4px 10px;font-size:12px;" onclick="toggleRndHint()">${rndHint ? "🙈 Hide Cue" : "💡 Need Keywords?"}</button>
+            ${rndHint ? `<div style="margin-top:6px;font-size:12.5px;background:#fff;padding:7px;border-radius:7px;border:1px solid var(--border);">${art.explainBlueprint.map(b => `<b>${esc(b.cue)}:</b> ${esc(b.say)}`).join("<br>")}</div>` : ""}
+          </div>
+
+          <div class="box" style="text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;">
+            <div class="box-label">Optional 4-Min Exam Clock</div>
+            <div id="timer-face" class="timer-face" style="color:${timer.sec === 0 ? "var(--bad)" : "var(--accent)"};">${fmtTime(timer.sec)}</div>
+            <div style="display:flex;gap:8px;margin-top:6px;">
+              <button class="btn btn-primary" onclick="toggleTimer()">${timer.running ? "⏸ Pause" : "▶ Start 4:00"}</button>
+              <button class="btn" onclick="resetIvTimer()">↺ Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="examiner-bubble">
+          <div class="avatar">MH</div>
+          <div style="flex:1;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:11.5px;font-weight:800;color:#fbbf24;text-transform:uppercase;">Mr. Harris • Random Topic (${esc(cur.stage)})</span>
+              <button class="btn" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.25);min-height:34px;padding:4px 10px;font-size:12px;" onclick="ucpSpeak(UCP_DATA.interviews['${pick.artKey}'][${pick.rIndex}].prompt)">🔊 Read Aloud</button>
+            </div>
+            <div style="font-size:15.5px;font-weight:700;margin-top:4px;line-height:1.4;">"${esc(cur.prompt)}"</div>
+          </div>
+        </div>
+
+        <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:7px;">Choose the best English explanation:</div>
+        <div class="opts-grid">${optsHtml}</div>
+        ${fbHtml}
+      </div>
+    `;
+  }
 
   function renderMasterQuiz() {
     const mount = document.getElementById("iv-stage");
     if (!mount) return;
     const cats = [
-      ["all", "Semua (48)"],
-      ["meth", "Metode (8)"],
+      ["all", "All (48)"],
+      ["meth", "Methods (8)"],
       ["art1", "Art 1 (8)"],
       ["art2", "Art 2 (8)"],
       ["art5", "Art 5 (8)"],
@@ -777,8 +1001,8 @@
     mount.innerHTML = `
       <div class="card">
         <div class="card-title">
-          <span>📝 Master Bank 48 Soal Pilihan Ganda</span>
-          <span style="font-family:monospace;font-weight:800;color:var(--primary);">Benar: ${st.correct}/${st.total}</span>
+          <span>📝 Master Question Bank (48 MCQs)</span>
+          <span style="font-family:monospace;font-weight:800;color:var(--primary);">Score: ${st.correct}/${st.total}</span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
           ${cats.map(([k, lbl]) => `<button class="btn ${masterFilter === k ? "btn-primary" : ""}" style="min-height:36px;padding:5px 11px;font-size:12.5px;" onclick="setMasterFilter('${k}')">${lbl}</button>`).join("")}
@@ -800,25 +1024,30 @@
 
     app.innerHTML = `
       <div class="hero-banner">
-        <div class="hero-kicker">Simulasi Akhir • Ujian Lisan UCP2</div>
-        <h1>👨‍🏫 Wawancara Mr. Harris &amp; Bank 48 Soal</h1>
-        <div class="hero-meta">Cabut gulungan artikel, nyalakan timer 4 menit, dan hadapi 5 pertanyaan beruntun dari penguji.</div>
+        <div class="hero-kicker">Final Drill • UCP2 Oral Exam Simulator</div>
+        <h1>👨‍🏫 Mr. Harris Examiner &amp; Random Topic Roulette</h1>
+        <div class="hero-meta">Practice random topics just like tomorrow morning—focus on clear spoken explanations, never memorized translation.</div>
       </div>
 
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
-        <button class="btn ${ivMode === "interview" ? "btn-primary" : ""}" onclick="setIvMode('interview')">🎙️ Mode Wawancara Mr. Harris</button>
-        <button class="btn ${ivMode === "master" ? "btn-primary" : ""}" onclick="setIvMode('master')">📝 Bank Gabungan 48 Soal</button>
+      <div class="seg-tabs">
+        <button class="seg-btn ${ivMode === "random" ? "active" : ""}" onclick="setIvMode('random')">🎲 Random Topic</button>
+        <button class="seg-btn ${ivMode === "interview" ? "active" : ""}" onclick="setIvMode('interview')">🎙️ Full 5-Round/Art</button>
+        <button class="seg-btn ${ivMode === "master" ? "active" : ""}" onclick="setIvMode('master')">📝 All 48 MCQs</button>
       </div>
 
       <div id="iv-stage"></div>
     `;
 
+    const stage = document.getElementById("iv-stage");
+    if (ivMode === "random") {
+      renderRandomMode(stage);
+      return;
+    }
     if (ivMode === "master") {
       renderMasterQuiz();
       return;
     }
 
-    const stage = document.getElementById("iv-stage");
     const artBtns = Object.keys(D.interviews).map(k => {
       const art = D.articles[k];
       const badge = state.iv[k] ? ` (${state.iv[k].score}/5)` : "";
@@ -840,21 +1069,23 @@
     if (chosen !== undefined) {
       const ok = chosen === cur.ans;
       const wrongWhy = !ok && cur.expWrong[chosen]
-        ? `<div class="fb-detail"><strong>Kenapa jawabanmu (${LETTERS[chosen]}) salah:</strong> ${esc(cur.expWrong[chosen])}</div>`
+        ? `<div class="fb-detail"><strong>Why ${LETTERS[chosen]} is wrong:</strong> ${esc(cur.expWrong[chosen])}</div>`
         : "";
       reactionHtml = `
         <div class="fb-box ${ok ? "ok" : "bad"}">
-          <div><strong>👨‍🏫 Mr. Harris says:</strong> "${esc(ok ? cur.praise : cur.scold)}"</div>
+          <div><strong>👨‍🏫 Mr. Harris:</strong> "${esc(ok ? cur.praise : cur.scold)}"</div>
           ${wrongWhy}
-          <div class="fb-detail"><strong>Penjelasan Lengkap (${LETTERS[cur.ans]} Benar):</strong> ${esc(cur.expRight)}</div>
+          <div class="fb-detail"><strong>Explanation (${LETTERS[cur.ans]}):</strong> ${esc(cur.expRight)}</div>
+          ${ivIndo ? `<div class="fb-detail" style="font-size:12px;background:#fff;padding:5px 8px;border-radius:6px;margin-top:6px;"><b>Indo:</b> ${esc(cur.indoTip)}</div>` : ""}
           <div class="rubric-row">
-            <span class="rubric-chip">Content: ${ok ? "Tepat ✓" : "Salah ✕"}</span>
-            <span class="rubric-chip">Clarity: ${ok ? "Jelas ✓" : "Kurang Fokus ✕"}</span>
-            <span class="rubric-chip">Vocabulary: ${ok ? "Tepat ✓" : "Perbaiki Istilah"}</span>
+            <span class="rubric-chip">Content: ${ok ? "Accurate ✓" : "Missed ✕"}</span>
+            <span class="rubric-chip">Clarity: ${ok ? "Clear ✓" : "Confused ✕"}</span>
+            <span class="rubric-chip">Vocabulary: ${ok ? "Strong ✓" : "Review Terms"}</span>
           </div>
           <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-            ${ivRound < rounds.length - 1 ? `<button class="btn btn-primary" onclick="setIvRound(${ivRound + 1})">Lanjut Ronde #${ivRound + 2} →</button>` : ""}
-            <button class="btn" onclick="ucpSpeak(UCP_DATA.interviews['${ivArt}'][${ivRound}].opts[${cur.ans}])">🔊 Dengar Jawaban Benar</button>
+            ${ivRound < rounds.length - 1 ? `<button class="btn btn-primary" onclick="setIvRound(${ivRound + 1})">Next Round #${ivRound + 2} →</button>` : ""}
+            <button class="btn" onclick="ucpSpeak(UCP_DATA.interviews['${ivArt}'][${ivRound}].opts[${cur.ans}])">🔊 Listen Answer</button>
+            <button class="btn" onclick="toggleIvIndo()">${ivIndo ? "Hide Indo" : "🇮🇩 Indo Clue"}</button>
           </div>
         </div>
       `;
@@ -863,18 +1094,18 @@
     const summaryCard = allFinished ? `
       <div class="card" style="border:2px solid ${rightCount >= 4 ? "var(--ok)" : "var(--bad)"};background:${rightCount >= 4 ? "#f0fdf4" : "#fef2f2"};">
         <div class="card-title">
-          <span>🏁 Hasil Wawancara Artikel ${a.num}: ${rightCount} / ${rounds.length}</span>
-          <span>${rightCount >= 4 ? "✅ SIAP TAMPIL!" : "⚠️ ULANGI LAGI!"}</span>
+          <span>🏁 Article ${a.num} Result: ${rightCount} / ${rounds.length}</span>
+          <span>${rightCount >= 4 ? "✅ EXAM READY!" : "⚠️ REVIEW & RETRY"}</span>
         </div>
         <p style="margin:0 0 10px;font-size:13.5px;">
           ${rightCount >= 4
-            ? `Mantap! Kamu menguasai topik, metode, angka kunci, kelemahan, dan Fakta vs Opini untuk Artikel ${a.num}.`
-            : `Skormu masih ${rightCount}/5. Baca tab Angka & Kritik sebentar lalu ulangi artikel ini!`}
+            ? `Solid job! You explained Article ${a.num}'s topic, method, proof, flaws, and Fact vs. Opinion clearly.`
+            : `Score is ${rightCount}/5. Review Article ${a.num}'s paper visuals and key numbers, then retry.`}
         </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="drawRandomScroll()">🎲 Cabut Gulungan Lain</button>
-          <button class="btn" onclick="restartIv()">🔄 Ulangi Art ${a.num}</button>
-          <a class="btn" href="${D.nav.find(n => n.id === ivArt).href}">📖 Buka Ringkasan</a>
+          <button class="btn btn-primary" onclick="drawRandomScroll()">🎲 Draw Another Scroll</button>
+          <button class="btn" onclick="restartIv()">🔄 Retry Art ${a.num}</button>
+          <a class="btn" href="${D.nav.find(n => n.id === ivArt).href}">📄 Paper Visuals</a>
         </div>
       </div>
     ` : "";
@@ -882,26 +1113,26 @@
     stage.innerHTML = `
       <div class="card">
         <div class="card-title">
-          <span>1️⃣ Cabut Gulungan &amp; Timer 4 Menit</span>
-          <button class="btn btn-primary" onclick="drawRandomScroll()">🎲 Cabut Acak!</button>
+          <span>1️⃣ Draw Scroll &amp; 4-Minute Timer</span>
+          <button class="btn btn-primary" onclick="drawRandomScroll()">🎲 Draw Random Scroll</button>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">${artBtns}</div>
 
         <div class="grid-2">
           <div class="box box-accent">
-            <div class="box-label">Terpilih: Artikel ${a.num}</div>
+            <div class="box-label">Selected: Article ${a.num}</div>
             <div style="font-weight:800;font-size:15px;">${esc(a.shortHook)}</div>
             <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">${esc(a.title)}</div>
-            <textarea class="prep-pad" rows="2" placeholder="Catatan cepat 4 menitmu (A-R-E-C)..."></textarea>
-            <button class="btn" style="margin-top:6px;font-size:12px;" onclick="toggleHint()">${showHint ? "🙈 Tutup Contekan" : "💡 Intip Kata Kunci"}</button>
-            ${showHint ? `<div style="margin-top:6px;font-size:12.5px;background:#fff;padding:8px;border-radius:7px;border:1px solid var(--border);"><b>Problem:</b> ${esc(a.problem)}<br><b>Method:</b> ${esc(a.method)}<br><b>Results:</b> ${esc(a.results.join(" | "))}</div>` : ""}
+            <textarea class="prep-pad" rows="2" placeholder="4-minute speaking notes (A-R-E-C)..."></textarea>
+            <button class="btn" style="margin-top:6px;font-size:12px;" onclick="toggleHint()">${showHint ? "🙈 Hide Cue" : "💡 Keyword Cues"}</button>
+            ${showHint ? `<div style="margin-top:6px;font-size:12.5px;background:#fff;padding:8px;border-radius:7px;border:1px solid var(--border);">${a.explainBlueprint.map(b => `<b>${esc(b.cue)}:</b> ${esc(b.say)}`).join("<br>")}</div>` : ""}
           </div>
 
           <div class="box" style="text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;">
-            <div class="box-label">Timer Berpikir (4 Menit)</div>
+            <div class="box-label">4-Minute Exam Clock</div>
             <div id="timer-face" class="timer-face" style="color:${timer.sec === 0 ? "var(--bad)" : "var(--accent)"};">${fmtTime(timer.sec)}</div>
             <div style="display:flex;gap:8px;margin-top:6px;">
-              <button class="btn btn-primary" onclick="toggleTimer()">${timer.running ? "⏸ Pause" : "▶ Mulai"}</button>
+              <button class="btn btn-primary" onclick="toggleTimer()">${timer.running ? "⏸ Pause" : "▶ Start"}</button>
               <button class="btn" onclick="resetIvTimer()">↺ Reset</button>
             </div>
           </div>
@@ -912,7 +1143,7 @@
 
       <div class="card">
         <div class="card-title">
-          <span>2️⃣ Tanya-Jawab Penguji (${rightCount}/${answeredCount})</span>
+          <span>2️⃣ Examiner Interview (${rightCount}/${answeredCount})</span>
           <div style="display:flex;gap:5px;flex-wrap:wrap;">
             ${rounds.map((_, r) => {
               const ansd = ivAnswers[r] !== undefined;
@@ -928,13 +1159,13 @@
           <div style="flex:1;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
               <span style="font-size:11.5px;font-weight:800;color:#fbbf24;text-transform:uppercase;">Mr. Harris • ${esc(cur.stage)} (${ivRound + 1}/5)</span>
-              <button class="btn" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.25);min-height:34px;padding:4px 10px;font-size:12px;" onclick="ucpSpeak(UCP_DATA.interviews['${ivArt}'][${ivRound}].prompt)">🔊 Bacakan</button>
+              <button class="btn" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.25);min-height:34px;padding:4px 10px;font-size:12px;" onclick="ucpSpeak(UCP_DATA.interviews['${ivArt}'][${ivRound}].prompt)">🔊 Read</button>
             </div>
             <div style="font-size:15.5px;font-weight:700;margin-top:4px;line-height:1.4;">"${esc(cur.prompt)}"</div>
           </div>
         </div>
 
-        <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:7px;">Pilih jawaban bahasa Inggrismu:</div>
+        <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:7px;">Choose the best English response:</div>
         <div class="opts-grid">${optsHtml}</div>
         ${reactionHtml}
       </div>
