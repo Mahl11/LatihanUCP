@@ -3,8 +3,9 @@
 Mobile-first interactive study portal & Mr. Harris Oral Exam Simulator built for TI507 Group 4 (iPhone 15 & Desktop ready).
 
 ## Pages
-- `index.html` — Home, Exam Schedule, & Progress Tracker
-- `metode-dan-istilah.html` — Page 0: Beginner Research Methods & Fact vs. Opinion + 8 MCQs
+- `index.html` — Minimalist Landing & Study Chooser
+- `aturan-ujian.html` — Exam Rules, Group 4 Profile, & 4-Minute A-R-E-C Formula
+- `metode-dan-istilah.html` — Methods & Fact vs. Opinion (3-tab guide + 8 MCQs)
 - `artikel-1.html` — Page 1: Article 1 (Ta'aruf Web / Cosine Similarity) + 8 MCQs
 - `artikel-2.html` — Page 2: Article 2 (3D AR Virtual Dressing Room / Kinect V2) + 8 MCQs
 - `artikel-5.html` — Page 3: Article 5 (Fraction CAI + CPA App / Quasi-Experiment) + 8 MCQs

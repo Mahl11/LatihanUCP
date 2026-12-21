@@ -23,13 +23,14 @@ window.UCP_DATA = {
 
   nav: [
     { id: "home", href: "index.html", label: "🏠 Home", theme: "slate" },
-    { id: "meth", href: "metode-dan-istilah.html", label: "📖 0. Metode & Fakta", theme: "teal" },
-    { id: "art1", href: "artikel-1.html", label: "🔵 1. Artikel 1", theme: "blue" },
-    { id: "art2", href: "artikel-2.html", label: "🩵 2. Artikel 2", theme: "cyan" },
-    { id: "art5", href: "artikel-5.html", label: "🟢 3. Artikel 5", theme: "green" },
-    { id: "art7", href: "artikel-7.html", label: "🟣 4. Artikel 7", theme: "purple" },
-    { id: "art9", href: "artikel-9.html", label: "🟠 5. Artikel 9", theme: "orange" },
-    { id: "interview", href: "wawancara-penguji.html", label: "👨‍🏫 6. Wawancara Penguji", theme: "slate" }
+    { id: "brief", href: "aturan-ujian.html", label: "📋 Aturan", theme: "slate" },
+    { id: "meth", href: "metode-dan-istilah.html", label: "📖 Metode", theme: "teal" },
+    { id: "art1", href: "artikel-1.html", label: "🔵 Art 1", theme: "blue" },
+    { id: "art2", href: "artikel-2.html", label: "🩵 Art 2", theme: "cyan" },
+    { id: "art5", href: "artikel-5.html", label: "🟢 Art 5", theme: "green" },
+    { id: "art7", href: "artikel-7.html", label: "🟣 Art 7", theme: "purple" },
+    { id: "art9", href: "artikel-9.html", label: "🟠 Art 9", theme: "orange" },
+    { id: "interview", href: "wawancara-penguji.html", label: "👨‍🏫 Wawancara", theme: "slate" }
   ],
 
   articles: {
