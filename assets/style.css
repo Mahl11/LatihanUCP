@@ -187,7 +187,7 @@ body[data-theme="teal"]   { --accent: #0f766e; --accent-bg: #f0fdfa; --accent-bd
   flex-wrap: wrap;
 }
 
-.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 11px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)); gap: 11px; }
 .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; }
 .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); gap: 10px; }
 
@@ -771,6 +771,27 @@ textarea.prep-pad {
   padding: 5px;
   border-radius: 12px;
   margin-bottom: 14px;
+}
+.seg-tabs.two-col {
+  grid-template-columns: repeat(2, 1fr);
+}
+.callout-id {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.callout-say {
+  margin-top: 6px;
+  padding: 6px 8px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--c, #0f172a);
+  border-radius: 6px;
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 .seg-btn {
   border: 0;
