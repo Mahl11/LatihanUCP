@@ -61,6 +61,15 @@
   }
   window.ucpSpeak = speakEn;
 
+  window.ucpSpeakQuiz = function (cat, idx) {
+    const item = (D.quizzes[cat] || [])[idx];
+    if (!item) return;
+    let txt = item.right && item.right.startsWith("Say it:")
+      ? item.right.replace(/^Say it:\s*['"]?|['"]$/g, "")
+      : item.opts[item.ans];
+    speakEn(txt);
+  };
+
   function totalQuizStats() {
     let total = 0, answered = 0, correct = 0;
     Object.entries(D.quizzes).forEach(([cat, arr]) => {
@@ -231,8 +240,14 @@
         ? `<div class="fb-detail" style="font-size:12.5px;color:#334155;"><strong>Penjelasan Indo:</strong> ${esc(item.indoTip)}</div>`
         : "";
       const nextBtn = nextHandler
-        ? `<div style="margin-top:8px;"><button class="btn btn-primary" style="min-height:34px;padding:4px 12px;font-size:12.5px;" onclick="${nextHandler}">Next Question →</button></div>`
+        ? `<button class="btn btn-primary" style="min-height:34px;padding:4px 12px;font-size:12.5px;" onclick="${nextHandler}">Next Question →</button>`
         : "";
+      const actionBar = `
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn" style="min-height:34px;padding:4px 12px;font-size:12.5px;" onclick="ucpSpeakQuiz('${cat}',${idx})">🔊 Listen Answer</button>
+          ${nextBtn}
+        </div>
+      `;
 
       fbHtml = `
         <div class="fb-box ${isCorrect ? "ok" : "bad"}">
@@ -240,7 +255,7 @@
           ${wrongReason}
           <div class="fb-detail"><strong>Why ${LETTERS[item.ans]} is right:</strong> ${esc(item.right)}</div>
           ${indoLine}
-          ${nextBtn}
+          ${actionBar}
         </div>
       `;
     }
