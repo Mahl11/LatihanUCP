@@ -246,13 +246,23 @@
     }
 
     const catTag = cat === "meth" ? "Methods" : `Article ${D.articles[cat].num}`;
+    const imgHtml = item.img ? `
+      <div class="q-visual-wrap">
+        <div class="q-visual-bar">
+          <span>📷 Real Paper Spot-Check (Bagian Asli Paper)</span>
+          <span>Tap image to zoom 🔍</span>
+        </div>
+        <img class="q-visual-img" src="${item.img}" loading="lazy" alt="${esc(catTag)} question #${idx + 1}" onclick="openPaperZoom('${item.img}','${esc(catTag)} • Question #${idx + 1}')" />
+      </div>
+    ` : "";
     return `
       <div class="q-card">
         <div class="q-meta">
-          <span class="pill" style="background:${cat === "meth" ? "#0f766e" : D.articles[cat].color};">${catTag}</span>
+          <span class="pill" style="background:${cat === "meth" ? "#0f766e" : D.articles[cat].color};">${catTag}${item.img ? " • 📷 Visual" : ""}</span>
           <span style="color:var(--muted);font-weight:700;">#${idx + 1} / ${total}</span>
         </div>
         <div class="q-text">${esc(item.q)}</div>
+        ${imgHtml}
         <div class="opts-grid">${optsHtml}</div>
         ${fbHtml}
       </div>
@@ -342,7 +352,7 @@
         </div>
         <div>
           <h3 class="tile-title" style="color:#fff;">Shuffled All-Articles Quiz</h3>
-          <p class="tile-hint" style="color:#cbd5e1;">All 70 exam questions randomized + 4-min clock</p>
+          <p class="tile-hint" style="color:#cbd5e1;">All ${st.total} exam questions + picture spot-checks randomized</p>
         </div>
         <div class="tile-cta" style="color:#fbbf24;border-top-color:rgba(255,255,255,0.16);"><span>Start Random Quiz</span><span>🎲</span></div>
       </a>
@@ -352,13 +362,14 @@
       <section class="home-welcome">
         <span class="home-eyebrow">UCP2 • Group 4 • Tue 08:15 WIB</span>
         <h1>What do you want to study now?</h1>
-        <p class="home-sub">Learn where each section sits on the real paper, how to explain it out loud in simple English, and drill 70 real exam questions.</p>
+        <p class="home-sub">Learn where each section sits on the real paper, how to explain it out loud in simple English, and drill ${st.total} exam questions (including 25 real paper images).</p>
         <div class="home-actions">
           <div class="stat-row">
             <span class="stat-chip">📝 Total Quiz Score: ${st.correct}/${st.total}</span>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <a class="btn btn-primary" href="wawancara-penguji.html">🎲 Start Shuffled Quiz</a>
+            <a class="btn" href="wawancara-penguji.html?filter=visual">📷 25 Picture Quiz</a>
             <button class="btn" onclick="resetAllProgress()">↺ Reset</button>
           </div>
         </div>
@@ -557,8 +568,13 @@
   }
 
   // ==================== ARTICLE PAGE (CLEAN 2-TAB: VISUAL PAPER + QUIZ) ====================
-  let artTab = "visuals"; // "visuals" | "quiz"
+  const URL_P = new URLSearchParams(window.location.search);
+  let artTab = URL_P.get("tab") === "quiz" ? "quiz" : "visuals"; // "visuals" | "quiz"
   let artVisIdx = 0;
+  if (URL_P.get("q")) {
+    const qReq = parseInt(URL_P.get("q"), 10);
+    if (!isNaN(qReq) && qReq >= 1) quizPos = qReq - 1;
+  }
 
   window.setArtTab = function (t, artKey) {
     artTab = t;
@@ -666,8 +682,9 @@
     if (artTab === "quiz") renderQuizMount(artKey, "quiz-mount");
   }
 
-  // ==================== COMBINED SHUFFLED EXAM QUIZ (ALL 70 Qs) ====================
-  let deckFilter = "all"; // "all" | "articles" | "meth" | "art1".."art9"
+  // ==================== COMBINED SHUFFLED EXAM QUIZ (ALL Qs) ====================
+  const initDeckFilter = URL_P.get("filter") || "all";
+  let deckFilter = ["all", "visual", "articles", "meth", "art1", "art2", "art5", "art7", "art9"].includes(initDeckFilter) ? initDeckFilter : "all";
   let deckOrder = [];
   let deckPos = 0;
   let deckShowAll = false;
@@ -676,8 +693,14 @@
   function buildDeck(filterVal) {
     const raw = [];
     Object.entries(D.quizzes).forEach(([cat, arr]) => {
-      const ok = filterVal === "all" || (filterVal === "articles" && cat !== "meth") || filterVal === cat;
-      if (ok) arr.forEach((item, idx) => raw.push({ cat, idx }));
+      arr.forEach((item, idx) => {
+        const ok =
+          filterVal === "all" ||
+          (filterVal === "visual" && Boolean(item.img)) ||
+          (filterVal === "articles" && cat !== "meth") ||
+          filterVal === cat;
+        if (ok) raw.push({ cat, idx });
+      });
     });
     // Fisher-Yates shuffle
     for (let i = raw.length - 1; i > 0; i--) {
@@ -687,7 +710,7 @@
     deckOrder = raw;
     deckPos = 0;
   }
-  buildDeck("all");
+  buildDeck(deckFilter);
 
   function fmtTime(s) {
     const m = Math.floor(s / 60);
@@ -728,15 +751,19 @@
   function renderAllQuizDeck() {
     const app = document.getElementById("page-mount");
     const st = totalQuizStats();
+    const qLen = k => (D.quizzes[k] || []).length;
+    const artTotal = ["art1", "art2", "art5", "art7", "art9"].reduce((s, k) => s + qLen(k), 0);
+    const visTotal = Object.values(D.quizzes).reduce((s, arr) => s + arr.filter(x => x.img).length, 0);
     const cats = [
       ["all", `All (${st.total})`],
-      ["articles", "5 Articles (60)"],
-      ["meth", "Methods (10)"],
-      ["art1", "Art 1 (12)"],
-      ["art2", "Art 2 (12)"],
-      ["art5", "Art 5 (12)"],
-      ["art7", "Art 7 (12)"],
-      ["art9", "Art 9 (12)"]
+      ["visual", `📷 Paper Images (${visTotal})`],
+      ["articles", `5 Articles (${artTotal})`],
+      ["meth", `Methods (${qLen("meth")})`],
+      ["art1", `Art 1 (${qLen("art1")})`],
+      ["art2", `Art 2 (${qLen("art2")})`],
+      ["art5", `Art 5 (${qLen("art5")})`],
+      ["art7", `Art 7 (${qLen("art7")})`],
+      ["art9", `Art 9 (${qLen("art9")})`]
     ];
 
     const curRef = deckOrder[deckPos];
@@ -745,9 +772,9 @@
     const bodyHtml = deckShowAll
       ? deckOrder.map(ref => buildQuizCard(ref.cat, ref.idx, D.quizzes[ref.cat][ref.idx], "all-quiz", "")).join("")
       : (curItem ? `
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:8px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:8px;">
             <span>Random Question ${deckPos + 1} of ${deckOrder.length}</span>
-            <span>Try saying the answer out loud before clicking!</span>
+            <span>Say the answer out loud before clicking!</span>
           </div>
           ${buildQuizCard(curRef.cat, curRef.idx, curItem, "all-quiz", deckOrder.length > 1 ? `setDeckPos(${deckPos + 1})` : "")}
           <div style="display:flex;justify-content:space-between;gap:8px;margin-top:8px;">
