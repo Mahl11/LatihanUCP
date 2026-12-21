@@ -859,31 +859,31 @@ window.UCP_DATA = {
       },
       {
         img: "assets/papers/quiz/q_art1_1.jpg",
-        q: "Look at this real Abstract from Article 1: what do Box [A] and Box [B] represent?",
+        q: "Look at the highlighted part [ ? ] in Article 1's Abstract. Which part of the paper is this, and how do you explain it?",
         opts: [
-          "Box [A] is the Problem (manual WhatsApp bios & matching); Box [B] is the Main Idea / Goal (site model using cosine proximity)",
-          "Box [A] is Conclusion; Box [B] is References",
-          "Box [A] is Method test results; Box [B] is Black Box validation",
-          "Box [A] is Quantitative SPSS; Box [B] is T-pose scan"
+          "Problem: Forum Ta'aruf Padi Melati still collects bios via WhatsApp and matches them manually",
+          "Conclusion: Syari'ah Mate passed Black Box testing",
+          "Quantitative Experiment: 30 vs 30 elementary students",
+          "References: 5 academic citations"
         ],
         ans: 0,
-        right: "Say it: 'Box [A] shows the WhatsApp problem, and Box [B] states the main goal to build a Cosine Similarity matching website.'",
-        wrong: ["", "Abstract opens the paper; Conclusion & References sit on Page 7.", "Results sit on Pages 5–7, not Abstract.", "SPSS is Art. 5; T-pose is Art. 2."],
-        indoTip: "Kotak [A] = Masalah (masih pakai WhatsApp manual), Kotak [B] = Ide Pokok/Tujuan (desain website model Cosine Similarity)."
+        right: "Say it: 'This highlighted part is the Problem—the forum still receives biodata and partner criteria via WhatsApp and matches candidates manually.'",
+        wrong: ["", "Conclusion is on Page 7.", "Classroom experiment is Article 5.", "References are on Page 7."],
+        indoTip: "Kotak [ ? ] ini bagian Masalah (Problem): panitia masih terima biodata lewat WhatsApp dan cocokkan manual."
       },
       {
         img: "assets/papers/quiz/q_art1_2.jpg",
-        q: "Look closely at Page 2 (Box [A] vs Box [B]): what should you explain if the examiner points here?",
+        q: "Look closely at the highlighted sentence [ ? ] on Page 2. What mistake should you spot?",
         opts: [
-          "Box [A] contradicts Box [B] ('2. Method') because Box [A] wrongly flips '0 = similar, 1 = not similar', whereas Box [B] correctly says nearer 1 = more comparable",
-          "Both Box [A] and Box [B] test elementary students with SPSS",
-          "Box [A] shows 22 Black Box test scenarios",
-          "Box [A] lists 7 SQL Server database tables"
+          "It flips the numbers backwards: it writes '0 = similar, 1 = not similar', whereas in Section 2 (Method) nearer 1 = more similar",
+          "It claims 22 Black Box tests failed",
+          "It lists 7 SQL Server database tables",
+          "It reports 8.22% knee measurement error"
         ],
         ans: 0,
-        right: "Say it: 'This section defines Cosine Similarity from 0 to 1, and there is a small contradiction: Box [A] flips 0 as similar while 2. Method in Box [B] rightly says nearer to 1 means closer match.'",
-        wrong: ["", "SPSS is Art. 5.", "22 scenarios belong to Art. 9.", "7 tables belong to Art. 7."],
-        indoTip: "Kotak [A] terbalik nulis 0 = mirip, bertentangan dengan Kotak [B] (2. Method) yang benar: mendekati 1 = lebih mirip."
+        right: "Say it: 'There is a mistake here: this sentence wrongly says 0 means similar, contradicting 2. Method which says nearer to 1 is more similar.'",
+        wrong: ["", "22 Black Box tests belong to Art. 9.", "7 tables belong to Art. 7.", "8.22% error belongs to Art. 2."],
+        indoTip: "Kalimat [ ? ] terbalik nulis '0 = similar, 1 = not similar', padahal yang benar di Method adalah mendekati 1 = lebih mirip."
       },
       {
         img: "assets/papers/quiz/q_art1_3.jpg",
@@ -915,17 +915,17 @@ window.UCP_DATA = {
       },
       {
         img: "assets/papers/quiz/q_art1_5.jpg",
-        q: "On Page 7: Box [A] is 4. Conclusion and Box [B] is References. Which test method does Box [A] say proved the website works?",
+        q: "Look at the highlighted Conclusion [ ? ] on Page 7. Which test method does it say proved the website works?",
         opts: [
-          "Black Box functional testing returned valid results for Syari'ah Mate (while Box [B] lists the 5 References)",
+          "Black Box functional testing returned valid results for Syari'ah Mate",
           "Paired-sample t-test in SPSS",
           "Measuring tape across 11 male users",
           "7-stage SDLC Prototyping only without testing"
         ],
         ans: 0,
-        right: "Say it: 'Box [A] is Section 4 Conclusion, confirming Syari'ah Mate passed Black Box functional testing with valid results; Box [B] is the References section.'",
+        right: "Say it: 'This is the Conclusion. It confirms that Syari'ah Mate passed Black Box functional testing with valid results.'",
         wrong: ["", "SPSS is Art. 5.", "Tape measure is Art. 2.", "Article 1 Conclusion explicitly names Black Box testing."],
-        indoTip: "Kotak [A] adalah Kesimpulan yang menegaskan uji fungsional Black Box valid; Kotak [B] adalah daftar Referensi."
+        indoTip: "Bagian [ ? ] ini Kesimpulan (Conclusion) yang menegaskan aplikasi Syari'ah Mate sudah diuji fungsional Black Box dan hasilnya valid."
       }
     ],
 
@@ -1088,17 +1088,17 @@ window.UCP_DATA = {
       },
       {
         img: "assets/papers/quiz/q_art2_1.jpg",
-        q: "Look at this Abstract crop from Article 2: what do Box [A] and Box [B] show?",
+        q: "Look at the highlighted part [ ? ] in Article 2's Abstract. Which part of the paper is this?",
         opts: [
-          "Box [A] states the Problem (online stores show only 2D cloth photos); Box [B] states the Main Idea (real-time AR virtual dressing room via Kinect V2 + Unity3D)",
-          "Box [A] states the References; Box [B] shows Table 2 errors",
-          "Box [A] explains PHP Laravel; Box [B] explains SQL Server",
-          "Box [A] is the Conclusion; Box [B] is a quasi-experiment"
+          "Main Idea / Proposed Solution: build a real-time AR 3D Virtual Dressing Room using a single Kinect V2 + Unity3D",
+          "References citing prior fashion blogs",
+          "Weakness explaining black leather belts",
+          "SPSS pre-test and post-test scores"
         ],
         ans: 0,
-        right: "Say it: 'Box [A] explains the problem with flat 2D online photos, and Box [B] is the main idea—building a 3D virtual dressing room with one Kinect V2 and Unity3D.'",
-        wrong: ["", "This is the Page 1 Abstract before 1. Introduction.", "Laravel is Art. 9; SQL Server is Art. 7.", "Conclusion sits on Page 9; Art. 5 is quasi-experimental."],
-        indoTip: "Kotak [A] = Masalah (toko online cuma foto 2D), Kotak [B] = Ide Pokok (Virtual Dressing Room 3D real-time pakai 1 Kinect V2 + Unity3D)."
+        right: "Say it: 'This highlighted part is the Main Idea—developing a real-time 3D virtual dressing room using one Microsoft Kinect V2 sensor and Unity3D.'",
+        wrong: ["", "References are on Page 9–10.", "Error causes are on Pages 8–9.", "SPSS belongs to Art. 5."],
+        indoTip: "Kotak [ ? ] ini bagian Ide Pokok / Solusi Utama: membuat ruang ganti virtual 3D real-time pakai 1 sensor Kinect V2 + Unity3D."
       },
       {
         img: "assets/papers/quiz/q_art2_2.jpg",
@@ -1110,9 +1110,9 @@ window.UCP_DATA = {
           "Candidates type 18 ta'aruf keywords"
         ],
         ans: 0,
-        right: "Say it: 'Box [?] explains the 2-step scan procedure: stand in a T-pose facing Kinect for 5 seconds, then turn around for 5 seconds.'",
+        right: "Say it: 'This highlighted procedure says the user stands in a T-pose facing Kinect for 5 seconds, then turns away for 5 seconds.'",
         wrong: ["", "Article 9.", "Article 5.", "Article 1."],
-        indoTip: "Kotak [?] menjelaskan cara scan: pose T-pose 5 detik menghadap sensor + 5 detik membelakangi sensor."
+        indoTip: "Kotak [ ? ] menjelaskan prosedur scan: pose T-pose 5 detik menghadap sensor + 5 detik membelakangi sensor."
       },
       {
         img: "assets/papers/quiz/q_art2_3.jpg",
@@ -1125,36 +1125,36 @@ window.UCP_DATA = {
         ],
         ans: 0,
         right: "Say it: 'The highlighted bottom row of Table 2 proves all nine average errors stayed under 10 percent—from 2.86% to 8.22%.'",
-        wrong: ["", "90% is Art. 1; M6 had high outliers (like 34.07% knee) yet overall averages stayed <10%.", "Art. 5.", "Art. 7."],
+        wrong: ["", "90% is Art. 1; M6 had high outliers yet overall averages stayed <10%.", "Art. 5.", "Art. 7."],
         indoTip: "Baris paling bawah Tabel 2 membuktikan rata-rata error 11 pria semuanya di bawah 10% (2.86%–8.22%)."
       },
       {
         img: "assets/papers/quiz/q_art2_4.jpg",
-        q: "Look at real paper images Box [A] (Fig. 12), Box [B] (Fig. 13), and Box [C] (Fig. 14): what do all three illustrate?",
+        q: "Look at these real body index images [ ? ] (Figures 12–14 on Page 9): what do they illustrate?",
         opts: [
-          "Three practical causes of Kinect measurement error: baggy clothes ([A]), bad T-pose arms near torso ([B]), and black belts invisible to IR ([C])",
+          "Three practical causes of Kinect measurement error: baggy clothes (Fig. 12), improper T-pose arms near torso (Fig. 13), and black belts invisible to IR (Fig. 14)",
           "Three database menus in Visual Basic",
           "Three Laravel Admin CRUD screens",
           "Three steps of Cosine text preprocessing"
         ],
         ans: 0,
-        right: "Say it: 'Figures 12 to 14 show why Kinect measurements can deviate: baggy shirts in [A], an improper T-pose in [B], and shiny black items like belts in [C].'",
+        right: "Say it: 'Figures 12 to 14 show three causes of Kinect error: baggy shirts, an improper T-pose, and shiny black belts.'",
         wrong: ["", "Visual Basic is Art. 7.", "Laravel is Art. 9.", "Preprocessing is Art. 1."],
-        indoTip: "Gambar [A], [B], [C] adalah 3 penyebab error Kinect: baju kebesaran, T-pose salah (tangan terlalu turun), & ikat pinggang hitam."
+        indoTip: "Gambar [ ? ] adalah 3 penyebab error Kinect: baju kebesaran (Fig. 12), T-pose salah (Fig. 13), & ikat pinggang hitam (Fig. 14)."
       },
       {
         img: "assets/papers/quiz/q_art2_5.jpg",
-        q: "On Page 9 (Box [A] = Conclusions vs Box [B] = References): what should Group 4 say IS proven in [A] vs what is NOT proven?",
+        q: "Look at the highlighted 5. Conclusions [ ? ] on Page 9: what Fact is proven here vs what Opinion is NOT proven in the study?",
         opts: [
           "Proven Fact: single RGB-D Kinect achieves <10% average error on 11 males. Missing/Opinion: no customer satisfaction survey was conducted with shoppers.",
           "Proven Fact: 30 students loved shopping. Missing: sensor model name.",
           "Proven Fact: SPSS p = 0.013. Missing: Unity3D.",
-          "Box [A] is the Title and Box [B] is the Abstract."
+          "It is the Paper Title and References section."
         ],
         ans: 0,
-        right: "Say it: 'Box [A] concludes technical accuracy under 10% error with one sensor, while Box [B] cites shopper studies—yet this paper itself never surveyed buyers.'",
-        wrong: ["", "Authors tested 11 males and explicitly named Microsoft Kinect V2.", "Art. 5 used SPSS; Unity3D is stated in Art. 2.", "Box [A] is 5. Conclusions; Box [B] is References."],
-        indoTip: "Kotak [A] (Kesimpulan) membuktikan error teknis <10% dengan 1 sensor, namun belum ada survei kepuasan pembeli; Kotak [B] = Referensi."
+        right: "Say it: 'This Conclusion proves technical accuracy under 10% average error with one depth sensor—but notice there is no shopper survey proving buying satisfaction.'",
+        wrong: ["", "Authors tested 11 males and explicitly named Microsoft Kinect V2.", "Art. 5 used SPSS; Unity3D is stated in Art. 2.", "This block is strictly Section 5. Conclusions."],
+        indoTip: "Kotak [ ? ] ini Kesimpulan (Conclusions): terbukti error teknis <10% dengan 1 sensor, namun belum ada survei kepuasan pembeli."
       }
     ],
 
@@ -1317,45 +1317,45 @@ window.UCP_DATA = {
       },
       {
         img: "assets/papers/quiz/q_art5_1.jpg",
-        q: "Look at this Abstract excerpt from Article 5: distinguish Box [A] and Box [B].",
+        q: "Look at the highlighted sentence [ ? ] in Article 5's Abstract. Which part of the paper is this?",
         opts: [
-          "Box [A] gives the Survey Problem (students at SDN 1 Sukerejo had the most trouble with fractions); Box [B] gives the Main Idea (develop a CAI fraction app)",
-          "Box [A] is the References list; Box [B] is the Title",
-          "Box [A] is a Visual Basic menu; Box [B] is Kinect",
-          "Box [A] is Cronbach's Alpha; Box [B] is Conclusion"
+          "Problem: survey results at SDN 1 Sukerejo showed students struggled most with fractions",
+          "References list citing journals",
+          "Visual Basic payroll screenshot",
+          "Conclusion on Black Box testing"
         ],
         ans: 0,
-        right: "Say it: 'Box [A] shows the survey finding—fractions were hardest for students—so Box [B] states the goal to build a CAI math application.'",
-        wrong: ["", "Both sit inside the Page 1 Abstract.", "Art. 7 uses VB; Art. 2 uses Kinect.", "Cronbach's Alpha & Conclusion sit on Pages 3–4."],
-        indoTip: "Kotak [A] = Masalah hasil survei siswa sulit belajar pecahan; Kotak [B] = Ide Pokok mengembangkan aplikasi belajar CAI."
+        right: "Say it: 'This highlighted line is the Problem—the school survey found that students had the most trouble learning fractions.'",
+        wrong: ["", "References are on Pages 4–5.", "Art. 7 uses Visual Basic.", "Black Box testing is in Art. 1/9."],
+        indoTip: "Kotak [ ? ] ini bagian Masalah (Problem): hasil survei SDN 1 Sukerejo menunjukkan siswa paling kesulitan belajar pecahan."
       },
       {
         img: "assets/papers/quiz/q_art5_2.jpg",
-        q: "Pointed at Box [A] and Box [B] on Page 2 (2. Method): how do you explain this paper's research method?",
+        q: "Look at the highlighted section [ ? ] on Page 2 (2. Method). How should you explain this paper's research type?",
         opts: [
-          "Box [A] identifies a Quantitative Quasi-Experimental study (comparing 2 real school classes), and Box [B] adds the Concrete-Pictorial-Abstract (CPA) learning steps",
+          "It is a Quantitative Quasi-Experimental study comparing two real school classes (unlike lab animals that can be strictly controlled)",
           "It is a purely qualitative WhatsApp chat analysis",
           "It uses 7-stage SDLC Prototyping with Laravel",
           "It uses Cosine Similarity on 18 words"
         ],
         ans: 0,
-        right: "Say it: 'Box [A] explicitly states it uses a quantitative quasi-experimental method, and Box [B] uses the CPA stages: concrete objects, pictures, then fraction notation.'",
+        right: "Say it: 'Section 2 shows Article 5 uses a quantitative quasi-experimental method, comparing an experimental class and a control class.'",
         wrong: ["", "Art. 5 is explicitly quantitative quasi-experimental.", "Art. 9.", "Art. 1."],
-        indoTip: "Kotak [A] = metode kuanti kuasi-eksperimen (2 kelas nyata); Kotak [B] = pendekatan bertahap CPA (konkret -> gambar -> simbol)."
+        indoTip: "Kotak [ ? ] ini bagian Metode (Method): kuantitatif kuasi-eksperimen dengan 2 kelas nyata."
       },
       {
         img: "assets/papers/quiz/q_art5_3.jpg",
-        q: "KEY EXAM TRAP! Compare Table 2 (Box [A]) against 2.1 Hypothesis Testing (Box [B]) right below it:",
+        q: "KEY EXAM TRAP! Look at Table 2 [ ? ] on Page 3 and compare its Sig. (2-tailed) number with Section 2.1 text right below it:",
         opts: [
-          "Table 2 (Box [A]) literally prints Sig. (2-tailed) = .103 (not < 0.05), contradicting Section 2.1 (Box [B]) claiming 0.013/0.055 significance",
-          "Table 2 (Box [A]) shows 90% match for Female B2",
-          "Box [B] accurately copies every number from Table 2",
-          "Table 2 (Box [A]) shows 22 Succeed cases"
+          "Table 2 literally prints Sig. (2-tailed) = .103 (which is > 0.05), contradicting Section 2.1 below claiming 0.013/0.055 significance",
+          "Table 2 shows 90% match for Female B2",
+          "Section 2.1 copies .103 word-for-word",
+          "Table 2 shows 22 Succeed rows"
         ],
         ans: 0,
-        right: "Say it: 'For Fact vs. Opinion: Table 2 in Box [A] actually shows Sig. = .103, which is above 0.05 and contradicts the text claims of 0.013 and 0.055 in Box [B].'",
-        wrong: ["", "Article 1.", "The printed values (.103 vs 0.013/0.055) do not match!", "Article 9."],
-        indoTip: "Jebakan Fakta vs Klaim! Tabel 2 ([A]) mencetak Sig. = .103 (> 0.05), berbeda dengan tulisan di bagian 2.1 ([B]) yang menulis 0.013 dan 0.055."
+        right: "Say it: 'For Fact vs. Opinion: Table 2 actually prints Sig. = .103, which is above 0.05 and contradicts Section 2.1 claiming 0.013 and 0.055.'",
+        wrong: ["", "Article 1.", "Look closely: Table 2 reads .103 while Section 2.1 writes 0.013 and 0.055!", "Article 9."],
+        indoTip: "Jebakan Fakta vs Klaim! Kotak [ ? ] (Tabel 2) mencetak Sig. = .103 (> 0.05), bertolak belakang dengan teks 2.1 di bawahnya (0.013 & 0.055)."
       },
       {
         img: "assets/papers/quiz/q_art5_4.jpg",
@@ -1373,17 +1373,17 @@ window.UCP_DATA = {
       },
       {
         img: "assets/papers/quiz/q_art5_5.jpg",
-        q: "Compare Tables 4 & 5 (Box [A] & Box [B]) with 4. Conclusion (Box [C]): what is the real difference vs the exaggerated text?",
+        q: "Look closely at Table 5 [ ? ] on Page 4 (vs Control Post-Test 85.67 & Text '20%'): what is the real score gain?",
         opts: [
-          "Post-test means rose from 85.67 (control) to 87.00 (experimental) — roughly 1.33 points (~2% in [C]), NOT the '20% improvement' claimed under Table 5",
+          "Post-test average is 87.00 (only ~1.33 points or ~2% above control 85.67), making the '20% improvement' text under Table 5 misleading",
           "Students dropped 20% after using CAI media",
           "Both groups scored 100.00",
-          "N = 11 males in both tables"
+          "N = 11 males in Table 5"
         ],
         ans: 0,
-        right: "Say it: 'Tables 4 and 5 show post-test scores of 85.67 versus 87.00—about a 2 percent edge as noted in Box [C], making the 20% jump under Table 5 exaggerated.'",
-        wrong: ["", "Mean rose slightly from 76.00 to 87.00 (and 87.00 vs 85.67).", "Means are 85.67 and 87.00.", "N = 30 per class in Tables 4–5."],
-        indoTip: "Tabel 4–5 ([A]/[B]) membandingkan 85.67 vs 87.00 (selisih tipis sekitar 2% di Kesimpulan [C], sedangkan klaim '20%' di bawah Tabel 5 berlebihan)."
+        right: "Say it: 'Table 5 shows a post-test mean of 87.00 versus 85.67 for the control class—roughly a 2 percent edge, so the 20 percent figure in text is misleading.'",
+        wrong: ["", "Experimental scores went from 76.00 pre-test to 87.00 post-test (~14.5% gain).", "Means are 85.67 and 87.00.", "N = 30 students."],
+        indoTip: "Kotak [ ? ] (Tabel 5) menunjukkan rata-rata post-test 87.00 (cuma beda ~1.33 poin atau ~2% dari kontrol 85.67), jadi klaim '20%' di teks bawahnya melebih-lebihkan."
       }
     ],
 
@@ -1541,17 +1541,17 @@ window.UCP_DATA = {
       },
       {
         img: "assets/papers/quiz/q_art7_1.jpg",
-        q: "Look at this Abstract crop from Article 7: identify Box [A] and Box [B].",
+        q: "Look at the highlighted sentence [ ? ] at the end of Article 7's Abstract. Which part of the paper is this?",
         opts: [
-          "Box [A] is the Problem (manual payroll entry errors & no payroll system); Box [B] is the Main Idea (new system to input data, calculate pay, & print reports)",
-          "Box [A] is References; Box [B] is Use Case",
-          "Box [A] is quasi-experimental test; Box [B] is Black Box",
-          "Box [A] is Laravel MVC; Box [B] is Cosine"
+          "Main Idea / Solution: build a desktop payroll information system for PT. Bio Pilar Utama to input data, calculate pay, & generate reports",
+          "References list",
+          "Quasi-experimental t-test proof",
+          "Laravel MVC announcement portal"
         ],
         ans: 0,
-        right: "Say it: 'Box [A] describes payroll data entry errors and late reports, and Box [B] is the goal to build PT. Bio Pilar Utama's payroll information system.'",
-        wrong: ["", "Both sit inside the Page 1 Abstract.", "Art. 7 uses neither quasi-experimental SPSS nor Black Box tables.", "Laravel = Art. 9; Cosine = Art. 1."],
-        indoTip: "Kotak [A] = Masalah sering salah input data gaji; Kotak [B] = Ide Pokok mempermudah input, hitung gaji, & buat laporan."
+        right: "Say it: 'This highlighted line is the Main Idea—helping administration and finance departments process payroll and reports automatically with a desktop system.'",
+        wrong: ["", "References sit on Page 6.", "Art. 5 uses quasi-experimental t-tests.", "Art. 9 uses Laravel MVC."],
+        indoTip: "Kotak [ ? ] ini Ide Pokok / Tujuan: membangun sistem penggajian untuk mempermudah admin & keuangan input data, hitung gaji, simpan, dan buat laporan."
       },
       {
         img: "assets/papers/quiz/q_art7_2.jpg",
@@ -1563,13 +1563,13 @@ window.UCP_DATA = {
           "Case folding, tokenizing, stop words, and stemming"
         ],
         ans: 0,
-        right: "Say it: 'Box [?] lists the four exact Excel problems: formula mistakes, file size limits, missing employee data, and calculating income tax.'",
+        right: "Say it: 'This highlighted list names four Excel issues: formula mistakes, file size limits, incomplete employee records, and calculating income tax.'",
         wrong: ["", "Art. 2.", "Art. 9.", "Art. 1."],
-        indoTip: "Kotak [?] merinci 4 masalah Excel: rumus gaji, batas ukuran file, data kurang lengkap, dan hitung pajak PPh."
+        indoTip: "Kotak [ ? ] merinci 4 masalah Excel: rumus gaji, batas ukuran file, data kurang lengkap, dan hitung pajak PPh."
       },
       {
         img: "assets/papers/quiz/q_art7_3.jpg",
-        q: "Look closely at this UML diagram (Figure 1) in Article 7: which 3 actors use the desktop payroll app?",
+        q: "Look closely at this UML diagram [ ? ] (Figure 1) in Article 7: which 3 actors use the desktop payroll app?",
         opts: [
           "Admin, Administration, and Finance admin",
           "Only 1 actor (Department Admin)",
@@ -1579,11 +1579,11 @@ window.UCP_DATA = {
         ans: 0,
         right: "Say it: 'This Use Case Diagram shows three user roles—Admin, Administration, and Finance admin—handling master data, payroll transactions, pay slips, and monthly reports.'",
         wrong: ["", "1 actor belongs to Art. 9.", "Art. 1.", "Art. 5."],
-        indoTip: "Diagram Use Case ini menunjukkan 3 aktor: Admin, Administration, dan Finance admin."
+        indoTip: "Diagram Use Case [ ? ] ini menunjukkan 3 aktor: Admin, Administration, dan Finance admin."
       },
       {
         img: "assets/papers/quiz/q_art7_4.jpg",
-        q: "Look at Figure 2 Class Diagram on Page 3 ([ ? ]): how many SQL Server database tables/classes does it model, and what minor typo sits above it?",
+        q: "Look at Figure 2 Class Diagram [ ? ] on Page 3: how many SQL Server database tables/classes does it model, and what minor typo sits above it?",
         opts: [
           "7 classes (user, karyawan, jabatan, departemen, gaji, potongan, pendapatan), while the sentence above mistakenly calls it 'Figure 1'",
           "12 MySQL tables named info_proditi",
@@ -1591,23 +1591,23 @@ window.UCP_DATA = {
           "2 SPSS test tables"
         ],
         ans: 0,
-        right: "Say it: 'Box [?] is the Class Diagram showing all 7 database entities for PT. Bio Pilar Utama's SQL Server backend—and the paragraph mistakenly refers to it as Figure 1.'",
+        right: "Say it: 'This Class Diagram shows all 7 database entities for PT. Bio Pilar Utama's SQL Server backend—and the paragraph above accidentally labels it Figure 1.'",
         wrong: ["", "12 tables is Art. 9.", "5 classes is Art. 9.", "SPSS is Art. 5."],
-        indoTip: "Kotak [?] = Class Diagram berisi 7 tabel SQL Server (ada salah tulis 'Figure 1' di paragraf atasnya)."
+        indoTip: "Kotak [ ? ] = Class Diagram berisi 7 tabel SQL Server (ada salah tulis 'Figure 1' di paragraf atasnya)."
       },
       {
         img: "assets/papers/quiz/q_art7_5.jpg",
-        q: "Compare UI screenshots (Box [A]: Figures 11–15) and 4. Conclusion (Box [B]): what proof is shown vs MISSING?",
+        q: "Look at these Visual Basic UI screenshots [ ? ] (Figures 11–15): what proof is shown here vs what proof is MISSING in Article 7?",
         opts: [
-          "Shown: working Visual Basic salary screens & Slip Gaji printouts ([A]). Missing: NO Black Box test table, NO accuracy numbers, and NO staff survey.",
+          "Shown: working Visual Basic salary screens & Slip Gaji printouts. Missing: NO Black Box test table, NO accuracy numbers, and NO staff survey.",
           "Shown: 22 Succeed rows; Missing: Visual Basic UI.",
           "Shown: SPSS t-test; Missing: Use Case.",
           "Shown: PHP MySQL web app; Missing: SQL Server."
         ],
         ans: 0,
-        right: "Say it: 'Box [A] proves the Visual Basic screens and printed pay slips exist, and Box [B] claims automatic income tax works—but unlike Articles 1, 2, 5, and 9, there is no test table or user survey.'",
+        right: "Say it: 'These screenshots prove the Visual Basic payroll menus and pay slips were built—but unlike Articles 1, 2, 5, and 9, there is no Black Box test table or staff survey.'",
         wrong: ["", "22 Succeed rows belong to Art. 9.", "Art. 5 uses SPSS.", "Art. 7 is desktop VB + SQL Server, not PHP."],
-        indoTip: "Kotak [A] membuktikan UI VB & cetakan Slip Gaji ada, tapi TIDAK ada tabel uji Black Box ataupun survei kepuasan staf."
+        indoTip: "Kotak [ ? ] membuktikan UI Visual Basic & cetakan Slip Gaji ada, tapi TIDAK ada tabel uji Black Box ataupun survei kepuasan staf."
       }
     ],
 
@@ -1765,17 +1765,17 @@ window.UCP_DATA = {
       },
       {
         img: "assets/papers/quiz/q_art9_1.jpg",
-        q: "Look at this Abstract crop from Article 9: identify Box [A] and Box [B].",
+        q: "Look at the highlighted sentence [ ? ] in Article 9's Abstract. Which part of the paper is this?",
         opts: [
-          "Box [A] gives the Problem (WhatsApp/Telegram excessive stacking hides info); Box [B] gives the Main Idea (PHP Laravel web system + MySQL)",
-          "Box [A] gives the Conclusion; Box [B] gives References",
-          "Box [A] is Black Box testing; Box [B] is Visual Basic",
-          "Box [A] is Quasi-experimental; Box [B] is Kinect"
+          "Problem: sharing announcements on WhatsApp and Telegram caused excessive stacking so information got buried",
+          "Conclusion proving 22 Succeed tests",
+          "References list",
+          "Method describing SDLC Prototyping"
         ],
         ans: 0,
-        right: "Say it: 'Box [A] explains that WhatsApp and Telegram caused excessive message stacking, and Box [B] states the main solution—building a Laravel and MySQL web portal.'",
-        wrong: ["", "Both sit inside the Page 1 Abstract.", "Visual Basic is Art. 7.", "Quasi is Art. 5; Kinect is Art. 2."],
-        indoTip: "Kotak [A] = Masalah pesan menumpuk di WA/Telegram; Kotak [B] = Ide Pokok membangun sistem web Laravel + MySQL."
+        right: "Say it: 'This highlighted line is the Problem—announcements sent via WhatsApp and Telegram suffered from excessive stacking.'",
+        wrong: ["", "Table 1 / Conclusion sit on Page 10.", "References sit on Page 10.", "Method sits on Page 3."],
+        indoTip: "Kotak [ ? ] ini bagian Masalah (Problem): pengumuman lewat WA & Telegram menumpuk berlebihan (excessive stacking)."
       },
       {
         img: "assets/papers/quiz/q_art9_2.jpg",
@@ -1789,25 +1789,25 @@ window.UCP_DATA = {
         ans: 0,
         right: "Say it: 'Section 2 uses a 7-stage SDLC Prototyping model—you gather needs, build and evaluate a prototype, write Laravel code, test it, and deploy.'",
         wrong: ["", "Art. 5.", "Art. 1.", "Art. 7."],
-        indoTip: "Kotak [?] = diagram 7 tahap SDLC model Prototyping di Bagian 2 (Method)."
+        indoTip: "Kotak [ ? ] = diagram 7 tahap SDLC model Prototyping di Bagian 2 (Method)."
       },
       {
         img: "assets/papers/quiz/q_art9_3.jpg",
-        q: "Compare Box [A] (Use Case Diagram) and Box [B] (Class Diagram) on Page 4: what architecture details do they prove?",
+        q: "Look at Figure 2 Use Case Diagram [ ? ] on Page 4: who is the ONLY actor, and which 3 recipient groups can be filtered?",
         opts: [
-          "Box [A] shows 1 actor (Admin) filtering posts for dosen, karyawan, and mahasiswa; Box [B] models 5 Laravel MVC controller classes",
-          "Box [A] shows 3 payroll actors and Box [B] shows 7 SQL Server tables",
-          "Box [A] shows 6 women and Box [B] shows 18 keywords",
-          "Box [A] shows 25 Kinect joints and Box [B] shows Table 2"
+          "1 actor (Admin), filtering department announcements to dosen, karyawan, and mahasiswa",
+          "3 payroll actors (Admin, Administration, Finance admin)",
+          "6 female candidates (B1–B6)",
+          "11 male subjects in a T-pose"
         ],
         ans: 0,
-        right: "Say it: 'Box [A] is the Use Case with only the Admin actor targeting lecturers, staff, and students; Box [B] is the 5-class diagram guiding Laravel controllers.'",
-        wrong: ["", "3 actors + 7 tables is Article 7.", "Article 1.", "Article 2."],
-        indoTip: "Kotak [A] = Use Case (1 aktor Admin saring dosen/karyawan/mahasiswa); Kotak [B] = Class Diagram (5 class controller Laravel)."
+        right: "Say it: 'This Use Case Diagram has only one actor, the Admin, who logs in to send filtered announcements to lecturers (dosen), staff (karyawan), and students (mahasiswa).'",
+        wrong: ["", "3 actors belong to Article 7.", "Article 1.", "Article 2."],
+        indoTip: "Kotak [ ? ] = Use Case dengan 1 aktor (Admin) yang bisa menyaring penerima info ke dosen, karyawan, dan mahasiswa."
       },
       {
         img: "assets/papers/quiz/q_art9_4.jpg",
-        q: "Look closely at this real Page 5 snippet ([ ? ]): what copy-paste editing error should a critical reader spot immediately?",
+        q: "Look closely at this real Page 5 snippet [ ? ]: what copy-paste editing error should a critical reader spot immediately?",
         opts: [
           "The screenshot shows the AdminInfoTI Login page (as described above), yet the caption wrongly repeats 'Figure 5 Database details'",
           "The text tests 30 fourth-grade students",
@@ -1821,17 +1821,17 @@ window.UCP_DATA = {
       },
       {
         img: "assets/papers/quiz/q_art9_5.jpg",
-        q: "On Page 10 (last page), distinguish Box [A], Box [B], and Box [C], plus one Group 4 limit of Box [A]:",
+        q: "Look at Row 22 [ ? ] at the end of Table 1 on Page 10: what did all 22 test rows prove, and who was NEVER surveyed?",
         opts: [
-          "[A] is Functional Test Row 22 ('Succeed' on 22/22 Admin actions, but no student survey); [B] is 4. Conclusion; [C] is References",
-          "[A] is Abstract; [B] is Method; [C] is Title",
-          "[A] proves p < 0.05; [B] proves <10% error; [C] is Excel",
-          "[A], [B], and [C] are all part of 1. Introduction"
+          "All 22 Admin functional tests scored 'Succeed' (100%), yet students and lecturers were never surveyed",
+          "It is the Paper Abstract",
+          "It proves p < 0.05 in SPSS",
+          "It proves average body error under 10%"
         ],
         ans: 0,
-        right: "Say it: 'Box [A] proves all 22 Admin test cases succeeded, Box [B] is the Conclusion, and Box [C] is References—just remember students were never surveyed.'",
-        wrong: ["", "Abstract, Title, and Method are on Pages 1–3.", "Mixes Articles 5, 2, and 7.", "These sit at the very end of the paper (Page 10)."],
-        indoTip: "[A] = akhir Tabel 1 (semua 22 skenario Admin 'Succeed', tapi belum survei mahasiswa); [B] = Kesimpulan; [C] = Daftar Referensi."
+        right: "Say it: 'Row 22 confirms all 22 Admin functional test cases succeeded—just note as Group 4 Fact vs Opinion that students and lecturers were never surveyed.'",
+        wrong: ["", "Abstract sits on Page 1.", "SPSS is Art. 5.", "<10% error is Art. 2."],
+        indoTip: "Kotak [ ? ] = baris ke-22 Tabel 1 (seluruh 22 tes fitur Admin 'Succeed', tapi belum ada survei kepuasan ke mahasiswa/dosen)."
       }
     ]
   }
