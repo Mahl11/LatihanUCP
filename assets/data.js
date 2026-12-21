@@ -915,7 +915,7 @@ window.UCP_DATA = {
       },
       {
         img: "assets/papers/quiz/q_art1_5.jpg",
-        q: "On Page 7 (Box [A] vs Box [B]): if asked what Box [A] (4. Conclusion) says verified the website, what test name must you answer?",
+        q: "On Page 7: Box [A] is 4. Conclusion and Box [B] is References. Which test method does Box [A] say proved the website works?",
         opts: [
           "Black Box functional testing returned valid results for Syari'ah Mate (while Box [B] lists the 5 References)",
           "Paired-sample t-test in SPSS",
