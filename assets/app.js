@@ -115,6 +115,7 @@
             </a>
             <div class="topbar-right">
               <div class="progress-pill">Score: ${stats.correct}/${stats.total}</div>
+              <a class="nav-link" style="background:#2563eb;border-color:#93c5fd;color:#ffffff;" href="multiplatform.html">💻 UCP 3 Flask</a>
               <button type="button" class="menu-toggle" onclick="toggleMobileNav()">☰ Menu</button>
             </div>
           </div>
@@ -374,6 +375,15 @@
     `;
 
     app.innerHTML = `
+      <div class="mp-switch-card">
+        <div>
+          <span class="pill" style="background:#f59e0b;color:#0f172a;">BARU • BESOK UJIAN UCP 3</span>
+          <h2 style="margin:6px 0 3px;font-size:18px;color:#ffffff;">💻 Pemrograman Multiplatform: Kebut Semalam Flask + SQLite</h2>
+          <div style="font-size:13px;color:#dbeafe;">Jadwal kebut semalam, 8 studi kasus ex-UCP + 32 quiz jebakan, &amp; simulator 20 soal sesi interview!</div>
+        </div>
+        <a class="btn" href="multiplatform.html">Buka Hub UCP 3 →</a>
+      </div>
+
       <section class="home-welcome">
         <span class="home-eyebrow">UCP2 • Group 4 • Tue 08:15 WIB</span>
         <h1>What do you want to study now?</h1>
