@@ -272,9 +272,9 @@
           ${next ? `<a class="btn btn-primary" href="${next.href}">${next.label} →</a>` : `<span></span>`}
         </div>
         <div class="mobile-dock">
-          ${prev ? `<a class="btn" href="${prev.href}">← Back</a>` : `<a class="btn" href="multiplatform.html">🏠 Hub</a>`}
-          <a class="btn" style="background:#f59e0b;border-color:#f59e0b;color:#0f172a;" href="multiplatform-visual.html">🎨 Visual</a>
-          ${next ? `<a class="btn btn-primary" href="${next.href}">Next →</a>` : `<a class="btn btn-primary" href="multiplatform.html">🏠 Hub</a>`}
+          ${prev ? `<a class="btn" href="${prev.href}">← ${prev.label.replace(/^[^\s]+\s/, "")}</a>` : `<a class="btn" href="index.html">⇄ Matkul</a>`}
+          <a class="btn" style="background:#f59e0b;border-color:#f59e0b;color:#0f172a;" href="multiplatform.html">🏠 Hub</a>
+          ${next ? `<a class="btn btn-primary" href="${next.href}">${next.label.replace(/^[^\s]+\s/, "")} →</a>` : `<a class="btn btn-primary" href="multiplatform-interview.html">🎤 Quiz</a>`}
         </div>
       `;
     }
@@ -668,7 +668,7 @@
             <span>#${csIdx + 1}. ${cs.title} <span class="pill" style="background:${cs.color};margin-left:6px;">${cs.badge}</span></span>
             <span style="font-size:12px;color:var(--muted);">Target ketik solo: ~${cs.targetMin} menit</span>
           </div>
-          <div class="seg-tabs" style="grid-template-columns:repeat(4,1fr);">
+          <div class="seg-tabs four-col">
             <button class="seg-btn ${caseTab === "soal" ? "active" : ""}" onclick="mpSetCaseTab('soal')">📋 Soal &amp; Skema</button>
             <button class="seg-btn ${caseTab === "tahapan" ? "active" : ""}" onclick="mpSetCaseTab('tahapan')">🪜 5 Tahapan</button>
             <button class="seg-btn ${caseTab === "quiz" ? "active" : ""}" onclick="mpSetCaseTab('quiz')">🧩 10 Quiz (${qs.ok}/${qs.total})</button>
@@ -682,9 +682,9 @@
     app.innerHTML = `
       <div class="card" style="padding:12px 14px;margin-bottom:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <strong style="font-size:14px;">💻 Pilih Kasus (${M.cases.length}):</strong>
-            <select onchange="mpSelectCase(this.value)" style="padding:6px 10px;border-radius:8px;border:1.5px solid var(--border);font-weight:700;font-size:13px;">${selectOpts}</select>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;max-width:100%;">
+            <strong style="font-size:14px;">💻 Kasus (${M.cases.length}):</strong>
+            <select onchange="mpSelectCase(this.value)" style="padding:6px 10px;border-radius:8px;border:1.5px solid var(--border);font-weight:700;font-size:13px;max-width:100%;min-width:0;flex:1;">${selectOpts}</select>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <span id="mp-clock" style="font-family:monospace;font-weight:800;font-size:15px;color:${clock.sec === 0 ? "var(--bad)" : "var(--accent)"};">⏱ ${fmtClock(clock.sec)}</span>
