@@ -39,88 +39,84 @@ window.MP_UCP3_DATA = {
   "roadmap": [
     {
       "id": "blok1",
-      "time": "Blok 1 (20 mnt) • Malam 21:45 WIB",
-      "title": "Refresh Fondasi + Pahami Visual Alur Flask & SQLite",
+      "time": "Blok 1 (15 mnt) • Malam Ini",
+      "title": "Refresh Analogi Inti + Cek Visual Alur Kode",
       "items": [
         {
           "id": "c1",
-          "text": "Buka tab 'Visual & Refresh Dasar' — pahami alur 5 langkah Browser -> Flask -> SQLite -> Jinja2."
+          "text": "Buka tab `Materi & Dasar` — baca 4 kartu analogi (Python Satpam, SQLite SSD vs RAM, Flask Pelayan, Jinja2 Cetakan)."
         },
         {
           "id": "c2",
-          "text": "Selesaikan 15 soal Quiz Konsep Dasar (apa itu Flask, SQLite, Jinja2, GET vs POST, row_factory)."
+          "text": "Selesaikan 15 soal `Quiz Dasar` supaya nggak lupa `row_factory`, `commit()`, `GET vs POST`, dan `url_for()`."
         },
         {
           "id": "c3",
-          "text": "Siapkan file 'Cheatsheet UCP 3 Siap Print.pdf' di folder PERSIAPAN UCP 3 untuk dicetak 1 lembar bolak-balik."
+          "text": "Siapkan `Cheatsheet UCP 3 Siap Print.pdf` (di folder `PERSIAPAN UCP 3`) buat dicetak 1 lembar bolak-balik besok pagi."
         }
       ]
     },
     {
       "id": "blok2",
-      "time": "Blok 2 (45 mnt) • Malam 22:05 WIB",
-      "title": "Coding Nyata Kasus #1: Klinik Kesehatan Mental (Folder 01)",
+      "time": "Blok 2 (45 mnt) • Latihan Utama",
+      "title": "Latih Studi Kasus Prioritas (01, 03, 04, 06, 10)",
       "items": [
         {
           "id": "c4",
-          "text": "Buka folder '01 Klinik Kesehatan Mental Kampus' di VS Code, ketik app.py + templates/ dari nol sambil lirik cheatsheet."
+          "text": "Buka `01 Klinik Kesehatan Mental Kampus` -> run `python -B app.py`, uji input salah (NIM huruf, semester 20, stres 5.5)."
         },
         {
           "id": "c5",
-          "text": "Uji input salah (NIM kosong, semester 20, tidur 0/25, stres 5.5) -> pastikan INSERT berhenti & error tampil."
+          "text": "Tes ketik polos dari nol minimal 1 kasus (atau salin kerangka `proses_input()` + `/add` + `/edit/<id>`) sambil cuma lirik Cheatsheet."
         },
         {
           "id": "c6",
-          "text": "Selesaikan 10 soal Quiz Kasus #1 (Klinik) untuk cek pemahaman tiap baris kodenya."
+          "text": "Kerjakan `10 Quiz Kode` pada Kasus #01 (Klinik) & Kasus #03 (Beasiswa Filter)."
         }
       ]
     },
     {
       "id": "blok3",
-      "time": "Blok 3 (15 mnt) • Malam 22:50 WIB (Lalu Tidur!)",
-      "title": "Review Ringkas Error Fatal Sebelum Istirahat",
+      "time": "Blok 3 (15 mnt) • Sebelum Tidur",
+      "title": "Uji Quiz Wawancara VS Code (Lalu Tidur Cukup!)",
       "items": [
         {
           "id": "c7",
-          "text": "Uji 5 soal Quiz Acak + baca 5 jawaban Interview inti — lalu tidur cukup agar besok tidak blank!"
+          "text": "Kerjakan minimal 15 soal di tab `Quiz Wawancara` (tunjuk filter, validasi, `commit()`, & live-edit), lalu tidur agar besok fokus!"
         }
       ]
     },
     {
       "id": "blok4",
       "time": "Blok 4 (45 mnt) • Besok Pagi 06:30 WIB",
-      "title": "Print Cheatsheet + Coding Kasus #2: Laundry Express (Folder 04)",
+      "title": "Print Cheatsheet + Cek Kasus Hitung Tarif & Aksi 1-Klik",
       "items": [
         {
           "id": "c8",
-          "text": "Print 'Cheatsheet UCP 3 Siap Print.pdf' TEPAT 1 lembar bolak-balik (2 halaman saja!)."
+          "text": "Print `Cheatsheet UCP 3 Siap Print.pdf` TEPAT 1 lembar bolak-balik (2 halaman saja — lebih dari batas disita pengawas!)."
         },
         {
           "id": "c9",
-          "text": "Buka folder '04 Laundry Express Mahasiswa' -> latih hitung tarif/diskon, tombol 1-klik /selesai/<id>, & search ?q=."
+          "text": "Review folder `04 Laundry Express` (hitung diskon + `/selesai/<id>`) & `10 Lost and Found` (form inline `POST /ambil/<id>`)."
         },
         {
           "id": "c10",
-          "text": "Cek juga Kasus #3 (Perpustakaan, Folder 06) & Kasus #4 (Beasiswa, Folder 03) lewat tab Tahapan & Quiz."
+          "text": "Pahami query ringkasan `COUNT(*)` vs `COALESCE(SUM(...), 0)` & `ORDER BY CASE WHEN` di kasus `#13`/`#15`."
         }
       ]
     },
     {
       "id": "blok5",
-      "time": "Blok 5 (30 mnt) • Pagi Sebelum Berangkat",
-      "title": "Drill Sisa Quiz + 25 Quiz Wawancara VS Code",
+      "time": "Blok 5 (25 mnt) • Sebelum Berangkat",
+      "title": "Pemantapan Quiz Wawancara & Cek Laptop",
       "items": [
         {
           "id": "c11",
-          "text": "Kerjakan quiz kasus tersisa (target >= 80/95 soal benar di web)."
+          "text": "Kejar target `>= 130/165` Quiz Kode + `>= 22/25` Quiz Wawancara VS Code."
         },
         {
           "id": "c12",
-          "text": "Kerjakan 25 Quiz Wawancara VS Code (cari baris filter, validasi, logika, & SQLite)."
-        },
-        {
-          "id": "c13",
-          "text": "Cek baterai laptop, charger, dan 1 lembar Cheatsheet siap masuk tas."
+          "text": "Pastikan laptop ter-charge penuh, charger masuk tas, Python + Flask jalan tanpa internet, dan 1 lembar Cheatsheet siap."
         }
       ]
     }
@@ -767,11 +763,19 @@ window.MP_UCP3_DATA = {
         "3) Semester (input angka, batas kuliah wajar 1 - 14)",
         "4) Jam Tidur per hari (input angka desimal/bulat 1 - 24)",
         "5) Tingkat Stres skala 1 - 10 (input number)",
-        "6) Status Kecemasan (dropdown <select>: 'Rendah', 'Sedang', 'Tinggi')",
-        "Aturan: 1. Jika tingkat_stres >= 8 -> ('Risiko Tinggi', '#DC2626')  [Merah]",
-        "Aturan: 2. Jika 5 <= tingkat_stres <= 7 -> ('Risiko Sedang', '#FACC15')  [Kuning]",
-        "Aturan: 3. Jika tingkat_stres < 5 -> ('Risiko Rendah', '#16A34A')  [Hijau]",
-        "- Nama tidak boleh kosong dan tidak boleh mengandung angka."
+        "6) Status Kecemasan (dropdown <select>: 'Rendah', 'Sedang', 'Tinggi') 7) Halaman tambah (/add) untuk memproses analisis + simpan DB, serta halaman utama (/) untuk tabel riwayat + cari (?q=) + Edit & Hapus Rancang fungsi prediksi_risiko(jam_tidur, tingkat_stres, status_kecemasan) yang mengembalikan 2 nilai sekaligus berupa (teks_hasil, kode_warna) dengan aturan bertingkat:",
+        "**Aturan:** 1. Jika tingkat_stres >= 8 -> ('Risiko Tinggi', '#DC2626')  [Merah]",
+        "**Aturan:** 2. Jika 5 <= tingkat_stres <= 7 -> ('Risiko Sedang', '#FACC15')  [Kuning]",
+        "**Aturan:** 3. Jika tingkat_stres < 5 -> ('Risiko Rendah', '#16A34A')  [Hijau]",
+        "- Nama tidak boleh kosong dan tidak boleh mengandung angka.",
+        "- NIM tidak boleh kosong, wajib angka 5 - 15 digit.",
+        "- Semester wajib bilangan bulat antara 1 - 14.",
+        "- Jam tidur wajib berupa angka (dukung titik/koma) antara 1 - 24.",
+        "- Tingkat stres wajib bilangan bulat antara 1 - 10 (tolak desimal/huruf).",
+        "- Status kecemasan wajib dipilih dari dropdown.",
+        "- Jika ada input tidak valid, HENTIKAN penyimpanan ke SQLite & tampilkan pesan error di halaman form.",
+        "- Halaman utama ('/') menampilkan seluruh data dalam tabel HTML + badge berwarna sesuai kode_warna.",
+        "- Tambahkan pencarian nama/NIM (?q=...), halaman Edit (/edit/<int:id>) yang menghitung ulang prediksi, dan Hapus (/delete/<int:id>)."
       ],
       "steps": [
         "Tahap 1 — Buka folder `01 Klinik Kesehatan Mental Kampus`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `konseling`.",
@@ -1097,15 +1101,20 @@ window.MP_UCP3_DATA = {
       "schema": "CREATE TABLE IF NOT EXISTS sensor_log (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    petugas TEXT NOT NULL,\n    lokasi TEXT NOT NULL,\n    suhu REAL NOT NULL,\n    kelembapan INTEGER NOT NULL,\n    catatan TEXT NOT NULL,\n    status TEXT NOT NULL,\n    warna TEXT NOT NULL\n);",
       "reqs": [
         "1) Nama Petugas (input text)",
-        "2) Lokasi Ruangan (dropdown <select>: 'Ruang Server', 'Lab Komputer', 'Ruang",
+        "2) Lokasi Ruangan (dropdown <select>: 'Ruang Server', 'Lab Komputer', 'Ruang Kelas', 'Gudang Alat')",
         "3) Suhu Ruangan dalam Celcius (input angka desimal 10.0 - 60.0)",
         "4) Kelembapan Udara dalam % (input bilangan bulat 10 - 100)",
-        "5) Catatan Sensor (input text opsional, default '-')",
-        "Aturan: 1. Jika suhu >= 35.0 atau kelembapan >= 85 -> ('Bahaya Overheat', '#DC2626')  [Merah]",
-        "Aturan: 2. Jika suhu >= 28.0 atau kelembapan >= 70 -> ('Waspada Hangat', '#FACC15')   [Kuning]",
-        "Aturan: 3. Selain kondisi di atas -> ('Normal Aman', '#16A34A')                         [Hijau]",
+        "5) Catatan Sensor (input text opsional, default '-') Rancang fungsi evaluasi_ruangan(suhu, kelembapan, lokasi) yang mengembalikan 2 nilai sekaligus (status_kondisi, kode_warna) dengan aturan bertingkat:",
+        "**Aturan:** 1. Jika suhu >= 35.0 atau kelembapan >= 85 -> ('Bahaya Overheat', '#DC2626')  [Merah]",
+        "**Aturan:** 2. Jika suhu >= 28.0 atau kelembapan >= 70 -> ('Waspada Hangat', '#FACC15')   [Kuning]",
+        "**Aturan:** 3. Selain kondisi di atas -> ('Normal Aman', '#16A34A')                         [Hijau]",
         "- Nama petugas tidak boleh kosong.",
-        "- Lokasi ruangan wajib dipilih dari dropdown yang tersedia."
+        "- Lokasi ruangan wajib dipilih dari dropdown yang tersedia.",
+        "- Suhu wajib angka (float, dukung koma/titik) pada rentang 10.0 - 60.0.",
+        "- Kelembapan wajib bilangan bulat antara 10 - 100.",
+        "- Jika input tidak valid, hentikan proses INSERT/UPDATE dan tampilkan pesan error yang jelas.",
+        "- Tampilkan tabel riwayat sensor pada '/' dengan badge warna status dan ringkasan jumlah kondisi Bahaya.",
+        "- Sediakan filter berdasarkan Lokasi Ruangan, Edit (/edit/<int:id>), dan Hapus (/delete/<int:id>)."
       ],
       "steps": [
         "Tahap 1 — Buka folder `02 Monitoring Suhu Ruangan Raspberry Pi`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `sensor_log`.",
@@ -1440,11 +1449,17 @@ window.MP_UCP3_DATA = {
         "3) IPK Terakhir (input angka desimal 0.00 - 4.00)",
         "4) Penghasilan Orang Tua per Bulan dalam Rupiah (input integer >= 0)",
         "5) Jumlah Tanggungan Keluarga (input integer 1 - 15)",
-        "6) Jalur Pendaftaran (dropdown <select>: 'KIP-Kuliah', 'Prestasi', 'Bantuan",
-        "Aturan: 1. Jika ipk >= 3.25 and penghasilan <= 3000000 and tanggungan >= 2 -> ('Prioritas Layak', '#16A34A') [Hijau]",
-        "Aturan: 2. Jika ipk >= 2.75 and penghasilan <= 5000000 -> ('Perlu Verifikasi', '#FACC15')                  [Kuning]",
-        "Aturan: 3. Selain itu -> ('Tidak Memenuhi', '#DC2626')                                                      [Merah]",
-        "- Nama tidak kosong & tanpa angka; NIM wajib angka 5 - 15 digit."
+        "6) Jalur Pendaftaran (dropdown <select>: 'KIP-Kuliah', 'Prestasi', 'Bantuan UKT') Rancang fungsi cek_kelayakan(ipk, penghasilan, tanggungan) yang mengembalikan 2 nilai sekaligus (hasil_seleksi, kode_warna):",
+        "**Aturan:** 1. Jika ipk >= 3.25 and penghasilan <= 3000000 and tanggungan >= 2 -> ('Prioritas Layak', '#16A34A') [Hijau]",
+        "**Aturan:** 2. Jika ipk >= 2.75 and penghasilan <= 5000000 -> ('Perlu Verifikasi', '#FACC15')                  [Kuning]",
+        "**Aturan:** 3. Selain itu -> ('Tidak Memenuhi', '#DC2626')                                                      [Merah]",
+        "- Nama tidak kosong & tanpa angka; NIM wajib angka 5 - 15 digit.",
+        "- IPK harus angka desimal 0.0 - 4.0.",
+        "- Penghasilan wajib bilangan bulat >= 0 (tidak boleh negatif/huruf).",
+        "- Jumlah tanggungan wajib bilangan bulat 1 - 15.",
+        "- Jalur pendaftaran wajib dipilih dari dropdown; hentikan simpan jika invalid.",
+        "- Halaman '/' menampilkan tabel pendaftar + filter cepat berdasarkan status ('Semua', 'Prioritas Layak', 'Perlu Verifikasi', 'Tidak Memenuhi').",
+        "- Tampilkan jumlah total pendaftar yang 'Prioritas Layak', plus tombol Edit & Hapus."
       ],
       "steps": [
         "Tahap 1 — Buka folder `03 Seleksi Beasiswa Mahasiswa`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `pendaftar`.",
@@ -1768,14 +1783,17 @@ window.MP_UCP3_DATA = {
       "reqs": [
         "1) Nama Pelanggan (input text)",
         "2) Nomor WhatsApp / HP (input text)",
-        "3) Jenis Paket (dropdown <select>: 'Reguler' Rp 6000/kg, 'Kilat' Rp 10000/kg,",
-        "4) Berat Cucian dalam kg (input angka 0.5 - 50.0)",
-        "Aturan: 1. Jika paket == 'Kilat' atau berat >= 10 -> ('Prioritas Tinggi', '#DC2626')  [Merah]",
-        "Aturan: 2. Jika berat >= 5 -> ('Antrean Sedang', '#FACC15')                           [Kuning]",
-        "Aturan: 3. Selain itu -> ('Antrean Reguler', '#16A34A')                               [Hijau]",
+        "3) Jenis Paket (dropdown <select>: 'Reguler' Rp 6000/kg, 'Kilat' Rp 10000/kg, 'Dry Clean' Rp 15000/kg)",
+        "4) Berat Cucian dalam kg (input angka 0.5 - 50.0) Rancang fungsi hitung_pesanan(paket, berat) yang menghitung total biaya (berikan diskon 10% jika berat >= 5 kg) dan menentukan prioritas antrean awal, lalu mengembalikan 2 atau 3 nilai (total_harga, kategori_beban, kode_warna):",
+        "**Aturan:** 1. Jika paket == 'Kilat' atau berat >= 10 -> ('Prioritas Tinggi', '#DC2626')  [Merah]",
+        "**Aturan:** 2. Jika berat >= 5 -> ('Antrean Sedang', '#FACC15')                           [Kuning]",
+        "**Aturan:** 3. Selain itu -> ('Antrean Reguler', '#16A34A')                               [Hijau]",
         "- Nama pelanggan tidak boleh kosong.",
         "- Nomor HP wajib angka minimal 10 - 15 digit.",
-        "- Jenis paket wajib dipilih dari dropdown."
+        "- Jenis paket wajib dipilih dari dropdown.",
+        "- Berat wajib angka > 0.5 dan <= 50.0; hentikan simpan & tampilkan pesan error bila tidak valid.",
+        "- Status pengerjaan awal diset 'Diproses'; sediakan route /selesai/<int:id> untuk mengubah status menjadi 'Selesai' dengan 1 klik.",
+        "- Tampilkan total pendapatan di halaman '/', pencarian pelanggan (?q=), tombol Edit, Selesai, dan Hapus."
       ],
       "steps": [
         "Tahap 1 — Buka folder `04 Laundry Express Mahasiswa`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `transaksi_laundry`.",
@@ -2099,12 +2117,17 @@ window.MP_UCP3_DATA = {
         "2) Umur dalam Tahun (input bilangan bulat 0 - 120)",
         "3) Suhu Tubuh dalam Celcius (input angka 34.0 - 43.0)",
         "4) Skala Nyeri 1 - 10 (input bilangan bulat 1 - 10)",
-        "5) Tingkat Kesadaran (dropdown <select>: 'Sadar Penuh', 'Lemas/Pusing',",
-        "Aturan: 1. Jika kesadaran == 'Pingsan' atau nyeri >= 8 or suhu >= 39.5 -> ('Zona Merah (Darurat)', '#DC2626')",
-        "Aturan: 2. Jika kesadaran == 'Lemas/Pusing' or 5 <= nyeri <= 7 or suhu >= 38.0 -> ('Zona Kuning (Segera)', '#FACC15')",
-        "Aturan: 3. Selain itu -> ('Zona Hijau (Stabil)', '#16A34A')",
+        "5) Tingkat Kesadaran (dropdown <select>: 'Sadar Penuh', 'Lemas/Pusing', 'Pingsan') Rancang fungsi analisis_triase(suhu, nyeri, kesadaran) yang mengembalikan 2 nilai sekaligus (zona_triase, kode_warna):",
+        "**Aturan:** 1. Jika kesadaran == 'Pingsan' atau nyeri >= 8 or suhu >= 39.5 -> ('Zona Merah (Darurat)', '#DC2626')",
+        "**Aturan:** 2. Jika kesadaran == 'Lemas/Pusing' or 5 <= nyeri <= 7 or suhu >= 38.0 -> ('Zona Kuning (Segera)', '#FACC15')",
+        "**Aturan:** 3. Selain itu -> ('Zona Hijau (Stabil)', '#16A34A')",
         "- Nama pasien wajib diisi (tanpa angka).",
-        "- Umur harus bilangan bulat 0 - 120."
+        "- Umur harus bilangan bulat 0 - 120.",
+        "- Suhu tubuh harus angka antara 34.0 - 43.0.",
+        "- Skala nyeri wajib bilangan bulat 1 - 10.",
+        "- Tingkat kesadaran wajib dipilih dari dropdown; hentikan simpan jika gagal validasi.",
+        "- Tampilkan tabel antrean di '/', status awal 'Menunggu Dokter', dan tombol /tangani/<int:id> -> 'Sudah Ditangani'.",
+        "- Sediakan Edit data vital pasien dan Hapus data."
       ],
       "steps": [
         "Tahap 1 — Buka folder `05 Triase Antrean IGD Klinik`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `pasien_igd`.",
@@ -2435,12 +2458,16 @@ window.MP_UCP3_DATA = {
         "2) Nama Peminjam (input text)",
         "3) NIM Peminjam (input text)",
         "4) Durasi Pinjam dalam Hari (input bilangan bulat 1 - 30)",
-        "5) Kondisi Buku Saat Keluar (dropdown <select>: 'Baik', 'Sedikit Rusak',",
-        "Aturan: 1. Jika durasi >= 14 or kondisi == 'Koleksi Langka' -> ('Prioritas Tinggi', '#DC2626') [Merah]",
-        "Aturan: 2. Jika 7 <= durasi <= 13 -> ('Prioritas Sedang', '#FACC15')                         [Kuning]",
-        "Aturan: 3. Jika durasi < 7 -> ('Prioritas Rendah', '#16A34A')                                [Hijau]",
+        "5) Kondisi Buku Saat Keluar (dropdown <select>: 'Baik', 'Sedikit Rusak', 'Koleksi Langka') Rancang fungsi evaluasi_peminjaman(durasi, kondisi) yang mengembalikan 2 nilai sekaligus (prioritas_pantau, kode_warna):",
+        "**Aturan:** 1. Jika durasi >= 14 or kondisi == 'Koleksi Langka' -> ('Prioritas Tinggi', '#DC2626') [Merah]",
+        "**Aturan:** 2. Jika 7 <= durasi <= 13 -> ('Prioritas Sedang', '#FACC15')                         [Kuning]",
+        "**Aturan:** 3. Jika durasi < 7 -> ('Prioritas Rendah', '#16A34A')                                [Hijau]",
         "- Judul buku dan nama peminjam tidak boleh kosong.",
-        "- NIM wajib angka 5 - 15 digit."
+        "- NIM wajib angka 5 - 15 digit.",
+        "- Durasi pinjam wajib bilangan bulat antara 1 - 30.",
+        "- Kondisi buku wajib dipilih dari dropdown.",
+        "- Status awal 'Dipinjam'; tambahkan route /kembali/<int:id> untuk mengubah status menjadi 'Dikembalikan'.",
+        "- Tambahkan kolom pencarian Judul/Peminjam (?q=), Edit (/edit/<int:id>), dan Hapus (/delete/<int:id>)."
       ],
       "steps": [
         "Tahap 1 — Buka folder `06 Peminjaman Buku Perpustakaan`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `peminjaman`.",
@@ -2760,14 +2787,18 @@ window.MP_UCP3_DATA = {
       "reqs": [
         "1) Plat Nomor Kendaraan (input text, otomatis uppercase saat disimpan)",
         "2) Nama Pemilik (input text)",
-        "3) Jenis Servis (dropdown <select>: 'Ganti Oli', 'Servis Ringan', 'Tune Up',",
+        "3) Jenis Servis (dropdown <select>: 'Ganti Oli', 'Servis Ringan', 'Tune Up', 'Turun Mesin')",
         "4) Tingkat Kerusakan skala 1 - 10 (input bilangan bulat)",
-        "5) Estimasi Biaya dalam Rupiah (input bilangan bulat >= 10000)",
-        "Aturan: 1. Jika kerusakan >= 8 or jenis == 'Turun Mesin' -> ('Servis Berat', '#DC2626')    [Merah]",
-        "Aturan: 2. Jika 5 <= kerusakan <= 7 or jenis == 'Tune Up' -> ('Servis Sedang', '#FACC15') [Kuning]",
-        "Aturan: 3. Selain itu -> ('Servis Ringan', '#16A34A')                                     [Hijau]",
+        "5) Estimasi Biaya dalam Rupiah (input bilangan bulat >= 10000) Rancang fungsi cek_urgensi_servis(kerusakan, jenis) yang mengembalikan 2 nilai sekaligus (kategori_servis, kode_warna):",
+        "**Aturan:** 1. Jika kerusakan >= 8 or jenis == 'Turun Mesin' -> ('Servis Berat', '#DC2626')    [Merah]",
+        "**Aturan:** 2. Jika 5 <= kerusakan <= 7 or jenis == 'Tune Up' -> ('Servis Sedang', '#FACC15') [Kuning]",
+        "**Aturan:** 3. Selain itu -> ('Servis Ringan', '#16A34A')                                     [Hijau]",
         "- Plat nomor dan nama pemilik tidak boleh kosong (panjang plat min 4 karakter).",
-        "- Jenis servis wajib dipilih dari dropdown."
+        "- Jenis servis wajib dipilih dari dropdown.",
+        "- Tingkat kerusakan wajib bilangan bulat 1 - 10.",
+        "- Estimasi biaya wajib bilangan bulat >= 10000.",
+        "- Status awal 'Dikerjakan'; tombol Selesai (/selesai/<int:id>) mengubah status menjadi 'Selesai'.",
+        "- Sediakan pencarian Plat Nomor, Edit data biaya/keluhan, dan Hapus."
       ],
       "steps": [
         "Tahap 1 — Buka folder `07 Servis Bengkel Motor`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `servis`.",
@@ -3094,14 +3125,19 @@ window.MP_UCP3_DATA = {
       "reqs": [
         "1) Nama Mahasiswa (input text)",
         "2) NIM (input text)",
-        "3) Mata Kuliah (dropdown <select>: 'Pemrograman Multiplatform', 'Pengembangan",
+        "3) Mata Kuliah (dropdown <select>: 'Pemrograman Multiplatform', 'Pengembangan Aplikasi Mobile', 'Basis Data')",
         "4) Nilai Tugas (0 - 100)",
         "5) Nilai UTS (0 - 100)",
-        "6) Nilai UAS (0 - 100)",
-        "Aturan: 1. Jika akhir >= 80 -> ('A - Lulus Memuaskan', '#16A34A') [Hijau]",
-        "Aturan: 2. Jika akhir >= 65 -> ('B/C - Lulus Cukup', '#FACC15')   [Kuning]",
-        "Aturan: 3. Jika akhir < 65  -> ('D/E - Tidak Lulus', '#DC2626')   [Merah]",
-        "- Nama tidak kosong & tanpa angka; NIM wajib angka 5 - 15 digit."
+        "6) Nilai UAS (0 - 100) Hitung nilai_akhir = round(0.30*tugas + 0.30*uts + 0.40*uas, 2), lalu buat fungsi tentukan_grade(akhir) yang mengembalikan 2 nilai sekaligus (label_grade, kode_warna):",
+        "**Aturan:** 1. Jika akhir >= 80 -> ('A - Lulus Memuaskan', '#16A34A') [Hijau]",
+        "**Aturan:** 2. Jika akhir >= 65 -> ('B/C - Lulus Cukup', '#FACC15')   [Kuning]",
+        "**Aturan:** 3. Jika akhir < 65  -> ('D/E - Tidak Lulus', '#DC2626')   [Merah]",
+        "- Nama tidak kosong & tanpa angka; NIM wajib angka 5 - 15 digit.",
+        "- Mata kuliah wajib dipilih dari dropdown.",
+        "- Nilai Tugas, UTS, dan UAS masing-masing wajib angka 0 - 100.",
+        "- Hentikan simpan jika ada nilai < 0 atau > 100 atau bukan angka.",
+        "- Saat /edit/<int:id>, nilai_akhir dan label_grade WAJIB dihitung ulang otomatis!",
+        "- Tampilkan rata-rata kelas atau jumlah mahasiswa Lulus di atas tabel pada halaman '/'."
       ],
       "steps": [
         "Tahap 1 — Buka folder `08 Penilaian Kelulusan Mahasiswa`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `nilai`.",
@@ -3418,12 +3454,17 @@ window.MP_UCP3_DATA = {
         "2) Usia dalam Tahun (input angka desimal/bulat 1 - 100)",
         "3) Berat Badan dalam kg (input angka 5.0 - 250.0)",
         "4) Tinggi Badan dalam cm (input angka 50.0 - 230.0)",
-        "5) Pola Makan Harian (dropdown <select>: 'Teratur', 'Kurang Teratur', 'Tidak",
-        "Aturan: 1. Jika bmi < 18.5 or bmi >= 30.0 -> ('Risiko Gizi / Obesitas', '#DC2626')  [Merah]",
-        "Aturan: 2. Jika 25.0 <= bmi < 30.0 -> ('Berlebih / Perlu Pantau', '#FACC15')       [Kuning]",
-        "Aturan: 3. Jika 18.5 <= bmi < 25.0 -> ('Gizi Ideal / Normal', '#16A34A')           [Hijau]",
+        "5) Pola Makan Harian (dropdown <select>: 'Teratur', 'Kurang Teratur', 'Tidak Teratur') Hitung bmi = round(berat / ((tinggi / 100) ** 2), 1), lalu buat fungsi status_gizi(bmi, pola_makan) yang mengembalikan 2 nilai sekaligus (kategori_gizi, kode_warna):",
+        "**Aturan:** 1. Jika bmi < 18.5 or bmi >= 30.0 -> ('Risiko Gizi / Obesitas', '#DC2626')  [Merah]",
+        "**Aturan:** 2. Jika 25.0 <= bmi < 30.0 -> ('Berlebih / Perlu Pantau', '#FACC15')       [Kuning]",
+        "**Aturan:** 3. Jika 18.5 <= bmi < 25.0 -> ('Gizi Ideal / Normal', '#16A34A')           [Hijau]",
         "- Nama pasien wajib diisi dan tanpa angka.",
-        "- Usia wajib angka antara 1 - 100."
+        "- Usia wajib angka antara 1 - 100.",
+        "- Berat badan wajib angka 5.0 - 250.0 kg.",
+        "- Tinggi badan wajib angka 50.0 - 230.0 cm (anti pembagian nol!).",
+        "- Pola makan wajib dipilih dari dropdown.",
+        "- Simpan nilai BMI beserta kategori & kode warna ke SQLite, tampilkan pada tabel '/' + badge warna.",
+        "- Sediakan fitur Edit (/edit/<int:id>) hitung ulang BMI dan Hapus (/delete/<int:id>)."
       ],
       "steps": [
         "Tahap 1 — Buka folder `09 Kalkulator Gizi BMI Posyandu`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `pemeriksaan`.",
@@ -3749,15 +3790,18 @@ window.MP_UCP3_DATA = {
       "schema": "CREATE TABLE IF NOT EXISTS barang_temuan (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    nama_barang TEXT NOT NULL,\n    lokasi TEXT NOT NULL,\n    tanggal TEXT NOT NULL,\n    urgensi INTEGER NOT NULL,\n    prioritas TEXT NOT NULL,\n    warna TEXT NOT NULL,\n    status TEXT NOT NULL,\n    pengambil TEXT NOT NULL\n);",
       "reqs": [
         "1) Nama Barang (input text)",
-        "2) Lokasi Ditemukan (dropdown <select>: 'Gedung Kuliah', 'Perpustakaan', 'Masjid",
+        "2) Lokasi Ditemukan (dropdown <select>: 'Gedung Kuliah', 'Perpustakaan', 'Masjid Kampus', 'Kantin', 'Area Parkir')",
         "3) Tanggal Ditemukan (input <input type='date'>)",
-        "4) Tingkat Urgensi Barang skala 1 - 10 (input bulat: 1-4 rendah misal botol,",
-        "Aturan: 1. Jika urgensi >= 8 -> ('Sangat Penting (Siarkan)', '#DC2626')  [Merah]",
-        "Aturan: 2. Jika 5 <= urgensi <= 7 -> ('Prioritas Sedang', '#FACC15')     [Kuning]",
-        "Aturan: 3. Jika urgensi < 5 -> ('Umum / Reguler', '#16A34A')             [Hijau]",
+        "4) Tingkat Urgensi Barang skala 1 - 10 (input bulat: 1-4 rendah misal botol, 8-10 tinggi misal dompet/laptop) Rancang fungsi prioritas_temuan(urgensi, lokasi) yang mengembalikan 2 nilai sekaligus (label_prioritas, kode_warna):",
+        "**Aturan:** 1. Jika urgensi >= 8 -> ('Sangat Penting (Siarkan)', '#DC2626')  [Merah]",
+        "**Aturan:** 2. Jika 5 <= urgensi <= 7 -> ('Prioritas Sedang', '#FACC15')     [Kuning]",
+        "**Aturan:** 3. Jika urgensi < 5 -> ('Umum / Reguler', '#16A34A')             [Hijau]",
         "- Nama barang tidak boleh kosong.",
         "- Lokasi ditemukan wajib dipilih dari dropdown.",
-        "- Tanggal ditemukan wajib diisi (<input type='date'>)."
+        "- Tanggal ditemukan wajib diisi (<input type='date'>).",
+        "- Tingkat urgensi wajib bilangan bulat 1 - 10.",
+        "- Saat tambah data baru, status awal = 'Belum Diambil' dan pengambil = '-'.",
+        "- Sediakan route POST /ambil/<int:id> (form mini di baris tabel) yang memvalidasi nama pengambil tidak kosong lalu mengubah status = 'Sudah Diambil'."
       ],
       "steps": [
         "Tahap 1 — Buka folder `10 Lost and Found Barang Kampus`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `barang_temuan`.",
@@ -4079,13 +4123,15 @@ window.MP_UCP3_DATA = {
         "1) Plat Nomor Kendaraan (input text, ubah ke huruf kapital)",
         "2) Jenis Kendaraan (dropdown <select>: 'Motor' Rp 2000/jam, 'Mobil' Rp 5000/jam)",
         "3) Area Parkir (dropdown <select>: 'Gerbang Barat', 'Gerbang Timur', 'Basement')",
-        "4) Lama Parkir dalam Jam (input bilangan bulat 1 - 48)",
-        "Aturan: 1. Jika lama > 10 -> ('Overstay / Cek Keamanan', '#DC2626')  [Merah]",
-        "Aturan: 2. Jika 5 <= lama <= 10 -> ('Parkir Lama', '#FACC15')        [Kuning]",
-        "Aturan: 3. Jika lama < 5 -> ('Parkir Normal', '#16A34A')             [Hijau]",
+        "4) Lama Parkir dalam Jam (input bilangan bulat 1 - 48) Hitung biaya = min(lama * tarif, maks_harian) dengan maks Motor Rp 20000 & Mobil Rp 50000, lalu rancang fungsi status_parkir(jenis, lama) mengembalikan 2 nilai (kategori_durasi, kode_warna):",
+        "**Aturan:** 1. Jika lama > 10 -> ('Overstay / Cek Keamanan', '#DC2626')  [Merah]",
+        "**Aturan:** 2. Jika 5 <= lama <= 10 -> ('Parkir Lama', '#FACC15')        [Kuning]",
+        "**Aturan:** 3. Jika lama < 5 -> ('Parkir Normal', '#16A34A')             [Hijau]",
         "- Plat nomor tidak boleh kosong (minimal 4 karakter).",
         "- Jenis kendaraan dan area parkir wajib dipilih dari dropdown.",
-        "- Lama parkir wajib bilangan bulat 1 - 48 jam; hentikan simpan jika invalid."
+        "- Lama parkir wajib bilangan bulat 1 - 48 jam; hentikan simpan jika invalid.",
+        "- Halaman '/' menampilkan total pemasukan (COALESCE(SUM(biaya), 0)) di atas tabel.",
+        "- Sediakan pencarian Plat Nomor (?q=), Edit data, dan Hapus data."
       ],
       "steps": [
         "Tahap 1 — Buka folder `11 Sistem Parkir Kampus`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `parkir`.",
@@ -4417,11 +4463,15 @@ window.MP_UCP3_DATA = {
         "3) Omzet Usaha per Bulan dalam Rupiah (input integer >= 500000)",
         "4) Nominal Pinjaman Diajukan dalam Rupiah (input integer >= 500000)",
         "5) Tenor Pinjaman (dropdown <select>: '6 Bulan', '12 Bulan', '24 Bulan')",
-        "6) Skor Riwayat Kredit skala 1 - 10 (input bilangan bulat 1 - 10)",
-        "Aturan: 1. Jika skor < 5 or pinjaman > (omzet * 6) -> ('Risiko Tinggi (Ditolak)', '#DC2626')  [Merah]",
-        "Aturan: 2. Jika 5 <= skor <= 7 or pinjaman > (omzet * 3) -> ('Perlu Survei', '#FACC15')       [Kuning]",
-        "Aturan: 3. Jika skor >= 8 and pinjaman <= (omzet * 3) -> ('Layak Disetujui', '#16A34A')       [Hijau]",
-        "- Nama pemohon (tanpa angka) dan nama usaha tidak boleh kosong."
+        "6) Skor Riwayat Kredit skala 1 - 10 (input bilangan bulat 1 - 10) Rancang fungsi evaluasi_kredit(omzet, pinjaman, skor) yang mengembalikan 2 nilai sekaligus (keputusan, kode_warna):",
+        "**Aturan:** 1. Jika skor < 5 or pinjaman > (omzet * 6) -> ('Risiko Tinggi (Ditolak)', '#DC2626')  [Merah]",
+        "**Aturan:** 2. Jika 5 <= skor <= 7 or pinjaman > (omzet * 3) -> ('Perlu Survei', '#FACC15')       [Kuning]",
+        "**Aturan:** 3. Jika skor >= 8 and pinjaman <= (omzet * 3) -> ('Layak Disetujui', '#16A34A')       [Hijau]",
+        "- Nama pemohon (tanpa angka) dan nama usaha tidak boleh kosong.",
+        "- Omzet dan nominal pinjaman wajib bilangan bulat >= 500000.",
+        "- Tenor wajib dipilih dari dropdown.",
+        "- Skor riwayat wajib bilangan bulat 1 - 10.",
+        "- Tampilkan tabel pengajuan di '/', filter keputusan, Edit nominal/skor (hitung ulang keputusan), dan Hapus."
       ],
       "steps": [
         "Tahap 1 — Buka folder `12 Pengajuan Kredit UMKM`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `pengajuan`.",
@@ -4753,14 +4803,19 @@ window.MP_UCP3_DATA = {
       "reqs": [
         "1) Kode Alat (input text, contoh: LAB-01)",
         "2) Nama Perangkat (input text)",
-        "3) Kategori (dropdown <select>: 'PC Desktop', 'Jaringan/Router', 'Proyektor',",
+        "3) Kategori (dropdown <select>: 'PC Desktop', 'Jaringan/Router', 'Proyektor', 'IoT/Raspberry Pi')",
         "4) Tahun Pembelian (input bilangan bulat 2010 - 2026)",
         "5) Jumlah Unit (input bilangan bulat 1 - 100)",
-        "6) Kondisi Fisik (dropdown <select>: 'Baik', 'Perlu Servis', 'Rusak Berat')",
-        "Aturan: 1. Jika kondisi == 'Rusak Berat' or tahun < 2018 -> ('Perlu Penggantian', '#DC2626')  [Merah]",
-        "Aturan: 2. Jika kondisi == 'Perlu Servis' or tahun <= 2021 -> ('Perlu Maintenance', '#FACC15') [Kuning]",
-        "Aturan: 3. Selain itu -> ('Siap Pakai', '#16A34A')                                            [Hijau]",
-        "- Kode alat dan nama perangkat wajib diisi."
+        "6) Kondisi Fisik (dropdown <select>: 'Baik', 'Perlu Servis', 'Rusak Berat') Rancang fungsi status_kelayakan(tahun, kondisi) yang mengembalikan 2 nilai sekaligus (status_aset, kode_warna):",
+        "**Aturan:** 1. Jika kondisi == 'Rusak Berat' or tahun < 2018 -> ('Perlu Penggantian', '#DC2626')  [Merah]",
+        "**Aturan:** 2. Jika kondisi == 'Perlu Servis' or tahun <= 2021 -> ('Perlu Maintenance', '#FACC15') [Kuning]",
+        "**Aturan:** 3. Selain itu -> ('Siap Pakai', '#16A34A')                                            [Hijau]",
+        "- Kode alat dan nama perangkat wajib diisi.",
+        "- Kategori dan kondisi fisik wajib dipilih dari dropdown.",
+        "- Tahun pembelian wajib bilangan bulat antara 2010 - 2026.",
+        "- Jumlah unit wajib bilangan bulat antara 1 - 100.",
+        "- Halaman '/' memiliki fitur Search (?q= kode/nama perangkat), tombol Edit, dan Hapus.",
+        "- Tampilkan total seluruh unit alat di atas tabel."
       ],
       "steps": [
         "Tahap 1 — Buka folder `13 Inventaris Perangkat Lab`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `perangkat`.",
@@ -5091,15 +5146,18 @@ window.MP_UCP3_DATA = {
       "schema": "CREATE TABLE IF NOT EXISTS log_jaringan (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    host TEXT NOT NULL,\n    gedung TEXT NOT NULL,\n    packet_loss REAL NOT NULL,\n    latency INTEGER NOT NULL,\n    diagnosa TEXT NOT NULL,\n    warna TEXT NOT NULL,\n    status TEXT NOT NULL\n);",
       "reqs": [
         "1) Host / IP Target (input text, contoh: 192.168.1.1)",
-        "2) Lokasi Gedung (dropdown <select>: 'Gedung A', 'Gedung B', 'Perpustakaan',",
+        "2) Lokasi Gedung (dropdown <select>: 'Gedung A', 'Gedung B', 'Perpustakaan', 'Asrama')",
         "3) Packet Loss dalam Persen (input angka 0.0 - 100.0)",
-        "4) Rata-rata Latency dalam ms (input bilangan bulat 1 - 5000)",
-        "Aturan: 1. Jika packet_loss >= 15.0 or latency >= 250 -> ('Gangguan Berat', '#DC2626')   [Merah]",
-        "Aturan: 2. Jika packet_loss >= 5.0 or latency >= 100 -> ('Koneksi Melambat', '#FACC15')  [Kuning]",
-        "Aturan: 3. Selain itu -> ('Jaringan Stabil', '#16A34A')                                  [Hijau]",
+        "4) Rata-rata Latency dalam ms (input bilangan bulat 1 - 5000) Rancang fungsi diagnosa_jaringan(packet_loss, latency) yang mengembalikan 2 nilai sekaligus (status_jaringan, kode_warna):",
+        "**Aturan:** 1. Jika packet_loss >= 15.0 or latency >= 250 -> ('Gangguan Berat', '#DC2626')   [Merah]",
+        "**Aturan:** 2. Jika packet_loss >= 5.0 or latency >= 100 -> ('Koneksi Melambat', '#FACC15')  [Kuning]",
+        "**Aturan:** 3. Selain itu -> ('Jaringan Stabil', '#16A34A')                                  [Hijau]",
         "- Host / IP target wajib diisi (tidak boleh kosong).",
         "- Lokasi gedung wajib dipilih dari dropdown.",
-        "- Packet loss wajib angka (float) antara 0.0 - 100.0."
+        "- Packet loss wajib angka (float) antara 0.0 - 100.0.",
+        "- Latency wajib bilangan bulat antara 1 - 5000 ms.",
+        "- Status penanganan awal = 'Open'; tambahkan route /tangani/<int:id> -> 'Resolved'.",
+        "- Tambahkan pencarian gedung/IP, Edit log, dan Hapus log."
       ],
       "steps": [
         "Tahap 1 — Buka folder `14 Pelaporan Keamanan Jaringan`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `log_jaringan`.",
@@ -5429,12 +5487,16 @@ window.MP_UCP3_DATA = {
         "2) Judul Tugas (input text)",
         "3) Sisa Hari Menuju Deadline (input bilangan bulat 0 - 60)",
         "4) Bobot Nilai Persen (input bilangan bulat 1 - 100)",
-        "5) Tingkat Kesulitan (dropdown <select>: 'Mudah', 'Sedang', 'Sulit')",
-        "Aturan: 1. Jika sisa_hari <= 2 or (sisa_hari <= 4 and kesulitan == 'Sulit') -> ('Kerjakan Sekarang!', '#DC2626') [Merah]",
-        "Aturan: 2. Jika sisa_hari <= 7 -> ('Segera Cicil', '#FACC15')                                                    [Kuning]",
-        "Aturan: 3. Jika sisa_hari > 7 -> ('Masih Terkendali', '#16A34A')                                               [Hijau]",
+        "5) Tingkat Kesulitan (dropdown <select>: 'Mudah', 'Sedang', 'Sulit') Rancang fungsi hitung_urgensi(sisa_hari, kesulitan) yang mengembalikan 2 nilai sekaligus (prioritas_kerja, kode_warna):",
+        "**Aturan:** 1. Jika sisa_hari <= 2 or (sisa_hari <= 4 and kesulitan == 'Sulit') -> ('Kerjakan Sekarang!', '#DC2626') [Merah]",
+        "**Aturan:** 2. Jika sisa_hari <= 7 -> ('Segera Cicil', '#FACC15')                                                    [Kuning]",
+        "**Aturan:** 3. Jika sisa_hari > 7 -> ('Masih Terkendali', '#16A34A')                                               [Hijau]",
         "- Mata kuliah dan judul tugas tidak boleh kosong.",
-        "- Sisa hari deadline wajib bilangan bulat 0 - 60."
+        "- Sisa hari deadline wajib bilangan bulat 0 - 60.",
+        "- Bobot nilai wajib bilangan bulat 1 - 100.",
+        "- Tingkat kesulitan wajib dipilih dari dropdown.",
+        "- Status pengerjaan awal = 'Belum Selesai'; sediakan tombol 1-klik /selesai/<int:id> -> 'Selesai'.",
+        "- Tampilkan tugas yang belum selesai paling atas / sediakan search mata kuliah + Edit + Hapus."
       ],
       "steps": [
         "Tahap 1 — Buka folder `15 To-Do Deadline Tugas Kuliah`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `tugas`.",
@@ -5768,12 +5830,7 @@ window.MP_UCP3_DATA = {
       "code": {
         "file": "app.py",
         "start": 62,
-        "hl": [
-          2,
-          3,
-          5,
-          6
-        ],
+        "hl": [],
         "lines": [
           "@app.route('/')",
           "def index():",
@@ -5923,12 +5980,7 @@ window.MP_UCP3_DATA = {
       "code": {
         "file": "app.py",
         "start": 50,
-        "hl": [
-          4,
-          5,
-          6,
-          7
-        ],
+        "hl": [],
         "lines": [
           "def proses_input(existing=None):",
           "    nama = request.form.get('nama', '').strip()",
@@ -6362,16 +6414,16 @@ window.MP_UCP3_DATA = {
       ],
       "code": {
         "file": "app.py",
-        "start": 110,
-        "hl": [
-          2,
-          3
-        ],
+        "start": 107,
+        "hl": [],
         "lines": [
-          "row = conn.execute('SELECT * FROM konseling WHERE id = ?', (id,)).fetchone()",
-          "if not row:",
-          "    conn.close()",
-          "    return 'Data tidak ditemukan', 404"
+          "@app.route('/edit/<int:id>', methods=['GET', 'POST'])",
+          "def edit(id):",
+          "    conn = connectdb()",
+          "    row = conn.execute('SELECT * FROM konseling WHERE id = ?', (id,)).fetchone()",
+          "    if not row:",
+          "        conn.close()",
+          "        return 'Data tidak ditemukan', 404"
         ]
       }
     },

@@ -354,6 +354,26 @@ tr:nth-child(even) td { background: #f8fafc; }
   color: var(--accent);
   margin-bottom: 6px;
 }
+.q-card code, .box code, .say-box code, .step-item code, .fb-detail code {
+  background: #f1f5f9;
+  color: #be123c;
+  border: 1px solid #e2e8f0;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.88em;
+  font-weight: 600;
+}
+.opt-btn code {
+  background: rgba(15, 23, 42, 0.06);
+  color: inherit;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.88em;
+  font-weight: 600;
+}
 .q-visual-img {
   display: block;
   width: auto;
@@ -365,7 +385,6 @@ tr:nth-child(even) td { background: #f8fafc; }
   border-radius: 8px;
   border: 1px solid var(--border);
   background: #ffffff;
-  cursor: zoom-in;
 }
 .opts-grid {
   display: grid;

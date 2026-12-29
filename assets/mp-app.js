@@ -52,6 +52,19 @@
       .replace(/"/g, "&quot;");
   }
 
+  function fmt(s) {
+    const codes = [];
+    let out = String(s).replace(/`([^`]+)`/g, (_, inner) => {
+      const idx = codes.length;
+      codes.push(`<code>${esc(inner)}</code>`);
+      return `\u0000CODE${idx}\u0000`;
+    });
+    out = esc(out)
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    return out.replace(/\u0000CODE(\d+)\u0000/g, (_, i) => codes[Number(i)]);
+  }
+
   function statsAll() {
     let checkTot = 0, checkDone = 0;
     M.roadmap.forEach(b => {
@@ -189,18 +202,18 @@
         else if (oi === chosen) { cls += " wrong"; mark = " ✕"; }
         else cls += " dim";
       }
-      return `<button class="${cls}" ${done ? "disabled" : ""} onclick="${rerenderFn}('${cid}',${idx},${oi})"><strong>${LETTERS[oi]}.</strong> ${esc(o)}${mark}</button>`;
+      return `<button class="${cls}" ${done ? "disabled" : ""} onclick="${rerenderFn}('${cid}',${idx},${oi})"><strong>${LETTERS[oi]}.</strong> ${fmt(o)}${mark}</button>`;
     }).join("");
 
     let fb = "";
     if (done) {
       const wWhy = (!ok && item.wrong && item.wrong[chosen])
-        ? `<div class="fb-detail"><b>Kenapa ${LETTERS[chosen]} salah:</b> ${esc(item.wrong[chosen])}</div>` : "";
+        ? `<div class="fb-detail"><b>Kenapa ${LETTERS[chosen]} salah:</b> ${fmt(item.wrong[chosen])}</div>` : "";
       fb = `
         <div class="fb-box ${ok ? "ok" : "bad"}">
           <div><b>${ok ? "✓ BENAR!" : `✕ SALAH (Jawaban: ${LETTERS[item.ans]})`}</b></div>
           ${wWhy}
-          <div class="fb-detail"><b>Penjelasan:</b> ${esc(item.right)}</div>
+          <div class="fb-detail"><b>Penjelasan:</b> ${fmt(item.right)}</div>
         </div>
       `;
     }
@@ -215,7 +228,7 @@
         </div>
         ${mediaHtml}
         ${codeHtml}
-        <div class="q-text">${esc(item.q)}</div>
+        <div class="q-text">${fmt(item.q)}</div>
         <div class="opts-grid">${opts}</div>
         ${fb}
       </div>
@@ -327,7 +340,7 @@
                 return `
                   <div class="mp-check-item ${done ? "done" : ""}" onclick="mpToggleCheck('${it.id}')">
                     <div class="mp-check-box">${done ? "✓" : ""}</div>
-                    <div style="font-size:13px;${done ? "text-decoration:line-through;color:#15803d;" : ""}">${esc(it.text)}</div>
+                    <div style="font-size:13px;${done ? "text-decoration:line-through;color:#15803d;" : ""}">${fmt(it.text)}</div>
                   </div>
                 `;
               }).join("")}
@@ -421,10 +434,10 @@
             <div class="box" style="border-top:5px solid ${rc.color};background:#ffffff;">
               <span class="pill" style="background:${rc.color};margin-bottom:6px;">${rc.tag}</span>
               <h3 style="margin:4px 0 6px;font-size:16px;">${rc.title}</h3>
-              <p style="margin:0 0 8px;font-size:13.5px;color:#334155;">${rc.summary}</p>
-              ${rc.analogy ? `<div class="box-kid" style="margin:0 0 9px;padding:8px 11px;font-size:13px;"><b>💡 Analogi Gampang:</b> ${esc(rc.analogy)}</div>` : ""}
+              <p style="margin:0 0 8px;font-size:13.5px;color:#334155;">${fmt(rc.summary)}</p>
+              ${rc.analogy ? `<div class="box-kid" style="margin:0 0 9px;padding:8px 11px;font-size:13px;"><b>💡 Analogi Gampang:</b> ${fmt(rc.analogy)}</div>` : ""}
               <ul style="margin:0 0 10px 18px;padding:0;font-size:13px;">
-                ${rc.points.map(p => `<li style="margin-bottom:4px;">${esc(p)}</li>`).join("")}
+                ${rc.points.map(p => `<li style="margin-bottom:4px;">${fmt(p)}</li>`).join("")}
               </ul>
               ${buildVscBlock({ file: rc.codeFile, start: 1, hl: rc.codeHl, lines: rc.code })}
             </div>
@@ -599,7 +612,7 @@
             <div class="box">
               <div class="box-label">Checklist Syarat Wajib</div>
               <ul style="margin:4px 0 0 18px;padding:0;font-size:13.5px;">
-                ${cs.reqs.map(r => `<li style="margin-bottom:6px;">${esc(r)}</li>`).join("")}
+                ${cs.reqs.map(r => `<li style="margin-bottom:6px;">${fmt(r)}</li>`).join("")}
               </ul>
             </div>
           </div>
@@ -612,7 +625,7 @@
           ${(cs.steps || []).map((stp, i) => `
             <div class="step-item">
               <div class="step-num">${i + 1}</div>
-              <div style="font-size:14px;">${esc(stp)}</div>
+              <div style="font-size:14px;">${fmt(stp)}</div>
             </div>
           `).join("")}
           <div style="margin-top:10px;">
@@ -735,18 +748,12 @@
     const item = M.interviews[curIdx];
 
     const stageHtml = intShowAll
-      ? intList.map(i => buildMcqHtml("iv", i, M.interviews[i], M.interviews[i].stage || "Wawancara", "mpPickIvQuiz")).join("")
+      ? intList.map(i => buildMcqHtml("iv", i, M.interviews[i], "Wawancara", "mpPickIvQuiz")).join("")
       : `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12.5px;color:var(--muted);">
-          <span>Pertanyaan Penguji <b>#${intPos + 1}</b> dari <b>${intList.length}</b> (${intFilter})</span>
-          <div style="display:flex;gap:6px;">
-            <button class="btn" style="min-height:30px;padding:3px 10px;font-size:12px;" onclick="mpIntNav(-1)">← Sebelumnya</button>
-            <button class="btn btn-primary" style="min-height:30px;padding:3px 10px;font-size:12px;" onclick="mpIntNav(1)">Berikutnya →</button>
-          </div>
-        </div>
-        ${buildMcqHtml("iv", curIdx, item, item.stage || "Wawancara", "mpPickIvQuiz")}
-        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:8px;">
+        ${buildMcqHtml("iv", curIdx, item, "Wawancara", "mpPickIvQuiz")}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;">
           <button class="btn" onclick="mpIntNav(-1)">← Soal Sebelumnya</button>
+          <span style="font-size:12.5px;color:var(--muted);font-weight:700;">Pertanyaan #${intPos + 1} / ${intList.length} (${intFilter})</span>
           <button class="btn btn-primary" onclick="mpIntNav(1)">Soal Berikutnya →</button>
         </div>
       `;
