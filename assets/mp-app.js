@@ -328,7 +328,7 @@
       <div class="hero-banner">
         <div class="hero-kicker">Pemrograman Multiplatform • UCP 3 Pemrograman Web Flask Praktikum</div>
         <h1>🚀 Program Kebut Semalam (Malam 21:45 + Pagi Besok)</h1>
-        <div class="hero-meta">Alur realistis anti-begadang: Refresh Dasar + Visual Kode VS Code → Coding Nyata → 95 Quiz → 20 Simulator Interview.</div>
+        <div class="hero-meta">Alur realistis anti-begadang: Refresh Analogi + Visual Kode VS Code → Coding Nyata → ${st.qTot} Quiz → ${M.interviews.length} Simulator Interview.</div>
       </div>
 
       <div class="card">
@@ -408,6 +408,7 @@
               <span class="pill" style="background:${rc.color};margin-bottom:6px;">${rc.tag}</span>
               <h3 style="margin:4px 0 6px;font-size:16px;">${rc.title}</h3>
               <p style="margin:0 0 8px;font-size:13.5px;color:#334155;">${rc.summary}</p>
+              ${rc.analogy ? `<div class="box-kid" style="margin:0 0 9px;padding:8px 11px;font-size:13px;"><b>💡 Analogi Gampang:</b> ${esc(rc.analogy)}</div>` : ""}
               <ul style="margin:0 0 10px 18px;padding:0;font-size:13px;">
                 ${rc.points.map(p => `<li style="margin-bottom:4px;">${esc(p)}</li>`).join("")}
               </ul>
@@ -436,7 +437,7 @@
           </div>
           ${buildVscBlock({ file: "Alur Kode Aktif", start: 1, hl: f.codeHl, lines: f.code })}
           <div class="say-box">
-            <div class="box-label">Kenapa Ini Terjadi?</div>
+            <div class="box-label">Inti &amp; Analogi</div>
             <div style="font-size:13.5px;">${esc(f.explain)}</div>
           </div>
         </div>
@@ -468,9 +469,9 @@
 
     app.innerHTML = `
       <div class="hero-banner">
-        <div class="hero-kicker">Refresh Keseluruhan Materi (UCP 1 → UCP 2 → UCP 3)</div>
-        <h1>🎨 Visualisasi Konsep &amp; Quiz Dasar (${st.basicOk}/${st.basicTot})</h1>
-        <div class="hero-meta">Mulai dari sini jika butuh menyegarkan ingatan: apa itu Python, SQLite, Flask, Jinja2, serta gambar kode real di VS Code.</div>
+        <div class="hero-kicker">Refresh Ringkas &amp; Analogi (UCP 1 &rarr; UCP 2 &rarr; UCP 3)</div>
+        <h1>🎨 Pahami Konsep Pakai Analogi + Foto VS Code (${st.basicOk}/${st.basicTot})</h1>
+        <div class="hero-meta">Penjelasan langsung ke inti tanpa basa-basi: Python si Satpam, SQLite = Harddisk vs RAM, Flask = Pelayan Resto, Jinja2 = Cetakan HTML.</div>
       </div>
 
       <div class="seg-tabs">
@@ -799,7 +800,7 @@
           <span>Filter Kategori Pertanyaan</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn btn-primary" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="mpIntShuffle()">🎲 Acak Urutan</button>
-            <button class="btn" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="mpIntToggleAll()">${intShowAll ? "Mode 1-per-1" : "Lihat Semua (20)"}</button>
+            <button class="btn" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="mpIntToggleAll()">${intShowAll ? "Mode 1-per-1" : `Lihat Semua (${M.interviews.length})`}</button>
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">

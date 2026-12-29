@@ -3,7 +3,7 @@ window.MP_UCP3_DATA = {
     { id: "mp-home", label: "🏠 Hub & Jadwal", href: "multiplatform.html" },
     { id: "mp-visual", label: "🎨 Visual & Refresh Dasar", href: "multiplatform-visual.html" },
     { id: "mp-kasus", label: "💻 8 Kasus + 95 Quiz", href: "multiplatform-kasus.html" },
-    { id: "mp-interview", label: "🎤 Interview (20)", href: "multiplatform-interview.html" },
+    { id: "mp-interview", label: "🎤 Interview (21)", href: "multiplatform-interview.html" },
     { id: "portal", label: "⇄ Pilih Matkul", href: "index.html" }
   ],
 
@@ -60,10 +60,10 @@ window.MP_UCP3_DATA = {
     {
       id: "blok5",
       time: "Blok 5 (30 mnt) • Pagi Sebelum Berangkat",
-      title: "Drill Sisa Quiz + Simulator 20 Soal Interview",
+      title: "Drill Sisa Quiz + Simulator 21 Soal Interview",
       items: [
         { id: "c11", text: "Kerjakan quiz kasus tersisa (target >= 80/95 soal benar di web)." },
-        { id: "c12", text: "Latih 20 pertanyaan di Simulator Interview bersuara sampai >= 18 ditandai 'Lancar'." },
+        { id: "c12", text: "Latih 21 pertanyaan di Simulator Interview bersuara sampai >= 18 ditandai 'Lancar'." },
         { id: "c13", text: "Cek baterai laptop, charger, dan 1 lembar Cheatsheet siap masuk tas." }
       ]
     }
@@ -71,15 +71,16 @@ window.MP_UCP3_DATA = {
 
   refreshCards: [
     {
-      tag: "UCP 1 • Python Dasar",
+      tag: "UCP 1 • Python (Otak & Aturan)",
       color: "#0284c7",
-      title: "Apa itu Python, Fungsi, Validasi & if-elif-else?",
-      summary: "Python adalah bahasa pemrograman server di balik web kita. Semua hitungan, validasi, dan keputusan logika terjadi di Python sebelum masuk database.",
+      title: "Apa itu Python, Validasi, & Fungsi 2 Nilai?",
+      summary: "Python = otaknya aplikasi. Semua cek salah/benar dan rumus logika dihitung di sini sebelum masuk database.",
+      analogy: "Python itu satpam + kalkulator di pintu masuk. Data dicek dulu (nggak boleh kosong/huruf nyasar), dihitung risikonya, baru boleh lewat.",
       points: [
-        "Tipe data inti: str (teks), int (bilangan bulat, misal stres 1-10), float (angka desimal, misal jam tidur 6.5).",
-        "Membersihkan input: .strip() buang spasi pinggir; .replace(',', '.') ubah koma ke titik; .isdigit() cek angka bulat positif.",
-        "try-except ValueError: menangkap input huruf supaya program tidak crash.",
-        "Fungsi return 2 nilai: return 'Risiko Tinggi', '#DC2626' dipecah dengan hasil, warna = prediksi(...)."
+        "str = teks ('Budi'), int = angka bulat (8), float = desimal (6.5).",
+        ".strip() buang spasi pinggir | .replace(',', '.') ubah koma Indo ke titik desimal | .isdigit() cek angka bulat.",
+        "try-except ValueError: nahan program biar nggak crash kalau user nekat ketik huruf di kolom angka.",
+        "return 'Risiko Tinggi', '#DC2626' -> balikin 2 hasil sekaligus, ditangkap pakai hasil, warna = prediksi(...)."
       ],
       codeFile: "logika.py",
       codeHl: [2, 6],
@@ -93,16 +94,17 @@ window.MP_UCP3_DATA = {
       ]
     },
     {
-      tag: "UCP 2 • Database SQLite",
+      tag: "UCP 2 • SQLite (Penyimpanan Bawaan)",
       color: "#15803d",
       title: "Apa itu SQLite (sqlite3) & file .db?",
-      summary: "SQLite adalah database relasional berbasis 1 file lokal (misal books.db / klinik.db) yang langsung terpasang di Python tanpa perlu menginstall XAMPP atau MySQL server.",
+      summary: "SQLite = penyimpanan bawaan Python dalam 1 file lokal (.db), tanpa perlu install XAMPP atau server ribet.",
+      analogy: "Variabel/list Python itu kayak RAM (aplikasi ditutup/restart = data hilang!). File .db SQLite itu kayak SSD/Harddisk di laptopmu — laptop dimatikan pun datanya tetap awet!",
       points: [
-        "sqlite3.connect('books.db'): membuka (atau membuat baru) file database.",
-        "conn.row_factory = sqlite3.Row: wajib agar hasil SELECT bisa dibaca pakai nama kolom (r['judul'] / r.judul), bukan angka index r[1].",
-        "CREATE TABLE IF NOT EXISTS: buat tabel otomatis saat app mulai tanpa error jika sudah ada.",
-        "INTEGER PRIMARY KEY AUTOINCREMENT: ID otomatis bertambah 1, 2, 3...",
-        "conn.commit(): mengunci perubahan INSERT/UPDATE/DELETE ke disk. Tanpa ini, data hilang saat koneksi ditutup!"
+        "sqlite3.connect('books.db'): buka colokan ke file gudang .db (kalau belum ada, otomatis dibuatin).",
+        "conn.row_factory = sqlite3.Row: kasih 'stiker nama' di kolom, jadi panggilnya r.judul (bukan nebak angka r[1]).",
+        "CREATE TABLE IF NOT EXISTS: bikin tabel otomatis pas app jalan, nggak error walau dirun ulang.",
+        "INTEGER PRIMARY KEY AUTOINCREMENT: nomor ID otomatis urut 1, 2, 3... nggak perlu diketik user.",
+        "conn.commit(): TOMBOL SAVE! Tanpa ini, INSERT/UPDATE/DELETE cuma di RAM lalu hilang pas conn.close()."
       ],
       codeFile: "database.py",
       codeHl: [3, 6],
@@ -111,20 +113,21 @@ window.MP_UCP3_DATA = {
         "    conn = sqlite3.connect('books.db')",
         "    conn.row_factory = sqlite3.Row",
         "    return conn",
-        "# Wajib tutup transaksi ubah data:",
+        "# Wajib pencet 'Save' (commit) tiap ubah data:",
         "conn.execute('DELETE FROM books WHERE id=?', (id,)); conn.commit(); conn.close()"
       ]
     },
     {
-      tag: "UCP 3 • Web Framework Flask",
+      tag: "UCP 3 • Flask (Pelayan Web)",
       color: "#1d4ed8",
-      title: "Apa itu Flask, Routing (@app.route), & HTTP GET vs POST?",
-      summary: "Flask adalah microframework web Python yang menghubungkan alamat URL di browser dengan fungsi Python, memproses form, dan mengirim halaman HTML.",
+      title: "Apa itu Flask, @app.route, & GET vs POST?",
+      summary: "Flask = jembatan penghubung antara browser (layar user) dengan kode Python + gudang SQLite.",
+      analogy: "Flask itu pelayan restoran. Browser ngetuk pintu URL ('/add'), Flask dengerin pesanan di @app.route, minta dapur (Python/SQLite) masak, lalu nganterin piring HTML ke meja user.",
       points: [
-        "@app.route('/'): menghubungkan URL '/' ke fungsi Python di bawahnya.",
-        "Dynamic Route @app.route('/edit/<int:id>'): mengambil angka ID dari URL dan mengirimnya sebagai parameter fungsi edit(id).",
-        "GET vs POST: GET untuk buka halaman atau kirim pencarian URL (?q=...). POST untuk mengirim isi form ke server secara tersembunyi.",
-        "PRG (Post-Redirect-Get): setelah INSERT/UPDATE sukses, panggil redirect(url_for('index')) agar Refresh (F5) tidak mengirim data ganda!"
+        "@app.route('/'): papan nama pintu URL '/' — kalau dibuka browser, jalankan fungsi di bawahnya.",
+        "@app.route('/edit/<int:id>'): pintu dinamis — angka di URL (/edit/5) otomatis masuk ke fungsi edit(5).",
+        "GET vs POST: GET = cuma minta buka halaman / cari lewat URL (?q=...); POST = kirim isi form diam-diam ke server.",
+        "redirect(url_for('index')): habis Simpan, suruh browser pindah balik ke '/' lewat GET — kalau F5/Refresh, data nggak kesimpan dobel!"
       ],
       codeFile: "app.py",
       codeHl: [1, 7],
@@ -139,15 +142,16 @@ window.MP_UCP3_DATA = {
       ]
     },
     {
-      tag: "UCP 3 • Jinja2 & Static CSS",
+      tag: "UCP 3 • Jinja2 (Cetakan HTML) & CSS",
       color: "#c2410c",
       title: "Apa itu Jinja2 (templates/) & static/style.css?",
-      summary: "Jinja2 adalah mesin template HTML bawaan Flask yang menyisipkan variabel dan perulangan data Python langsung ke dalam file HTML di folder templates/.",
+      summary: "Jinja2 = alat penempel otomatis data Python/SQLite ke dalam file HTML di folder templates/.",
+      analogy: "HTML biasa itu papan tulis mati (tulisannya paten). Jinja2 kayak cetakan sertifikat punya slot {{ nama }} — Flask tinggal sodorin data SQLite, otomatis kecetak semua barisnya! CSS itu bajunya biar rapi.",
       points: [
-        "{{ variabel }}: mencetak teks/nilai variabel atau hasil url_for(...) ke halaman HTML.",
-        "{% for r in rows %} ... {% else %} ... {% endfor %}: mengulang baris tabel HTML otomatis dari database.",
-        "{% if error %} ... {% endif %}: menampilkan kotak pesan error merah hanya saat validasi Python gagal.",
-        "url_for('static', filename='style.css'): memanggil CSS dari folder static/ secara aman di semua URL termasuk /edit/5."
+        "{{ variabel }}: cetak isi teks atau alamat link url_for(...) ke halaman HTML.",
+        "{% for r in rows %} ... {% else %} ... {% endfor %}: mesin fotokopi baris — bikin baris tabel otomatis sebanyak isi DB.",
+        "{% if error %} ... {% endif %}: munculkan kotak pesan merah HANYA pas validasi satpam Python gagal.",
+        "url_for('static', filename='style.css'): cari CSS di folder static/ supaya tetap kebaca walau URL lagi di /edit/5."
       ],
       codeFile: "templates/index.html",
       codeHl: [3, 4],
@@ -165,8 +169,8 @@ window.MP_UCP3_DATA = {
     {
       step: "Langkah 1",
       title: "Browser Buka '/' (GET)",
-      who: "Browser → Flask index()",
-      desc: "User mengetik http://127.0.0.1:5000/ di browser. Browser mengirim HTTP GET ke Flask route '/'.",
+      who: "Browser → Pelayan Flask",
+      desc: "User buka http://127.0.0.1:5000/. Browser kirim permintaan lihat halaman (GET) ke pintu @app.route('/').",
       codeHl: [1, 3],
       code: [
         "@app.route('/')",
@@ -176,13 +180,13 @@ window.MP_UCP3_DATA = {
         "    conn.close()",
         "    return render_template('index.html', rows=rows)"
       ],
-      explain: "Flask membuka koneksi SQLite, mengambil semua baris pakai .fetchall(), lalu memasukkan hasilnya ke template index.html."
+      explain: "Analogi: User masuk resto minta daftar menu. Flask buka harddisk SQLite, ambil semua baris pakai .fetchall(), lalu tempel ke cetakan index.html."
     },
     {
       step: "Langkah 2",
-      title: "User Isi Form (/add GET)",
+      title: "Buka Form Kosong (/add GET)",
       who: "Browser → add.html",
-      desc: "User klik '+ Tambah Data'. Karena hanya membuka halaman form, request.method bernilai 'GET' sehingga baris terakhir return render_template('add.html') yang jalan.",
+      desc: "User klik '+ Tambah Data'. Karena cuma buka halaman form, method-nya GET -> langsung tampil add.html.",
       codeHl: [2, 3],
       code: [
         "<form method='post'>",
@@ -191,13 +195,13 @@ window.MP_UCP3_DATA = {
         "  <button type='submit'>Simpan</button>",
         "</form>"
       ],
-      explain: "Perhatikan atribut method='post' dan name='nama'. Nama atribut 'name' wajib sama persis dengan key request.form.get('nama') di app.py."
+      explain: "Kuncinya di name='nama'. Anggap itu nama amplop — harus sama persis dengan request.form.get('nama') di Python."
     },
     {
       step: "Langkah 3",
-      title: "Submit Form (POST) → Validasi & Aturan",
-      who: "Flask add() POST",
-      desc: "User klik Simpan. Browser mengirim data ke /add dengan HTTP POST. Python mengecek kosong/angka/rentang dulu sebelum menyentuh database.",
+      title: "Klik Simpan (POST) → Cek Satpam",
+      who: "Satpam Python add()",
+      desc: "User klik Simpan. Data dikirim diam-diam lewat POST. Python cek kosong/angka/rentang dulu sebelum menyentuh database.",
       codeHl: [3, 5, 7],
       code: [
         "if request.method == 'POST':",
@@ -207,13 +211,13 @@ window.MP_UCP3_DATA = {
         "    stres = int(request.form.get('stres', ''))",
         "    hasil, warna = prediksi_risiko(tidur, stres, cemas)"
       ],
-      explain: "Jika validasi gagal, fungsi langsung return add.html + variabel error — eksekusi berhenti sehingga data salah tidak pernah masuk ke SQLite."
+      explain: "Kalau input ngaco, satpam langsung stop di sini dan balikin pesan error ke add.html — file .db tetap bersih tanpa data sampah!"
     },
     {
       step: "Langkah 4",
-      title: "Simpan ke SQLite (.db)",
-      who: "Flask → SQLite",
-      desc: "Data yang sudah valid dan sudah dihitung hasil + warnanya dimasukkan ke tabel SQLite memakai placeholder '?' yang aman.",
+      title: "Simpan ke Harddisk SQLite (.db)",
+      who: "Flask → File .db",
+      desc: "Data lolos cek + sudah ada hasil & warna, baru dimasukkan ke tabel .db memakai tanda '?'.",
       codeHl: [2, 4],
       code: [
         "conn = connectdb()",
@@ -222,13 +226,13 @@ window.MP_UCP3_DATA = {
         "conn.commit()",
         "conn.close()"
       ],
-      explain: "conn.commit() WAJIB dipanggil agar perubahan tersimpan permanen ke file .db sebelum koneksi ditutup."
+      explain: "conn.commit() = tombol Save! Tanpa ini, data cuma mampir di RAM lalu lenyap begitu conn.close() berjalan."
     },
     {
       step: "Langkah 5",
-      title: "PRG Redirect → Tampil di Tabel",
+      title: "Balik ke '/' (Anti-Dobel Refresh)",
       who: "Flask → Browser (GET /)",
-      desc: "Setelah commit(), add() memanggil return redirect(url_for('index')). Browser otomatis me-load ulang halaman '/' dan Jinja2 mencetak baris baru.",
+      desc: "Habis commit(), add() memanggil redirect(url_for('index')). Browser otomatis balik ke '/' dan menampilkan baris baru.",
       codeHl: [1, 3],
       code: [
         "return redirect(url_for('index'))",
@@ -237,7 +241,7 @@ window.MP_UCP3_DATA = {
         "  <td>{{ r.nama }}</td><td>{{ r.hasil }}</td>",
         "{% endfor %}"
       ],
-      explain: "Inilah pola PRG (Post-Redirect-Get): kalau user menekan F5/Refresh di browser, yang diulang hanya GET '/', bukan POST INSERT!"
+      explain: "Biar aman kalau user pencet Refresh (F5): browser cuma me-reload halaman '/', bukan mengirim ulang form dan bikin data kembar!"
     }
   ],
 
@@ -280,7 +284,7 @@ window.MP_UCP3_DATA = {
         "Editor kode pengganti VS Code"
       ],
       ans: 1,
-      right: "Flask adalah microframework web Python ringan yang menerima request URL browser, menjalankan logika Python/SQLite, lalu mengembalikan HTML.",
+      right: "Flask itu pelayan restoran antara browser (layar user) dan kode Python/SQLite: menangkap URL, proses data, lalu mengembalikan halaman HTML.",
       wrong: [
         "Database berbasis file di sini adalah SQLite, bukan Flask.",
         "",
@@ -299,7 +303,7 @@ window.MP_UCP3_DATA = {
         "Mesin template untuk menulis perulangan di HTML"
       ],
       ans: 1,
-      right: "SQLite menyimpan seluruh tabel dan data dalam satu file lokal (misal books.db / prediksi_diabetes.db) sehingga ringan untuk aplikasi desktop maupun Flask.",
+      right: "SQLite itu penyimpanan bawaan Python berupa 1 file lokal (.db) — mirip SSD/Harddisk laptop yang datanya tetap awet walau program ditutup (beda sama variabel RAM).",
       wrong: [
         "SQLite berjalan 100% lokal dari file tanpa butuh internet atau server terpisah.",
         "",
@@ -318,7 +322,7 @@ window.MP_UCP3_DATA = {
         "Mengurutkan baris dari ID terbesar ke terkecil"
       ],
       ans: 1,
-      right: "sqlite3.Row mengubah hasil tuple biasa menjadi objek Row yang bisa dipanggil pakai nama kolom di Python maupun template Jinja2.",
+      right: "sqlite3.Row memberi 'label nama' pada setiap kolom sehingga enak dipanggil r.judul, bukan menebak nomor index r[1].",
       wrong: [
         "Tidak menghapus data apa pun.",
         "",
@@ -443,7 +447,7 @@ window.MP_UCP3_DATA = {
         "Flask otomatis memanggil commit() saat redirect"
       ],
       ans: 1,
-      right: "SQLite menjalankan transaksi; tanpa conn.commit(), perubahan INSERT/UPDATE/DELETE otomatis dibatalkan (rollback) ketika conn.close() berjalan.",
+      right: "Anggap commit() itu tombol Save! Tanpa pencet commit(), perubahan INSERT/UPDATE/DELETE cuma nempel sementara di RAM lalu hilang saat koneksi ditutup.",
       wrong: [
         "Halaman tetap redirect ke '/' tanpa error, hanya saja datanya tidak ada!",
         "",
@@ -2894,8 +2898,8 @@ window.MP_UCP3_DATA = {
     {
       cat: "Flask & Routing",
       q: "Jelaskan secara singkat apa peran Flask dalam aplikasi web yang kamu buat!",
-      a: "Flask adalah microframework backend Python yang bertugas menangani URL routing (@app.route), memproses permintaan HTTP GET/POST dari browser, menjalankan logika & query SQLite, lalu merender template HTML via Jinja2.",
-      pts: ["Microframework Python", "URL routing @app.route", "Proses GET/POST + render HTML + SQLite"]
+      a: "Flask itu 'pelayan' penghubung antara browser dengan Python & SQLite. Dia menerima permintaan URL lewat @app.route, menjalankan logika & query database di Python, lalu mengantar halaman HTML-nya ke browser.",
+      pts: ["Jembatan browser <-> Python/SQLite", "Atur alamat URL pakai @app.route", "Proses GET/POST + kirim HTML"]
     },
     {
       cat: "Flask & Routing",
@@ -2924,8 +2928,8 @@ window.MP_UCP3_DATA = {
     {
       cat: "GET/POST & Validasi",
       q: "Kenapa setelah POST berhasil (INSERT/UPDATE) sebaiknya pakai redirect(url_for('index')), bukan langsung render_template('index.html')?",
-      a: "Untuk menerapkan pola PRG (Post-Redirect-Get): agar ketika pengguna menekan Refresh (F5) di browser, browser mengulang GET '/' bukan mengirim ulang POST INSERT sehingga data tidak tersimpan ganda.",
-      pts: ["Pola PRG (Post-Redirect-Get)", "Mencegah duplikasi data saat browser di-refresh"]
+      a: "Supaya aman kalau user menekan Refresh (F5) di browser! Dengan redirect, browser pindah lewat GET '/' sehingga F5 cuma me-refresh daftar, BUKAN mengirim ulang form dan bikin data kembar.",
+      pts: ["Mencegah data dobel pas user tekan F5/Refresh", "Pola PRG (Post-Redirect-Get)"]
     },
     {
       cat: "GET/POST & Validasi",
@@ -2936,20 +2940,26 @@ window.MP_UCP3_DATA = {
     {
       cat: "GET/POST & Validasi",
       q: "Kenapa kamu tetap menulis validasi di Python (try-except, cek rentang) padahal di HTML sudah ada `required` dan `min`/`max`?",
-      a: "Karena validasi HTML di sisi klien (browser) bisa dimodifikasi atau dilewati lewat Inspect Element. Validasi server-side di Python menjamin tidak ada data kosong, huruf, atau angka di luar batas yang masuk ke SQLite.",
-      pts: ["HTML mudah di-bypass via Inspect Element", "Validasi server menjamin keamanan & integritas DB"]
+      a: "Validasi HTML itu cuma 'satpam luar' di browser yang gampang diakali lewat Inspect Element. Validasi Python di server itu 'satpam dalam' yang menjamin data kosong atau huruf nyasar benar-benar berhenti sebelum masuk SQLite.",
+      pts: ["HTML di browser gampang diakali via Inspect", "Validasi server menjamin isi DB tetap bersih"]
+    },
+    {
+      cat: "SQLite & CRUD",
+      q: "Apa itu SQLite dan kenapa pakai SQLite, bukan MySQL/XAMPP?",
+      a: "SQLite itu penyimpanan bawaan Python dalam bentuk 1 file lokal (.db) — analoginya kayak Harddisk/SSD di laptop yang bikin data awet walau aplikasi ditutup (beda sama list/variabel di RAM). Praktis karena langsung jalan tanpa install server XAMPP.",
+      pts: ["Penyimpanan bawaan Python (1 file .db)", "Awet di disk (beda sama RAM)", "Praktis tanpa XAMPP/server"]
     },
     {
       cat: "SQLite & CRUD",
       q: "Apa fungsi baris `conn.row_factory = sqlite3.Row`?",
-      a: "Secara default hasil query SQLite berbentuk tuple angka biasa (misal row[1]), yang rawan salah urutan. Dengan sqlite3.Row, kita bisa memanggil data memakai nama kolomnya seperti row['judul'] atau di Jinja2 {{ row.judul }}.",
-      pts: ["Mengakses kolom dengan nama bukan index angka", "Lebih mudah dibaca di Python dan Jinja2"]
+      a: "Normalnya hasil query SQLite cuma urutan angka kayak row[1] yang rawan ketuker. row_factory = sqlite3.Row memasang 'label nama' ke tiap kolom biar kita tinggal panggil row['judul'] atau row.judul.",
+      pts: ["Kasih nama kolom biar nggak nebak index angka", "Enak dipanggil di Python & Jinja2"]
     },
     {
       cat: "SQLite & CRUD",
       q: "Kenapa query INSERT, UPDATE, DELETE harus diikuti `conn.commit()`, sedangkan SELECT tidak?",
-      a: "Karena SELECT hanya membaca data tanpa mengubah isi database. INSERT, UPDATE, dan DELETE memodifikasi isi tabel sehingga butuh commit() untuk menyimpan perubahan permanen ke file .db.",
-      pts: ["SELECT hanya baca", "INSERT/UPDATE/DELETE ubah data -> wajib commit()"]
+      a: "Anggap commit() itu tombol Save! SELECT cuma ngelihat isi gudang jadi nggak ubah apa-apa. INSERT/UPDATE/DELETE mengubah data di tabel, jadi wajib pencet commit() supaya tersimpan ke harddisk (.db) dan tidak hilang dari RAM.",
+      pts: ["SELECT cuma baca data", "INSERT/UPDATE/DELETE ubah isi -> wajib tombol Save (commit)"]
     },
     {
       cat: "SQLite & CRUD",

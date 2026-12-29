@@ -899,15 +899,15 @@
           <div>
             <div class="tile-top" style="margin-bottom:10px;">
               <span class="tile-badge" style="background:#1d4ed8;">UCP 3 • BESOK UJIAN</span>
-              <span class="tile-score" style="color:#1d4ed8;">Checklist ${mpDoneChecks} • Quiz ${mpAnsweredQuiz} • Interview ${mpIntOk}/20</span>
+              <span class="tile-score" style="color:#1d4ed8;">Checklist ${mpDoneChecks} • Quiz ${mpAnsweredQuiz} • Interview ${mpIntOk}/21</span>
             </div>
             <h2 style="margin:0 0 6px;font-size:20px;color:#0f172a;">💻 Pemrograman Multiplatform</h2>
-            <p class="tile-hint" style="font-size:13.5px;line-height:1.5;">Kebut Semalam Flask + SQLite + Jinja2: Refresh Dasar UCP 1–3, Visualisasi Alur Kode VS Code, 8 Studi Kasus (10 Soal/Kasus), &amp; 20 Simulator Interview.</p>
+            <p class="tile-hint" style="font-size:13.5px;line-height:1.5;">Kebut Semalam Flask + SQLite + Jinja2: Refresh Dasar UCP 1–3 pakai Analogi Simpel, Visualisasi Alur Kode VS Code, 8 Studi Kasus (10 Soal/Kasus), &amp; 21 Simulator Interview.</p>
           </div>
           <div class="portal-meta">
-            <span class="stat-chip">🎨 Visual Alur &amp; Refresh</span>
+            <span class="stat-chip">🎨 Visual Alur &amp; Analogi</span>
             <span class="stat-chip">🧩 95 Soal Kode Real</span>
-            <span class="stat-chip">🎤 20 Interview</span>
+            <span class="stat-chip">🎤 21 Interview</span>
           </div>
           <div class="tile-cta" style="color:#1d4ed8;font-size:14px;"><span>Masuk Belajar Multiplatform UCP 3</span><span>→</span></div>
         </a>
