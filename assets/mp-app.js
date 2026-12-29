@@ -25,6 +25,7 @@
   }
   balancePool(M.basicQuizzes, 0);
   M.cases.forEach((cs, i) => balancePool(cs.quizzes, i + 1));
+  balancePool(M.interviews, 2);
 
   function loadState() {
     try {
@@ -72,8 +73,11 @@
     });
     const qTot = M.basicQuizzes.length + caseQTot;
     const qOk = basicOk + caseQOk;
-    const intOk = M.interviews.filter((_, i) => state.intDone[i] === "ok").length;
-    return { checkTot, checkDone, basicTot: M.basicQuizzes.length, basicOk, caseQTot, caseQOk, qTot, qOk, intTot: M.interviews.length, intOk };
+    let ivOk = 0;
+    M.interviews.forEach((q, idx) => {
+      if (state.quiz[`iv:${idx}`] === q.ans) ivOk++;
+    });
+    return { checkTot, checkDone, basicTot: M.basicQuizzes.length, basicOk, caseQTot, caseQOk, qTot, qOk, intTot: M.interviews.length, intOk: ivOk };
   }
 
   function caseQuizStats(cs) {
@@ -234,7 +238,7 @@
               <span class="brand-badge">FLASK + SQLITE • 90 MNT</span>
             </a>
             <div class="topbar-right">
-              <div class="progress-pill">Quiz ${st.qOk}/${st.qTot} • Interview ${st.intOk}/${st.intTot}</div>
+              <div class="progress-pill">Quiz ${st.qOk}/${st.qTot} • Wawancara ${st.intOk}/${st.intTot}</div>
               <button type="button" class="menu-toggle" onclick="mpToggleNav()">☰ Menu</button>
             </div>
           </div>
@@ -277,98 +281,109 @@
     renderPage();
   };
 
+  let showRoad = false, showRules = false;
+  window.mpToggleRoad = function () { showRoad = !showRoad; renderHome(); };
+  window.mpToggleRules = function () { showRules = !showRules; renderHome(); };
+
   function renderHome() {
     const app = document.getElementById("page-mount");
     const st = statsAll();
     const pct = st.checkTot ? Math.round((st.checkDone / st.checkTot) * 100) : 0;
 
-    const tiles = M.cases.map(cs => {
+    const tiles = M.cases.map((cs, num) => {
       const qs = caseQuizStats(cs);
       return `
-        <a class="tile-card" style="--tile-c:${cs.color};" href="multiplatform-kasus.html?case=${cs.id}">
+        <div class="tile-card" style="--tile-c:${cs.color};cursor:default;">
           <div class="tile-top">
-            <span class="tile-badge">${cs.badge}</span>
+            <span class="tile-badge">#${String(num + 1).padStart(2, "0")} • Folder ${String(num + 1).padStart(2, "0")}</span>
             <span class="tile-score">Quiz ${qs.ok}/${qs.total}</span>
           </div>
           <div>
             <h3 class="tile-title">${cs.title}</h3>
             <p class="tile-hint">${cs.source} • Target ${cs.targetMin} mnt</p>
           </div>
-          <div class="tile-cta"><span>Tahapan + 10 Quiz Kode</span><span>→</span></div>
-        </a>
-      `;
-    }).join("");
-
-    const roadHtml = M.roadmap.map(blk => {
-      const doneInBlk = blk.items.filter(i => state.checks[i.id]).length;
-      return `
-        <div class="box" style="margin-bottom:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <div>
-              <span class="pill">${blk.time}</span>
-              <strong style="margin-left:6px;font-size:14.5px;">${blk.title}</strong>
-            </div>
-            <span style="font-size:12px;font-weight:800;color:var(--ok);">${doneInBlk}/${blk.items.length} selesai</span>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <a class="btn" style="flex:1;min-height:34px;padding:5px 8px;font-size:12px;justify-content:center;" href="multiplatform-kasus.html?case=${cs.id}&tab=soal">📖 Soal &amp; Kode</a>
+            <a class="btn btn-primary" style="flex:1;min-height:34px;padding:5px 8px;font-size:12px;justify-content:center;background:${cs.color};border-color:${cs.color};" href="multiplatform-kasus.html?case=${cs.id}&tab=quiz">🧩 Quiz (${qs.ok}/${qs.total})</a>
           </div>
-          ${blk.items.map(it => {
-            const done = !!state.checks[it.id];
-            return `
-              <div class="mp-check-item ${done ? "done" : ""}" onclick="mpToggleCheck('${it.id}')">
-                <div class="mp-check-box">${done ? "✓" : ""}</div>
-                <div style="font-size:13.5px;${done ? "text-decoration:line-through;color:#15803d;" : ""}">${esc(it.text)}</div>
-              </div>
-            `;
-          }).join("")}
         </div>
       `;
     }).join("");
 
-    app.innerHTML = `
-      <div class="hero-banner">
-        <div class="hero-kicker">Pemrograman Multiplatform • UCP 3 Pemrograman Web Flask Praktikum</div>
-        <h1>🚀 Program Kebut Semalam (Malam 21:45 + Pagi Besok)</h1>
-        <div class="hero-meta">Alur realistis anti-begadang: Refresh Analogi + Visual Kode VS Code → Coding Nyata → ${st.qTot} Quiz → ${M.interviews.length} Simulator Interview.</div>
-      </div>
+    const roadHtml = showRoad
+      ? `<div style="margin-top:10px;">` + M.roadmap.map(blk => {
+          const doneInBlk = blk.items.filter(i => state.checks[i.id]).length;
+          return `
+            <div class="box" style="margin-bottom:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                <div>
+                  <span class="pill">${blk.time}</span>
+                  <strong style="margin-left:6px;font-size:13.5px;">${blk.title}</strong>
+                </div>
+                <span style="font-size:12px;font-weight:800;color:var(--ok);">${doneInBlk}/${blk.items.length} selesai</span>
+              </div>
+              ${blk.items.map(it => {
+                const done = !!state.checks[it.id];
+                return `
+                  <div class="mp-check-item ${done ? "done" : ""}" onclick="mpToggleCheck('${it.id}')">
+                    <div class="mp-check-box">${done ? "✓" : ""}</div>
+                    <div style="font-size:13px;${done ? "text-decoration:line-through;color:#15803d;" : ""}">${esc(it.text)}</div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+        }).join("") + `</div>`
+      : "";
 
-      <div class="card">
-        <div class="card-title">
-          <span>⚠️ Rules Wajib UCP 3 Besok</span>
-          <span class="pill" style="background:#dc2626;">Pagi 09:10 • Siang 13:30 • 90 Menit</span>
-        </div>
-        <div class="grid-2">
+    const rulesHtml = showRules
+      ? `
+        <div class="grid-2" style="margin-top:10px;">
           <div class="box box-warn">
             <div class="box-label" style="color:#b45309;">Batas Cheatsheet (Rule 4 — Kritis!)</div>
-            <p style="margin:2px 0 0;font-size:13.5px;">
-              • <b>Jika PRINT:</b> maksimal <b>1 LEMBAR BOLAK-BALIK</b> (2 halaman saja — file <code>Cheatsheet UCP 3 Siap Print.pdf</code> sudah pas 2 halaman!).<br>
+            <p style="margin:2px 0 0;font-size:13px;">
+              • <b>Jika PRINT:</b> maksimal <b>1 LEMBAR BOLAK-BALIK</b> (= 2 halaman — file <code>Cheatsheet UCP 3 Siap Print.pdf</code>).<br>
               • <b>Jika TULIS TANGAN Folio:</b> maksimal 2 lembar bolak-balik.<br>
-              • Di meja HANYA ada <b>Laptop + Cheatsheet</b>. Lebih dari batas diambil pengawas!
+              • Di meja HANYA ada <b>Laptop + Cheatsheet</b> (HP dikumpulkan ke depan).
             </p>
           </div>
           <div class="box box-accent">
-            <div class="box-label">HP &amp; Sesi Interview (Rule 3 &amp; 5)</div>
-            <p style="margin:2px 0 0;font-size:13.5px;">
-              • <b>Semua HP</b> dikumpulkan ke meja dosen/depan sebelum ujian dimulai.<br>
-              • <b>Ada Sesi Interview:</b> demo CRUD + jelaskan fungsi kode (<code>row_factory</code>, <code>commit()</code>, <code>GET/POST</code>, <code>redirect(url_for())</code>, aturan <code>if-elif</code>).
+            <div class="box-label">Alur Ujian 90 Menit + Wawancara</div>
+            <p style="margin:2px 0 0;font-size:13px;">
+              • Pagi <b>09:10</b> | Siang <b>13:30</b> (90 Menit).<br>
+              • Ngoding kasus di VS Code, lalu penguji menunjuk baris kodemu (validasi, filter, SQLite, warna) saat sesi wawancara.
             </p>
           </div>
         </div>
+      `
+      : "";
+
+    app.innerHTML = `
+      <div class="hero-banner" style="padding:16px 18px;margin-bottom:12px;">
+        <div class="hero-kicker">Pemrograman Multiplatform • ${M.cases.length} Folder Studi Kasus UCP 3</div>
+        <h1 style="font-size:21px;margin:2px 0;">🚀 Pilih Langsung Studi Kasus &amp; Quiz UCP 3</h1>
+        <div class="hero-meta">Checklist &amp; aturan diringkas di bar bawah — klik buka kalau butuh saja. Langsung fokus ngoding atau latihan quiz!</div>
       </div>
 
-      <div class="card">
-        <div class="card-title">
-          <span>📅 Progress Kebut Semalam (${st.checkDone}/${st.checkTot} • ${pct}%)</span>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a class="btn" style="border-color:#c2410c;color:#c2410c;" href="multiplatform-visual.html">🎨 Visual &amp; Refresh (${st.basicOk}/${st.basicTot})</a>
-            <a class="btn btn-primary" href="multiplatform-kasus.html">💻 8 Kasus + Quiz (${st.caseQOk}/${st.caseQTot})</a>
-            <a class="btn" href="multiplatform-interview.html">🎤 Interview (${st.intOk}/${st.intTot})</a>
-            <button class="btn" onclick="mpResetAll()">↺ Reset</button>
+      <div class="card" style="padding:12px 14px;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <strong style="font-size:13.5px;">📅 Progress: ${st.checkDone}/${st.checkTot} (${pct}%)</strong>
+            <div class="mp-bar-track" style="width:120px;margin:0;"><div class="mp-bar-fill" style="width:${pct}%"></div></div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn ${showRoad ? "btn-primary" : ""}" style="min-height:32px;padding:4px 10px;font-size:12px;" onclick="mpToggleRoad()">${showRoad ? "▲ Tutup Checklist" : "▼ Buka Checklist"}</button>
+            <button class="btn ${showRules ? "btn-primary" : ""}" style="min-height:32px;padding:4px 10px;font-size:12px;" onclick="mpToggleRules()">${showRules ? "▲ Tutup Rules" : "▼ Rules UCP 3"}</button>
+            <a class="btn" style="min-height:32px;padding:4px 10px;font-size:12px;border-color:#c2410c;color:#c2410c;" href="multiplatform-visual.html">🎨 Materi (${st.basicOk}/${st.basicTot})</a>
+            <a class="btn btn-primary" style="min-height:32px;padding:4px 10px;font-size:12px;" href="multiplatform-interview.html">🎤 Quiz Wawancara (${st.intOk}/${st.intTot})</a>
+            <button class="btn" style="min-height:32px;padding:4px 9px;font-size:12px;" onclick="mpResetAll()">↺</button>
           </div>
         </div>
-        <div class="mp-bar-track"><div class="mp-bar-fill" style="width:${pct}%"></div></div>
+        ${rulesHtml}
         ${roadHtml}
       </div>
 
-      <div class="section-kicker">Peta ${M.cases.length} Studi Kasus (Sinkron dengan Folder Latihan VS Code)</div>
+      <div class="section-kicker">Peta ${M.cases.length} Studi Kasus (01–15, Sinkron dengan Folder Latihan VS Code)</div>
       <div class="tile-grid">${tiles}</div>
     `;
   }
@@ -483,10 +498,12 @@
     `;
   }
 
-  // ==================== 3. 8 STUDI KASUS & 80+15 QUIZ ====================
-  let curCaseId = new URLSearchParams(window.location.search).get("case") || "klinik";
+  // ==================== 3. 15 STUDI KASUS & 165 QUIZ ====================
+  const _uP = new URLSearchParams(window.location.search);
+  let curCaseId = _uP.get("case") || "klinik";
   if (curCaseId !== "mix" && !M.cases.some(c => c.id === curCaseId)) curCaseId = "klinik";
-  let caseTab = "soal"; // 'soal' | 'tahapan' | 'quiz' | 'kunci'
+  const _uTab = _uP.get("tab");
+  let caseTab = ["soal", "tahapan", "quiz", "kunci"].includes(_uTab) ? _uTab : "soal"; // 'soal' | 'tahapan' | 'quiz' | 'kunci'
 
   let clock = { sec: 5400, running: false, timer: null };
   function fmtClock(s) {
@@ -538,20 +555,25 @@
     const pillsHtml = M.cases.map((cs, num) => {
       const qs = caseQuizStats(cs);
       const act = curCaseId === cs.id;
-      return `<button class="btn ${act ? "btn-primary" : ""}" style="min-height:36px;padding:5px 10px;font-size:12px;" onclick="mpSelectCase('${cs.id}')">#${num + 1} ${cs.title.split(" ")[0]} (${qs.ok}/${qs.total})</button>`;
-    }).join("") + `<button class="btn ${curCaseId === "mix" ? "btn-primary" : ""}" style="min-height:36px;padding:5px 11px;font-size:12px;border-color:#f59e0b;" onclick="mpSelectCase('mix')">🎲 Semua Quiz (${st.qOk}/${st.qTot})</button>`;
+      return `<button class="btn ${act ? "btn-primary" : ""}" style="min-height:32px;padding:4px 9px;font-size:11.5px;" onclick="mpSelectCase('${cs.id}')">#${String(num + 1).padStart(2, "0")} ${cs.title.split(" ")[0]} (${qs.ok}/${qs.total})</button>`;
+    }).join("") + `<button class="btn ${curCaseId === "mix" ? "btn-primary" : ""}" style="min-height:32px;padding:4px 10px;font-size:11.5px;border-color:#f59e0b;" onclick="mpSelectCase('mix')">🎲 Semua (${st.qOk}/${st.qTot})</button>`;
+
+    const selectOpts = M.cases.map((cs, num) => {
+      const qs = caseQuizStats(cs);
+      return `<option value="${cs.id}" ${curCaseId === cs.id ? "selected" : ""}>#${String(num + 1).padStart(2, "0")} ${cs.title} (${qs.ok}/${qs.total})</option>`;
+    }).join("") + `<option value="mix" ${curCaseId === "mix" ? "selected" : ""}>🎲 Semua Bank Soal (${st.qOk}/${st.qTot})</option>`;
 
     let mainBlock = "";
     if (curCaseId === "mix") {
       const cards = [];
       M.basicQuizzes.forEach((q, idx) => cards.push(buildMcqHtml("basic", idx, q, "Dasar", "mpPickQuiz")));
       M.cases.forEach((cs, n) => {
-        cs.quizzes.forEach((q, idx) => cards.push(buildMcqHtml(cs.id, idx, q, `Kasus #${n + 1}`, "mpPickQuiz")));
+        cs.quizzes.forEach((q, idx) => cards.push(buildMcqHtml(cs.id, idx, q, `Kasus #${String(n + 1).padStart(2, "0")}`, "mpPickQuiz")));
       });
       mainBlock = `
         <div class="card">
           <div class="card-title">
-            <span>🎲 Bank Lengkap ${st.qTot} Soal (15 Konsep Dasar + 80 Soal Kode Real Kasus • ${st.qOk}/${st.qTot} Benar)</span>
+            <span>🎲 Bank Lengkap ${st.qTot} Soal (${st.basicTot} Konsep Dasar + ${st.caseQTot} Soal Kode ${M.cases.length} Kasus • ${st.qOk}/${st.qTot} Benar)</span>
             <button class="btn" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="mpResetCaseQuiz('mix')">↺ Reset Semua Quiz</button>
           </div>
           ${cards.join("")}
@@ -645,44 +667,35 @@
     }
 
     app.innerHTML = `
-      <div class="hero-banner">
-        <div class="hero-kicker">Workbench Praktik • Dari 15 Folder Latihan &amp; Modul Praktikum</div>
-        <h1>💻 ${M.cases.length} Studi Kasus + ${st.qTot} Quiz Kode Real</h1>
-        <div class="hero-meta">Baca Soal &rarr; Ikuti 5 Tahapan Pengerjaan di VS Code &rarr; Uji 10 Quiz per Kasus &rarr; Cek Kunci Kode.</div>
-      </div>
-
-      <div class="card">
-        <div class="grid-2" style="align-items:center;">
-          <div>
-            <div class="box-label" style="margin-bottom:6px;">Pilih Topik Studi Kasus</div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;">${pillsHtml}</div>
+      <div class="card" style="padding:12px 14px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:14px;">💻 Pilih Kasus (${M.cases.length}):</strong>
+            <select onchange="mpSelectCase(this.value)" style="padding:6px 10px;border-radius:8px;border:1.5px solid var(--border);font-weight:700;font-size:13px;">${selectOpts}</select>
           </div>
-          <div class="box" style="text-align:center;">
-            <div class="box-label">Timer Simulasi Ujian</div>
-            <div id="mp-clock" class="timer-face" style="color:${clock.sec === 0 ? "var(--bad)" : "var(--accent)"};">${fmtClock(clock.sec)}</div>
-            <div style="display:flex;justify-content:center;gap:6px;margin-top:4px;flex-wrap:wrap;">
-              <button class="btn btn-primary" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="mpToggleClock()">${clock.running ? "⏸ Pause" : "▶ Mulai"}</button>
-              <button class="btn" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="mpResetClock(90)">90 mnt</button>
-              <button class="btn" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="mpResetClock(45)">45 mnt</button>
-            </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span id="mp-clock" style="font-family:monospace;font-weight:800;font-size:15px;color:${clock.sec === 0 ? "var(--bad)" : "var(--accent)"};">⏱ ${fmtClock(clock.sec)}</span>
+            <button class="btn btn-primary" style="min-height:30px;padding:3px 9px;font-size:11.5px;" onclick="mpToggleClock()">${clock.running ? "⏸" : "▶"}</button>
+            <button class="btn" style="min-height:30px;padding:3px 8px;font-size:11.5px;" onclick="mpResetClock(90)">90m</button>
+            <button class="btn" style="min-height:30px;padding:3px 8px;font-size:11.5px;" onclick="mpResetClock(45)">45m</button>
           </div>
         </div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">${pillsHtml}</div>
       </div>
 
       ${mainBlock}
     `;
   }
 
-  // ==================== 4. SIMULATOR SESI INTERVIEW ====================
+  // ==================== 4. QUIZ SIMULASI WAWANCARA BERBASIS KODE VS CODE (TANPA ESSAY) ====================
   let intFilter = "Semua";
   let intList = M.interviews.map((_, i) => i);
-  let intPos = 0, intReveal = false, intShowAll = false;
-  let intSec = 60, intTimer = null, intRun = false;
+  let intPos = 0, intShowAll = false;
 
   window.mpIntFilter = function (cat) {
     intFilter = cat;
-    intList = M.interviews.map((x, i) => (cat === "Semua" || x.cat === cat ? i : -1)).filter(i => i >= 0);
-    intPos = 0; intReveal = false;
+    intList = M.interviews.map((x, i) => (cat === "Semua" || x.stage === cat ? i : -1)).filter(i => i >= 0);
+    intPos = 0;
     renderInterviewPage();
   };
   window.mpIntShuffle = function () {
@@ -690,120 +703,72 @@
       const j = Math.floor(Math.random() * (i + 1));
       [intList[i], intList[j]] = [intList[j], intList[i]];
     }
-    intPos = 0; intReveal = false;
+    intPos = 0;
     renderInterviewPage();
   };
   window.mpIntNav = function (delta) {
     if (!intList.length) return;
     intPos = (intPos + delta + intList.length) % intList.length;
-    intReveal = false;
     renderInterviewPage();
   };
-  window.mpIntReveal = function () { intReveal = !intReveal; renderInterviewPage(); };
-  window.mpIntMark = function (idx, status) {
-    state.intDone[idx] = status;
+  window.mpPickIvQuiz = function (cid, idx, oi) {
+    const key = `iv:${idx}`;
+    if (state.quiz[key] !== undefined) return;
+    state.quiz[key] = oi;
+    saveState(state);
+    renderHeaderFooter();
+    renderInterviewPage();
+  };
+  window.mpResetIvQuiz = function () {
+    M.interviews.forEach((_, i) => { delete state.quiz[`iv:${i}`]; });
     saveState(state);
     renderHeaderFooter();
     renderInterviewPage();
   };
   window.mpIntToggleAll = function () { intShowAll = !intShowAll; renderInterviewPage(); };
-  window.mpIntTimerToggle = function () {
-    if (intRun) { clearInterval(intTimer); intRun = false; }
-    else {
-      intRun = true;
-      intTimer = setInterval(() => {
-        intSec--;
-        const el = document.getElementById("int-sec");
-        if (el) el.textContent = `${intSec}s`;
-        if (intSec <= 0) { clearInterval(intTimer); intRun = false; renderInterviewPage(); }
-      }, 1000);
-    }
-    renderInterviewPage();
-  };
-  window.mpIntTimerReset = function () { clearInterval(intTimer); intRun = false; intSec = 60; renderInterviewPage(); };
 
   function renderInterviewPage() {
     const app = document.getElementById("page-mount");
     const st = statsAll();
-    const cats = ["Semua", "Flask & Routing", "GET/POST & Validasi", "SQLite & CRUD", "Jinja2 & CSS", "Live-Edit Ujian"];
+    const cats = ["Semua", "Filter & Search", "Validasi Input", "Logika & Warna", "SQLite & CRUD", "Jinja2 & Live-Edit"];
     const curIdx = intList[intPos] ?? 0;
     const item = M.interviews[curIdx];
-    const mark = state.intDone[curIdx];
 
     const stageHtml = intShowAll
-      ? M.interviews.map((it, idx) => {
-          const mk = state.intDone[idx];
-          return `
-            <div class="box" style="margin-bottom:10px;border-left:5px solid ${mk === "ok" ? "#16a34a" : mk === "retry" ? "#f59e0b" : "var(--accent)"};">
-              <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-                <span class="pill">${it.cat} • #${idx + 1}</span>
-                <div style="display:flex;gap:6px;">
-                  <button class="btn" style="min-height:30px;padding:3px 9px;font-size:11.5px;" onclick="mpSpeak('${esc(it.q).replace(/'/g, "\\'")}')">🔊 Tanya</button>
-                  <button class="btn" style="min-height:30px;padding:3px 9px;font-size:11.5px;" onclick="mpIntMark(${idx},'ok')">✓ Lancar</button>
-                  <button class="btn" style="min-height:30px;padding:3px 9px;font-size:11.5px;" onclick="mpIntMark(${idx},'retry')">🔁 Ulang</button>
-                </div>
-              </div>
-              <div style="font-weight:800;font-size:14.5px;margin-bottom:6px;">${esc(it.q)}</div>
-              <div style="font-size:13.5px;color:#1e293b;background:#ffffff;padding:8px 10px;border-radius:8px;border:1px solid var(--border);">${esc(it.a)}</div>
-              <div class="rubric-row">${it.pts.map(p => `<span class="rubric-chip">✓ ${esc(p)}</span>`).join("")}</div>
-            </div>
-          `;
-        }).join("")
+      ? intList.map(i => buildMcqHtml("iv", i, M.interviews[i], M.interviews[i].stage || "Wawancara", "mpPickIvQuiz")).join("")
       : `
-        <div class="examiner-bubble">
-          <div class="avatar">P</div>
-          <div style="flex:1;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-              <span class="pill" style="background:#f59e0b;color:#0f172a;">Penguji • ${item.cat} (${intPos + 1}/${intList.length})</span>
-              <span style="font-size:12px;color:#cbd5e1;">Status: ${mark === "ok" ? "✅ Lancar" : mark === "retry" ? "🔁 Perlu Ulang" : "Belum Ditandai"}</span>
-            </div>
-            <div style="font-size:16px;font-weight:700;line-height:1.45;">"${esc(item.q)}"</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12.5px;color:var(--muted);">
+          <span>Pertanyaan Penguji <b>#${intPos + 1}</b> dari <b>${intList.length}</b> (${intFilter})</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" style="min-height:30px;padding:3px 10px;font-size:12px;" onclick="mpIntNav(-1)">← Sebelumnya</button>
+            <button class="btn btn-primary" style="min-height:30px;padding:3px 10px;font-size:12px;" onclick="mpIntNav(1)">Berikutnya →</button>
           </div>
         </div>
-
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
-          <button class="btn" onclick="mpSpeak('${esc(item.q).replace(/'/g, "\\'")}')">🔊 Bacakan Soal</button>
-          <button class="btn btn-primary" onclick="mpIntReveal()">${intReveal ? "🙈 Tutup Kunci" : "👁 Lihat Jawaban Ideal"}</button>
-          <button class="btn" style="border-color:#16a34a;color:#15803d;" onclick="mpIntMark(${curIdx},'ok')">✓ Saya Sudah Lancar</button>
-          <button class="btn" style="border-color:#d97706;color:#b45309;" onclick="mpIntMark(${curIdx},'retry')">🔁 Tandai Ulang</button>
-          <span style="margin-left:auto;font-family:monospace;font-weight:800;font-size:14px;">Timer Jawab: <span id="int-sec" style="color:${intSec === 0 ? "var(--bad)" : "var(--accent)"};">${intSec}s</span></span>
-          <button class="btn" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="mpIntTimerToggle()">${intRun ? "⏸" : "▶ 60s"}</button>
-          <button class="btn" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="mpIntTimerReset()">↺</button>
-        </div>
-
-        <textarea class="prep-pad" rows="2" placeholder="Latihan ketik/ucapkan jawabanmu sebelum klik Lihat Jawaban Ideal..."></textarea>
-
-        ${intReveal ? `
-          <div class="say-box" style="margin-top:10px;">
-            <div class="box-label">Jawaban Ideal (Ringkas &amp; Tepat Sasaran)</div>
-            <div style="font-size:14.5px;font-weight:600;color:#0f172a;margin-top:4px;">${esc(item.a)}</div>
-            <div class="rubric-row">${item.pts.map(p => `<span class="rubric-chip">✓ Poin wajib sebut: ${esc(p)}</span>`).join("")}</div>
-          </div>
-        ` : ""}
-
-        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:12px;">
+        ${buildMcqHtml("iv", curIdx, item, item.stage || "Wawancara", "mpPickIvQuiz")}
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:8px;">
           <button class="btn" onclick="mpIntNav(-1)">← Soal Sebelumnya</button>
           <button class="btn btn-primary" onclick="mpIntNav(1)">Soal Berikutnya →</button>
         </div>
       `;
 
     app.innerHTML = `
-      <div class="hero-banner">
-        <div class="hero-kicker">Rule 3 UCP 3 • Persiapan Sesi Interview</div>
-        <h1>🎤 Simulator Sesi Interview Flask &amp; SQLite (${st.intOk}/${st.intTot} Lancar)</h1>
-        <div class="hero-meta">Jawab dengan suaramu dalam 30-60 detik, lalu cocokkan poin wajib sebut dengan kunci jawaban!</div>
+      <div class="hero-banner" style="padding:16px 18px;margin-bottom:12px;">
+        <div class="hero-kicker">Sesuai Alur Asli UCP 3 • Penguji Menunjuk Layar VS Code-mu</div>
+        <h1 style="font-size:21px;margin:2px 0;">🎤 Quiz Simulasi Wawancara Berbasis Kode (${st.intOk}/${st.intTot} Benar)</h1>
+        <div class="hero-meta">Fokus Pilihan Ganda (tanpa essay!): pilih mana fungsi filter, mana validasi, baris ini buat apa, &amp; modifikasi dadakan penguji.</div>
       </div>
 
       <div class="card">
         <div class="card-title">
-          <span>Filter Kategori Pertanyaan</span>
+          <span>Topik yang Sering Ditunjuk Penguji</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn btn-primary" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="mpIntShuffle()">🎲 Acak Urutan</button>
-            <button class="btn" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="mpIntToggleAll()">${intShowAll ? "Mode 1-per-1" : `Lihat Semua (${M.interviews.length})`}</button>
+            <button class="btn btn-primary" style="min-height:32px;padding:4px 10px;font-size:12px;" onclick="mpIntShuffle()">🎲 Acak</button>
+            <button class="btn" style="min-height:32px;padding:4px 10px;font-size:12px;" onclick="mpIntToggleAll()">${intShowAll ? "Mode 1-per-1" : `Lihat Semua (${intList.length})`}</button>
+            <button class="btn" style="min-height:32px;padding:4px 10px;font-size:12px;" onclick="mpResetIvQuiz()">↺ Reset</button>
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
-          ${cats.map(c => `<button class="btn ${intFilter === c ? "btn-primary" : ""}" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="mpIntFilter('${c}')">${c}</button>`).join("")}
+          ${cats.map(c => `<button class="btn ${intFilter === c ? "btn-primary" : ""}" style="min-height:32px;padding:4px 10px;font-size:12px;" onclick="mpIntFilter('${c}')">${c}</button>`).join("")}
         </div>
         ${stageHtml}
       </div>
