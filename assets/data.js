@@ -22,7 +22,7 @@ window.UCP_DATA = {
   },
 
   nav: [
-    { id: "home", href: "index.html", label: "🏠 Home", theme: "slate" },
+    { id: "home", href: "reading.html", label: "🏠 Home", theme: "slate" },
     { id: "brief", href: "aturan-ujian.html", label: "📋 Rules", theme: "slate" },
     { id: "meth", href: "metode-dan-istilah.html", label: "📖 Methods", theme: "teal" },
     { id: "art1", href: "artikel-1.html", label: "🔵 Art 1", theme: "blue" },

@@ -1,9 +1,10 @@
 window.MP_UCP3_DATA = {
   nav: [
     { id: "mp-home", label: "🏠 Hub & Jadwal", href: "multiplatform.html" },
-    { id: "mp-kasus", label: "💻 8 Studi Kasus + Quiz", href: "multiplatform-kasus.html" },
+    { id: "mp-visual", label: "🎨 Visual & Refresh Dasar", href: "multiplatform-visual.html" },
+    { id: "mp-kasus", label: "💻 8 Kasus + 95 Quiz", href: "multiplatform-kasus.html" },
     { id: "mp-interview", label: "🎤 Interview (20)", href: "multiplatform-interview.html" },
-    { id: "back-en", label: "📚 Academic Reading", href: "index.html" }
+    { id: "portal", label: "⇄ Pilih Matkul", href: "index.html" }
   ],
 
   rules: [
@@ -20,50 +21,570 @@ window.MP_UCP3_DATA = {
   roadmap: [
     {
       id: "blok1",
-      time: "Blok 1 (30 mnt) • Sore Ini",
-      title: "Print Cheatsheet + Bedah Alur Inti Flask & SQLite",
+      time: "Blok 1 (20 mnt) • Malam 21:45 WIB",
+      title: "Refresh Fondasi + Pahami Visual Alur Flask & SQLite",
       items: [
-        { id: "c1", text: "Print file CHEATSHEET_UCP3_SIAP_PRINT.pdf tepat 1 lembar bolak-balik (2 halaman saja!)." },
-        { id: "c2", text: "Tes jalankan python -B app.py di folder FlaskSQLite_118 — pastikan server & browser terbuka tanpa error." },
-        { id: "c3", text: "Pahami alur PRG: Browser GET /add -> Isi Form POST -> Validasi Python -> INSERT + commit() -> redirect(url_for('index'))." }
+        { id: "c1", text: "Buka tab 'Visual & Refresh Dasar' — pahami alur 5 langkah Browser -> Flask -> SQLite -> Jinja2." },
+        { id: "c2", text: "Selesaikan 15 soal Quiz Konsep Dasar (apa itu Flask, SQLite, Jinja2, GET vs POST, row_factory)." },
+        { id: "c3", text: "Siapkan file 'Cheatsheet UCP 3 Siap Print.pdf' di folder PERSIAPAN UCP 3 untuk dicetak 1 lembar bolak-balik." }
       ]
     },
     {
       id: "blok2",
-      time: "Blok 2 (60 mnt) • Malam Sesi 1",
-      title: "Latihan Coding Kasus Validasi + Klasifikasi Warna",
+      time: "Blok 2 (45 mnt) • Malam 22:05 WIB",
+      title: "Coding Nyata Kasus #1: Klinik Kesehatan Mental (Folder 01)",
       items: [
-        { id: "c4", text: "Buka Tab Kasus 2 (Klinik Kesehatan Mental) — ketik sendiri dari nol hanya sambil melirik cheatsheet kertas." },
-        { id: "c5", text: "Uji input salah (NIM kosong, semester 20, jam tidur 0/25, stres desimal 5.5) -> pastikan ditolak & muncul pesan error di HTML." },
-        { id: "c6", text: "Kerjakan Kasus 3 (Seleksi Beasiswa) + tambah filter status (?filter=Layak) di halaman utama." }
+        { id: "c4", text: "Buka folder '01 Klinik Kesehatan Mental Kampus' di VS Code, ketik app.py + templates/ dari nol sambil lirik cheatsheet." },
+        { id: "c5", text: "Uji input salah (NIM kosong, semester 20, tidur 0/25, stres 5.5) -> pastikan INSERT berhenti & error tampil." },
+        { id: "c6", text: "Selesaikan 10 soal Quiz Kasus #1 (Klinik) untuk cek pemahaman tiap baris kodenya." }
       ]
     },
     {
       id: "blok3",
-      time: "Blok 3 (60 mnt) • Malam Sesi 2",
-      title: "Latihan Coding Kasus Hitung Tarif + Update Status 1-Klik",
+      time: "Blok 3 (15 mnt) • Malam 22:50 WIB (Lalu Tidur!)",
+      title: "Review Ringkas Error Fatal Sebelum Istirahat",
       items: [
-        { id: "c7", text: "Kerjakan Kasus 4 (Laundry Express / Bengkel Servis): hitung total + diskon otomatis + tombol Selesai (/selesai/<id>)." },
-        { id: "c8", text: "Kerjakan Kasus 1 (Perpustakaan Buku) atau Kasus 5 (Inventaris / Lost & Found) lengkap dengan Search (?q=... LIKE)." },
-        { id: "c9", text: "Pastikan kamu hafal posisi blok /edit/<int:id>, value='{{ row.kolom }}', dan <select> 'selected' di cheatsheet." }
+        { id: "c7", text: "Uji 5 soal Quiz Acak + baca 5 jawaban Interview inti — lalu tidur cukup agar besok tidak blank!" }
       ]
     },
     {
       id: "blok4",
-      time: "Blok 4 (40 mnt) • Malam Akhir / Subuh",
-      title: "Drill Quiz 28 Soal Jebakan Kode",
+      time: "Blok 4 (45 mnt) • Besok Pagi 06:30 WIB",
+      title: "Print Cheatsheet + Coding Kasus #2: Laundry Express (Folder 04)",
       items: [
-        { id: "c10", text: "Selesaikan seluruh 32 soal quiz di halaman 8 Studi Kasus sampai skor minimal 28/32 benar." },
-        { id: "c11", text: "Review semua error fatal: lupa commit(), lupa sqlite3.Row, koma (id,), methods=['GET','POST'], & name HTML." }
+        { id: "c8", text: "Print 'Cheatsheet UCP 3 Siap Print.pdf' TEPAT 1 lembar bolak-balik (2 halaman saja!)." },
+        { id: "c9", text: "Buka folder '04 Laundry Express Mahasiswa' -> latih hitung tarif/diskon, tombol 1-klik /selesai/<id>, & search ?q=." },
+        { id: "c10", text: "Cek juga Kasus #3 (Perpustakaan, Folder 06) & Kasus #4 (Beasiswa, Folder 03) lewat tab Tahapan & Quiz." }
       ]
     },
     {
       id: "blok5",
       time: "Blok 5 (30 mnt) • Pagi Sebelum Berangkat",
-      title: "Simulasi Interview + Kesiapan Perangkat",
+      title: "Drill Sisa Quiz + Simulator 20 Soal Interview",
       items: [
-        { id: "c12", text: "Latih 20 pertanyaan di Simulator Interview sambil menjawab bersuara (minimal tandai 18+ pertanyaan 'Lancar')." },
-        { id: "c13", text: "Siapkan folder kosong latihan siap pakai di VS Code, charger laptop penuh, & 1 lembar Cheatsheet di tas." }
+        { id: "c11", text: "Kerjakan quiz kasus tersisa (target >= 80/95 soal benar di web)." },
+        { id: "c12", text: "Latih 20 pertanyaan di Simulator Interview bersuara sampai >= 18 ditandai 'Lancar'." },
+        { id: "c13", text: "Cek baterai laptop, charger, dan 1 lembar Cheatsheet siap masuk tas." }
+      ]
+    }
+  ],
+
+  refreshCards: [
+    {
+      tag: "UCP 1 • Python Dasar",
+      color: "#0284c7",
+      title: "Apa itu Python, Fungsi, Validasi & if-elif-else?",
+      summary: "Python adalah bahasa pemrograman server di balik web kita. Semua hitungan, validasi, dan keputusan logika terjadi di Python sebelum masuk database.",
+      points: [
+        "Tipe data inti: str (teks), int (bilangan bulat, misal stres 1-10), float (angka desimal, misal jam tidur 6.5).",
+        "Membersihkan input: .strip() buang spasi pinggir; .replace(',', '.') ubah koma ke titik; .isdigit() cek angka bulat positif.",
+        "try-except ValueError: menangkap input huruf supaya program tidak crash.",
+        "Fungsi return 2 nilai: return 'Risiko Tinggi', '#DC2626' dipecah dengan hasil, warna = prediksi(...)."
+      ],
+      codeFile: "logika.py",
+      codeHl: [2, 6],
+      code: [
+        "def prediksi_risiko(tidur, stres, cemas):",
+        "    if stres >= 8: return 'Risiko Tinggi', '#DC2626'",
+        "    elif 5 <= stres <= 7: return 'Risiko Sedang', '#FACC15'",
+        "    return 'Risiko Rendah', '#16A34A'",
+        "",
+        "hasil, warna = prediksi_risiko(6.5, 8, 'Tinggi')"
+      ]
+    },
+    {
+      tag: "UCP 2 • Database SQLite",
+      color: "#15803d",
+      title: "Apa itu SQLite (sqlite3) & file .db?",
+      summary: "SQLite adalah database relasional berbasis 1 file lokal (misal books.db / klinik.db) yang langsung terpasang di Python tanpa perlu menginstall XAMPP atau MySQL server.",
+      points: [
+        "sqlite3.connect('books.db'): membuka (atau membuat baru) file database.",
+        "conn.row_factory = sqlite3.Row: wajib agar hasil SELECT bisa dibaca pakai nama kolom (r['judul'] / r.judul), bukan angka index r[1].",
+        "CREATE TABLE IF NOT EXISTS: buat tabel otomatis saat app mulai tanpa error jika sudah ada.",
+        "INTEGER PRIMARY KEY AUTOINCREMENT: ID otomatis bertambah 1, 2, 3...",
+        "conn.commit(): mengunci perubahan INSERT/UPDATE/DELETE ke disk. Tanpa ini, data hilang saat koneksi ditutup!"
+      ],
+      codeFile: "database.py",
+      codeHl: [3, 6],
+      code: [
+        "def connectdb():",
+        "    conn = sqlite3.connect('books.db')",
+        "    conn.row_factory = sqlite3.Row",
+        "    return conn",
+        "# Wajib tutup transaksi ubah data:",
+        "conn.execute('DELETE FROM books WHERE id=?', (id,)); conn.commit(); conn.close()"
+      ]
+    },
+    {
+      tag: "UCP 3 • Web Framework Flask",
+      color: "#1d4ed8",
+      title: "Apa itu Flask, Routing (@app.route), & HTTP GET vs POST?",
+      summary: "Flask adalah microframework web Python yang menghubungkan alamat URL di browser dengan fungsi Python, memproses form, dan mengirim halaman HTML.",
+      points: [
+        "@app.route('/'): menghubungkan URL '/' ke fungsi Python di bawahnya.",
+        "Dynamic Route @app.route('/edit/<int:id>'): mengambil angka ID dari URL dan mengirimnya sebagai parameter fungsi edit(id).",
+        "GET vs POST: GET untuk buka halaman atau kirim pencarian URL (?q=...). POST untuk mengirim isi form ke server secara tersembunyi.",
+        "PRG (Post-Redirect-Get): setelah INSERT/UPDATE sukses, panggil redirect(url_for('index')) agar Refresh (F5) tidak mengirim data ganda!"
+      ],
+      codeFile: "app.py",
+      codeHl: [1, 7],
+      code: [
+        "@app.route('/add', methods=['GET', 'POST'])",
+        "def add():",
+        "    if request.method == 'POST':",
+        "        judul = request.form.get('judul', '').strip()",
+        "        # ... validasi + INSERT + commit() ...",
+        "        return redirect(url_for('index'))",
+        "    return render_template('add.html')"
+      ]
+    },
+    {
+      tag: "UCP 3 • Jinja2 & Static CSS",
+      color: "#c2410c",
+      title: "Apa itu Jinja2 (templates/) & static/style.css?",
+      summary: "Jinja2 adalah mesin template HTML bawaan Flask yang menyisipkan variabel dan perulangan data Python langsung ke dalam file HTML di folder templates/.",
+      points: [
+        "{{ variabel }}: mencetak teks/nilai variabel atau hasil url_for(...) ke halaman HTML.",
+        "{% for r in rows %} ... {% else %} ... {% endfor %}: mengulang baris tabel HTML otomatis dari database.",
+        "{% if error %} ... {% endif %}: menampilkan kotak pesan error merah hanya saat validasi Python gagal.",
+        "url_for('static', filename='style.css'): memanggil CSS dari folder static/ secara aman di semua URL termasuk /edit/5."
+      ],
+      codeFile: "templates/index.html",
+      codeHl: [3, 4],
+      code: [
+        "<link rel='stylesheet' href=\"{{ url_for('static', filename='style.css') }}\">",
+        "{% for b in books %}",
+        "  <h3>{{ b.judul }}</h3>",
+        "  <a href=\"{{ url_for('edit', id=b.id) }}\">Edit</a>",
+        "{% else %}<p>Belum ada buku</p>{% endfor %}"
+      ]
+    }
+  ],
+
+  visualFlow: [
+    {
+      step: "Langkah 1",
+      title: "Browser Buka '/' (GET)",
+      who: "Browser → Flask index()",
+      desc: "User mengetik http://127.0.0.1:5000/ di browser. Browser mengirim HTTP GET ke Flask route '/'.",
+      codeHl: [1, 3],
+      code: [
+        "@app.route('/')",
+        "def index():",
+        "    conn = connectdb()",
+        "    rows = conn.execute('SELECT * FROM item ORDER BY id DESC').fetchall()",
+        "    conn.close()",
+        "    return render_template('index.html', rows=rows)"
+      ],
+      explain: "Flask membuka koneksi SQLite, mengambil semua baris pakai .fetchall(), lalu memasukkan hasilnya ke template index.html."
+    },
+    {
+      step: "Langkah 2",
+      title: "User Isi Form (/add GET)",
+      who: "Browser → add.html",
+      desc: "User klik '+ Tambah Data'. Karena hanya membuka halaman form, request.method bernilai 'GET' sehingga baris terakhir return render_template('add.html') yang jalan.",
+      codeHl: [2, 3],
+      code: [
+        "<form method='post'>",
+        "  <input type='text' name='nama' required>",
+        "  <select name='kategori'><option value='Tinggi'>Tinggi</option></select>",
+        "  <button type='submit'>Simpan</button>",
+        "</form>"
+      ],
+      explain: "Perhatikan atribut method='post' dan name='nama'. Nama atribut 'name' wajib sama persis dengan key request.form.get('nama') di app.py."
+    },
+    {
+      step: "Langkah 3",
+      title: "Submit Form (POST) → Validasi & Aturan",
+      who: "Flask add() POST",
+      desc: "User klik Simpan. Browser mengirim data ke /add dengan HTTP POST. Python mengecek kosong/angka/rentang dulu sebelum menyentuh database.",
+      codeHl: [3, 5, 7],
+      code: [
+        "if request.method == 'POST':",
+        "    nama = request.form.get('nama', '').strip()",
+        "    if not nama:",
+        "        return render_template('add.html', error='Nama wajib diisi!')",
+        "    stres = int(request.form.get('stres', ''))",
+        "    hasil, warna = prediksi_risiko(tidur, stres, cemas)"
+      ],
+      explain: "Jika validasi gagal, fungsi langsung return add.html + variabel error — eksekusi berhenti sehingga data salah tidak pernah masuk ke SQLite."
+    },
+    {
+      step: "Langkah 4",
+      title: "Simpan ke SQLite (.db)",
+      who: "Flask → SQLite",
+      desc: "Data yang sudah valid dan sudah dihitung hasil + warnanya dimasukkan ke tabel SQLite memakai placeholder '?' yang aman.",
+      codeHl: [2, 4],
+      code: [
+        "conn = connectdb()",
+        "conn.execute('INSERT INTO item (nama, stres, hasil, warna) VALUES (?, ?, ?, ?)',",
+        "             (nama, stres, hasil, warna))",
+        "conn.commit()",
+        "conn.close()"
+      ],
+      explain: "conn.commit() WAJIB dipanggil agar perubahan tersimpan permanen ke file .db sebelum koneksi ditutup."
+    },
+    {
+      step: "Langkah 5",
+      title: "PRG Redirect → Tampil di Tabel",
+      who: "Flask → Browser (GET /)",
+      desc: "Setelah commit(), add() memanggil return redirect(url_for('index')). Browser otomatis me-load ulang halaman '/' dan Jinja2 mencetak baris baru.",
+      codeHl: [1, 3],
+      code: [
+        "return redirect(url_for('index'))",
+        "# Di index.html, Jinja2 melakukan looping:",
+        "{% for r in rows %}",
+        "  <td>{{ r.nama }}</td><td>{{ r.hasil }}</td>",
+        "{% endfor %}"
+      ],
+      explain: "Inilah pola PRG (Post-Redirect-Get): kalau user menekan F5/Refresh di browser, yang diulang hanya GET '/', bukan POST INSERT!"
+    }
+  ],
+
+  visualGallery: [
+    {
+      title: "1. VS Code: Flask Full CRUD + Terminal Running (FlaskSQLite_118)",
+      img: "assets/mp/vscode_flask_crud.jpg",
+      caption: "Sidebar kiri menunjukkan struktur project Flask (static/, templates/, app.py, books.db). Terminal bawah menampilkan server aktif di port 6001 dan log HTTP GET / 200."
+    },
+    {
+      title: "2. Browser: Hasil Render Daftar Buku + CSS (FlaskSQLite_118)",
+      img: "assets/mp/browser_daftar_buku.jpg",
+      caption: "Halaman '/' hasil render_template('index.html', books=books) dengan looping card dan tombol Edit serta Hapus yang memakai url_for()."
+    },
+    {
+      title: "3. VS Code: Flask Routing + Preview Login (FlaskRouting_118)",
+      img: "assets/mp/vscode_flask_routing.jpg",
+      caption: "Menumpuk @app.route('/') & @app.route('/login', methods=['GET', 'POST']), lalu redirect(url_for('success', name=username))."
+    },
+    {
+      title: "4. VS Code: Lapisan SQLite connect, init_db, commit, fetchall (UCP 2)",
+      img: "assets/mp/vscode_sqlite_layer.jpg",
+      caption: "Pola SQLite yang sama persis dipakai di Flask: CREATE TABLE IF NOT EXISTS, conn.commit(), conn.close(), dan SELECT ... fetchall()."
+    }
+  ],
+
+  basicQuizzes: [
+    {
+      stage: "Konsep Dasar • Apa Itu Python & Flask",
+      code: { file: "app.py", start: 1, hl: [1, 3], lines: [
+        "from flask import Flask, render_template, request, redirect, url_for",
+        "import sqlite3",
+        "app = Flask(__name__)"
+      ]},
+      q: "Apa itu Flask dalam pengembangan web Python pada UCP 3 ini?",
+      opts: [
+        "Database berbasis file yang menggantikan Excel",
+        "Microframework web Python untuk routing URL, memproses HTTP GET/POST, dan merender HTML ke browser",
+        "Bahasa styling warna untuk mengatur ukuran tombol HTML",
+        "Editor kode pengganti VS Code"
+      ],
+      ans: 1,
+      right: "Flask adalah microframework web Python ringan yang menerima request URL browser, menjalankan logika Python/SQLite, lalu mengembalikan HTML.",
+      wrong: [
+        "Database berbasis file di sini adalah SQLite, bukan Flask.",
+        "",
+        "Styling diatur oleh CSS di folder static/style.css.",
+        "VS Code adalah editor kodenya."
+      ]
+    },
+    {
+      stage: "Konsep Dasar • Apa Itu SQLite",
+      img: "assets/mp/vscode_sqlite_layer.jpg",
+      q: "Perhatikan screenshot asli VS Code di atas (`LAYER 1`, baris 38-64). Apa itu SQLite dalam aplikasi Python ini?",
+      opts: [
+        "Server cloud berbayar di internet yang wajib Wi-Fi",
+        "Basis data relasional lokal berbasis 1 file (.db) yang langsung terpasang di Python tanpa perlu menjalankan server DB terpisah",
+        "Library khusus untuk menggambar tombol desktop Tkinter",
+        "Mesin template untuk menulis perulangan di HTML"
+      ],
+      ans: 1,
+      right: "SQLite menyimpan seluruh tabel dan data dalam satu file lokal (misal books.db / prediksi_diabetes.db) sehingga ringan untuk aplikasi desktop maupun Flask.",
+      wrong: [
+        "SQLite berjalan 100% lokal dari file tanpa butuh internet atau server terpisah.",
+        "",
+        "Tombol desktop diatur Tkinter; SQLite hanya menyimpan data.",
+        "Mesin template HTML di Flask bernama Jinja2."
+      ]
+    },
+    {
+      stage: "Visual Kode Asli • Fungsi Flask CRUD",
+      img: "assets/mp/vscode_flask_crud.jpg",
+      q: "Perhatikan screenshot asli VS Code (`FlaskSQLite_118/app.py`, baris 7-10). Apa kegunaan `conn.row_factory = sqlite3.Row` pada baris ke-9?",
+      opts: [
+        "Menghapus baris kosong di tabel books otomatis",
+        "Membuat baris hasil query bisa diakses memakai nama kolom (book['judul'] atau book.judul), bukan index angka (book[1])",
+        "Mengubah port server dari 5000 menjadi 6001",
+        "Mengurutkan baris dari ID terbesar ke terkecil"
+      ],
+      ans: 1,
+      right: "sqlite3.Row mengubah hasil tuple biasa menjadi objek Row yang bisa dipanggil pakai nama kolom di Python maupun template Jinja2.",
+      wrong: [
+        "Tidak menghapus data apa pun.",
+        "",
+        "Port diatur di app.run(port=6001).",
+        "Pengurutan diatur di SQL ORDER BY."
+      ]
+    },
+    {
+      stage: "Visual Kode Asli • Fungsi Primary Key",
+      img: "assets/mp/vscode_sqlite_layer.jpg",
+      q: "Lihat baris 52 pada screenshot VS Code di atas: `id INTEGER PRIMARY KEY AUTOINCREMENT`. Apa fungsi kata kunci ini?",
+      opts: [
+        "User wajib mengetik ID unik sendiri di form tambah",
+        "Menjadikan kolom id sebagai pengenal unik setiap baris yang nilainya terisi otomatis bertambah 1 saat INSERT",
+        "Mengizinkan dua baris memiliki ID yang sama",
+        "Mengubah kolom id menjadi teks acak"
+      ],
+      ans: 1,
+      right: "PRIMARY KEY AUTOINCREMENT membuat SQLite memberi nomor unik berurutan (1, 2, 3, ...) otomatis saat kita INSERT kolom lain.",
+      wrong: [
+        "Kita tidak perlu memasukkan id saat INSERT karena otomatis diisi SQLite.",
+        "",
+        "PRIMARY KEY melarang nilai id kembar.",
+        "Tipe datanya INTEGER (bilangan bulat)."
+      ]
+    },
+    {
+      stage: "Visual Kode Asli • Terminal Server Flask",
+      img: "assets/mp/vscode_flask_crud.jpg",
+      q: "Lihat terminal bawah screenshot VS Code di atas: `192.168.1.12 - - \"GET / HTTP/1.1\" 200 -`. Apa artinya?",
+      opts: [
+        "Server crash karena kode error 200",
+        "Browser berhasil membuka halaman utama '/' menggunakan method GET dan menerima respons sukses (HTTP 200 OK)",
+        "User baru saja mengirim formulir POST untuk menghapus buku",
+        "Database books.db gagal terhubung"
+      ],
+      ans: 1,
+      right: "Log Werkzeug menunjukkan browser mengirim HTTP GET ke path '/' dan server Flask merespons sukses dengan kode status 200.",
+      wrong: [
+        "Kode 200 artinya OK/Sukses, error biasanya 404/405/500.",
+        "",
+        "Method yang tercatat jelas adalah GET /, bukan POST.",
+        "Jika gagal DB akan muncul traceback 500 Internal Server Error."
+      ]
+    },
+    {
+      stage: "Visual Kode Asli • Flask Routing & Redirect",
+      img: "assets/mp/vscode_flask_routing.jpg",
+      q: "Perhatikan screenshot `FlaskRouting_118` di atas (baris 8-19). Apa yang terjadi saat user mengisi username 'ilham' & password '123' lalu klik Login?",
+      opts: [
+        "Browser berhenti di halaman error 404",
+        "Flask mengeksekusi redirect(url_for('success', name='ilham')) lalu membuka /success/ilham dan mencetak 'Selamat datang, ilham!'",
+        "Username disimpan permanen ke tabel SQLite users",
+        "Halaman tetap menampilkan pesan error merah"
+      ],
+      ans: 1,
+      right: "Baris 14 me-redirect ke route @app.route('/success/<name>') sambil membawa name=username, sehingga login.html menerima message selamat datang.",
+      wrong: [
+        "Route /success/<name> sudah didefinisikan pada baris 18.",
+        "",
+        "FlaskRouting_118 tidak memakai SQLite (tanpa database).",
+        "Error hanya muncul jika username atau password kosong."
+      ]
+    },
+    {
+      stage: "Konsep Dasar • Apa Itu Jinja2",
+      code: { file: "templates/index.html", start: 1, hl: [2, 4], lines: [
+        "<ul>",
+        "{% for m in messages %}",
+        "  <li>{{ m.name }}: {{ m.text }}</li>",
+        "{% else %}<li>Belum ada pesan</li>{% endfor %}",
+        "</ul>"
+      ]},
+      q: "Apa fungsi sintaks `{{ ... }}` dibanding `{% ... %}` pada template HTML Jinja2?",
+      opts: [
+        "{{ ... }} untuk menulis komentar rahasia; {% ... %} untuk CSS",
+        "{{ ... }} untuk mencetak nilai variabel/ekspresi ke HTML; {% ... %} untuk blok logika/perulangan (for, if)",
+        "Keduanya sama persis dan boleh ditukar sesuka hati",
+        "{{ ... }} menjalankan perintah SQL langsung di browser"
+      ],
+      ans: 1,
+      right: "Di Jinja2, {{ var }} merender nilai ke HTML, sedangkan {% for ... %} atau {% if ... %} mengatur alur logika tampilan.",
+      wrong: [
+        "Komentar Jinja2 memakai {# ... #}.",
+        "",
+        "Menukar {{ }} dengan {% %} langsung memicu TemplateSyntaxError.",
+        "Browser tidak pernah menjalankan SQL."
+      ]
+    },
+    {
+      stage: "Visual Kode Asli • Fungsi Bisnis & Return 2 Nilai",
+      img: "assets/mp/vscode_logic.jpg",
+      q: "Perhatikan screenshot asli fungsi logika UCP 2 (`BUSINES LOGIC.png`) di atas. Jika di UCP 3 kita membuat `def prediksi(tidur, stres, cemas): return 'Risiko Tinggi', '#DC2626'`, bagaimana cara menerima kedua nilai itu di Flask?",
+      opts: [
+        "hasil = prediksi(tidur, stres, cemas)  # otomatis jadi string gabungan",
+        "hasil, warna = prediksi(tidur, stres, cemas)",
+        "hasil + warna = prediksi(tidur, stres, cemas)",
+        "return prediksi[2]"
+      ],
+      ans: 1,
+      right: "Mengembalikan dua nilai di Python membentuk tuple 2 elemen, yang langsung dipecah (unpacking) ke dua variabel `hasil, warna = prediksi(...)`.",
+      wrong: [
+        "Jika hanya 1 variabel, `hasil` berisi tuple ('Risiko Tinggi', '#DC2626'), bukan string.",
+        "",
+        "Sintaks invalid di sebelah kiri tanda =.",
+        "Salah pemanggilan fungsi dan sintaks."
+      ]
+    },
+    {
+      stage: "Konsep Dasar • Apa Itu commit()",
+      code: { file: "app.py", start: 1, hl: [3], lines: [
+        "conn = connectdb()",
+        "conn.execute('INSERT INTO books (judul, penulis) VALUES (?, ?)', (judul, penulis))",
+        "conn.commit()",
+        "conn.close()"
+      ]},
+      q: "Apa akibatnya jika baris 3 (`conn.commit()`) lupa ditulis setelah perintah `INSERT INTO`?",
+      opts: [
+        "Browser menampilkan halaman kosong putih",
+        "Tidak ada error muncul, tetapi data buku TIDAK benar-benar tersimpan di file books.db saat koneksi ditutup",
+        "Tabel books ikut terhapus seluruhnya",
+        "Flask otomatis memanggil commit() saat redirect"
+      ],
+      ans: 1,
+      right: "SQLite menjalankan transaksi; tanpa conn.commit(), perubahan INSERT/UPDATE/DELETE otomatis dibatalkan (rollback) ketika conn.close() berjalan.",
+      wrong: [
+        "Halaman tetap redirect ke '/' tanpa error, hanya saja datanya tidak ada!",
+        "",
+        "Tabel tidak terhapus, hanya transaksi baru yang tidak tersimpan.",
+        "Flask tidak mengelola transaksi sqlite3.connect() secara otomatis."
+      ]
+    },
+    {
+      stage: "Konsep Dasar • Struktur Folder Wajib Flask",
+      img: "assets/mp/vscode_flask_crud.jpg",
+      q: "Lihat panel kiri VS Code (`FlaskSQLite_118`). Mengapa file HTML harus ditaruh di folder `templates/` dan file CSS di `static/`?",
+      opts: [
+        "Hanya gaya kerapian pribadi mahasiswa, bebas dinamai 'halaman/' atau 'css/' tanpa ubah setting",
+        "Aturan bawaan Flask: render_template() otomatis mencari folder 'templates/' dan url_for('static', ...) mencari folder 'static/'",
+        "Karena SQLite tidak bisa berjalan jika HTML sejajar dengan app.py",
+        "Agar VS Code otomatis menginstall Flask"
+      ],
+      ans: 1,
+      right: "Secara default Flask memetakan `templates/` untuk file Jinja2 HTML dan `static/` untuk aset statis seperti style.css/gambar.",
+      wrong: [
+        "Jika folder salah nama (misal template/), langsung muncul TemplateNotFound.",
+        "",
+        "SQLite tidak peduli lokasi file HTML.",
+        "Penamaan folder tidak menginstall package Python."
+      ]
+    },
+    {
+      stage: "Konsep Dasar • Beda request.form vs request.args",
+      code: { file: "app.py", start: 1, hl: [2, 6], lines: [
+        "@app.route('/')",
+        "def index():",
+        "    q = request.args.get('q', '').strip()",
+        "",
+        "@app.route('/add', methods=['POST'])",
+        "def add():",
+        "    nama = request.form.get('nama', '').strip()"
+      ]},
+      q: "Kapan kita memakai `request.args.get(...)` dan kapan memakai `request.form.get(...)`?",
+      opts: [
+        "request.args untuk mengambil data dari URL GET (?q=...), sedangkan request.form untuk mengambil data input form method POST",
+        "request.args khusus angka integer; request.form khusus string",
+        "Keduanya sama persis dan boleh ditukar antara GET dan POST",
+        "request.form mengambil data langsung dari tabel SQLite"
+      ],
+      ans: 0,
+      right: "Query string URL (?q=buku) pada GET dibaca lewat request.args, sedangkan body formulir HTML method='post' dibaca lewat request.form.",
+      wrong: [
+        "",
+        "Keduanya sama-sama menghasilkan string.",
+        "Jika form POST dibaca pakai request.args, hasilnya kosong None!",
+        "Untuk SQLite kita memakai conn.execute()."
+      ]
+    },
+    {
+      stage: "Visual Kode Asli • HTML Form vs Python Key",
+      code: { file: "templates/add.html", start: 1, hl: [2], lines: [
+        "<form method='post'>",
+        "  <input type='text' name='penulis_buku' required>",
+        "  <button type='submit'>Simpan</button>",
+        "</form>"
+      ]},
+      q: "Berdasarkan HTML di atas, perintah Python mana yang BENAR untuk menangkap isi kotak input tersebut di Flask?",
+      opts: [
+        "request.form.get('Penulis Buku')",
+        "request.form.get('penulis_buku', '')",
+        "request.form.get('input_text')",
+        "request.args.get('penulis_buku')"
+      ],
+      ans: 1,
+      right: "Key di request.form harus SAMA PERSIS dengan nilai atribut `name='penulis_buku'` pada tag HTML.",
+      wrong: [
+        "Huruf kapital & spasi tidak cocok dengan name='penulis_buku'.",
+        "",
+        "Tidak ada atribut name='input_text'.",
+        "Form memakai method='post', bukan GET."
+      ]
+    },
+    {
+      stage: "Visual Kode Asli • Dynamic Browser UI",
+      img: "assets/mp/browser_daftar_buku.jpg",
+      q: "Lihat tombol merah 'Hapus' pada kartu buku 'AKSI MASSA' di screenshot browser di atas. Route Flask mana yang dipanggil ketika tombol itu diklik?",
+      opts: [
+        "@app.route('/delete', methods=['POST'])",
+        "@app.route('/delete/<int:id>')",
+        "@app.route('/edit/<int:id>')",
+        "@app.route('/add')"
+      ],
+      ans: 1,
+      right: "Setiap kartu buku punya tombol <a href=\"{{ url_for('delete', id=b.id) }}\"> yang memanggil @app.route('/delete/<int:id>') untuk menghapus baris sesuai id kartu tersebut.",
+      wrong: [
+        "Tombol memakai tag <a> (method GET) dan membutuhkan parameter <int:id>.",
+        "",
+        "/edit/<int:id> adalah tombol abu-abu Edit.",
+        "/add adalah tombol ungu '+ Tambah Buku'."
+      ]
+    },
+    {
+      stage: "Konsep Dasar • Kenapa Pakai Placeholder '?'",
+      code: { file: "app.py", start: 1, hl: [2], lines: [
+        "judul = request.form.get('judul', '')",
+        "conn.execute('INSERT INTO books (judul, penulis) VALUES (?, ?)', (judul, penulis))"
+      ]},
+      q: "Mengapa di SQLite query kita wajib memakai tanda `?` dengan tuple `(judul, penulis)` dan TIDAK memakai f-string `VALUES ('{judul}', '{penulis}')`?",
+      opts: [
+        "Karena f-string tidak bisa dipakai di Python 3",
+        "Untuk mencegah serangan SQL Injection sekaligus aman jika input user mengandung tanda kutip (misal buku: Jum'at)",
+        "Karena SQLite hanya menerima maksimal 2 huruf tanpa tanda ?",
+        "Supaya kode CSS menjadi biru"
+      ],
+      ans: 1,
+      right: "Parameterized query (?, ?) memisahkan teks perintah SQL dan nilai input user sehingga aman dari SQL Injection maupun error karakter tanda kutip.",
+      wrong: [
+        "f-string valid di Python 3, tapi berbahaya bila digabung langsung ke query SQL.",
+        "",
+        "Tidak ada batasan 2 huruf.",
+        "Tidak ada hubungannya dengan CSS."
+      ]
+    },
+    {
+      stage: "Konsep Dasar • Error 405 Method Not Allowed",
+      code: { file: "app.py", start: 1, hl: [1], lines: [
+        "@app.route('/add')",
+        "def add():",
+        "    if request.method == 'POST':",
+        "        return redirect(url_for('index'))",
+        "    return render_template('add.html')"
+      ]},
+      q: "Ketika form `<form method='post'>` di add.html disubmit ke route pada kode di atas, browser memunculkan **405 Method Not Allowed**. Kenapa?",
+      opts: [
+        "Karena port 5000 sedang dipakai aplikasi lain",
+        "Karena @app.route('/add') lupa diberi methods=['GET', 'POST'] sehingga secara default Flask hanya mengizinkan GET",
+        "Karena add.html belum memiliki tag </table>",
+        "Karena lupa mengimport sqlite3"
+      ],
+      ans: 1,
+      right: "Tambahkan `@app.route('/add', methods=['GET', 'POST'])` agar route mengizinkan tampilan form (GET) maupun pengiriman data (POST).",
+      wrong: [
+        "Port bentrok mencegah server start.",
+        "",
+        "Tag HTML tidak memicu 405.",
+        "sqlite3 tidak berhubungan dengan status HTTP 405."
       ]
     }
   ],
@@ -71,25 +592,33 @@ window.MP_UCP3_DATA = {
   cases: [
     {
       id: "klinik",
-      badge: "PRIORITAS #1 • REMED UCP2",
+      badge: "KASUS #1 • FOLDER 01 (PRIORITAS UTAMA)",
+      folderHint: "PERSIAPAN UCP 3/kumpulan studi kasus latihan ucp 3/01 Klinik Kesehatan Mental Kampus",
       title: "Klinik Kesehatan Mental Kampus",
       source: "REMED UCP2 & KLINIK",
       color: "#dc2626",
       targetMin: 45,
-      story: "Klinik kampus butuh aplikasi web Flask + SQLite untuk mencatat skrining stres mahasiswa, memvalidasi input secara ketat, menentukan kategori risiko + warna (Merah/Kuning/Hijau) dengan fungsi aturan bertingkat, serta menampilkan riwayat yang bisa dikelola konselor.",
+      story: "Klinik kampus butuh aplikasi web Flask + SQLite untuk mencatat skrining kesehatan mental mahasiswa, memvalidasi identitas & indikator harian secara ketat, menjalankan fungsi prediksi_risiko(tidur, stres, cemas) yang mengembalikan 2 nilai (teks + warna hex), serta menampilkan riwayat tabel yang bisa dicari, diedit, dan dihapus konselor.",
       schema: "CREATE TABLE IF NOT EXISTS konseling (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    nama TEXT NOT NULL,\n    nim TEXT NOT NULL,\n    semester INTEGER NOT NULL,\n    jam_tidur REAL NOT NULL,\n    tingkat_stres INTEGER NOT NULL,\n    kecemasan TEXT NOT NULL,\n    hasil TEXT NOT NULL,\n    warna TEXT NOT NULL\n);",
       reqs: [
-        "Input form: Nama (tanpa angka), NIM (angka 5-15 digit), Semester (bulat 1-14), Jam Tidur (angka 1-24), Tingkat Stres (bulat 1-10), Status Kecemasan (<select>: Rendah/Sedang/Tinggi).",
-        "Fungsi prediksi_risiko(tidur, stres, kecemasan) return 2 nilai (hasil, warna): stres >= 8 -> ('Risiko Tinggi', '#DC2626'), 5-7 -> ('Risiko Sedang', '#FACC15'), < 5 -> ('Risiko Rendah', '#16A34A').",
-        "Jika validasi gagal, HENTIKAN INSERT dan tampilkan pesan error di halaman form.",
-        "Halaman riwayat (/) tampilkan tabel + badge warna sesuai hasil, bar cari (?q= nama/NIM), serta tombol Edit & Hapus."
+        "Form input: Nama (wajib tanpa angka), NIM (angka 5-15 digit), Semester (bulat 1-14), Jam Tidur (angka 1-24), Tingkat Stres (bulat 1-10), Status Kecemasan (<select>: Rendah/Sedang/Tinggi).",
+        "Fungsi prediksi_risiko(tidur, stres, cemas) return 2 nilai (hasil, warna): >=8 ('Risiko Tinggi','#DC2626'), 5-7 ('Risiko Sedang','#FACC15'), <5 ('Risiko Rendah','#16A34A').",
+        "Jika validasi gagal, hentikan simpan DB dan tampilkan pesan {% if error %} di halaman form.",
+        "Halaman '/' tampilkan tabel + badge warna, bar cari (?q= nama/NIM), tombol Edit (/edit/<id>) & Hapus (/delete/<id>)."
+      ],
+      steps: [
+        "Tahap 1 — Buat folder, file app.py + templates/ (index.html, add.html, edit.html) + static/style.css. Tulis connectdb() pakai row_factory=sqlite3.Row dan init_db() untuk 9 kolom tabel konseling.",
+        "Tahap 2 — Buat fungsi prediksi_risiko(jam_tidur, tingkat_stres, kecemasan) yang mengembalikan 2 nilai tuple ('Risiko ...', '#HEX').",
+        "Tahap 3 — Buat route '/' untuk menampilkan seluruh baris tabel + opsional search ?q= memakai request.args.get('q', '').",
+        "Tahap 4 — Buat route '/add' (GET & POST): validasi nama tanpa angka, NIM digit 5-15, semester int 1-14, tidur float 1-24, stres int 1-10, kecemasan dipilih -> baru panggil prediksi & INSERT + commit() + redirect.",
+        "Tahap 5 — Buat '/edit/<int:id>' (hitung ulang prediksi saat update!) dan '/delete/<int:id>', lalu uji dengan input salah (semester 20, stres 5.5) di browser."
       ],
       appPy: [
         "import sqlite3",
         "from flask import Flask, render_template, request, redirect, url_for",
         "",
         "app = Flask(__name__)",
-        "DB_NAME = 'klinik.db'",
+        "DB_NAME = 'klinik_kampus.db'",
         "",
         "def connectdb():",
         "    conn = sqlite3.connect(DB_NAME)",
@@ -149,6 +678,30 @@ window.MP_UCP3_DATA = {
         "        return redirect(url_for('index'))",
         "    return render_template('add.html')",
         "",
+        "@app.route('/edit/<int:id>', methods=['GET', 'POST'])",
+        "def edit(id):",
+        "    conn = connectdb()",
+        "    row = conn.execute('SELECT * FROM konseling WHERE id = ?', (id,)).fetchone()",
+        "    if not row: conn.close(); return 'Data tidak ditemukan', 404",
+        "    if request.method == 'POST':",
+        "        nama = request.form.get('nama', '').strip()",
+        "        nim = request.form.get('nim', '').strip()",
+        "        sem_s = request.form.get('semester', '').strip()",
+        "        tidur_s = request.form.get('jam_tidur', '').strip().replace(',', '.')",
+        "        stres_s = request.form.get('tingkat_stres', '').strip()",
+        "        cemas = request.form.get('kecemasan', '').strip()",
+        "        try:",
+        "            sem = int(sem_s); tidur = float(tidur_s); stres = int(stres_s)",
+        "            assert nama and not any(c.isdigit() for c in nama) and nim.isdigit() and 5 <= len(nim) <= 15",
+        "            assert 1 <= sem <= 14 and 1 <= tidur <= 24 and 1 <= stres <= 10 and cemas in ('Rendah','Sedang','Tinggi')",
+        "        except (ValueError, AssertionError):",
+        "            conn.close(); return render_template('edit.html', row=row, error='Periksa kembali input Anda!')",
+        "        hasil, warna = prediksi_risiko(tidur, stres, cemas)",
+        "        conn.execute('UPDATE konseling SET nama=?,nim=?,semester=?,jam_tidur=?,tingkat_stres=?,kecemasan=?,hasil=?,warna=? WHERE id=?',",
+        "                     (nama, nim, sem, tidur, stres, cemas, hasil, warna, id))",
+        "        conn.commit(); conn.close(); return redirect(url_for('index'))",
+        "    conn.close(); return render_template('edit.html', row=row)",
+        "",
         "@app.route('/delete/<int:id>')",
         "def delete(id):",
         "    conn = connectdb()",
@@ -161,7 +714,7 @@ window.MP_UCP3_DATA = {
         "    app.run(debug=True)"
       ].join("\n"),
       htmlCode: [
-        "<!-- Potongan Badge Warna di templates/index.html -->",
+        "<!-- Badge Warna Risiko di templates/index.html -->",
         "<td>",
         "  <span class='badge' style='background:{{ r.warna }};",
         "        color:{% if r.warna == \"#FACC15\" %}#000{% else %}#fff{% endif %};'>",
@@ -169,7 +722,7 @@ window.MP_UCP3_DATA = {
         "  </span>",
         "</td>",
         "",
-        "<!-- Potongan Form di templates/add.html -->",
+        "<!-- Form Input di templates/add.html -->",
         "{% if error %}<p class='error'>{{ error }}</p>{% endif %}",
         "<form method='post'>",
         "  <input type='text' name='nama' placeholder='Nama Mahasiswa' required>",
@@ -188,89 +741,224 @@ window.MP_UCP3_DATA = {
       ].join("\n"),
       quizzes: [
         {
-          q: "User menginput tingkat_stres = '5.5' dari browser (melewati min/max HTML). Apa yang terjadi saat Python menjalankan int('5.5')?",
+          stage: "Tahap 1 • Konsep & SQLite",
+          img: "assets/mp/vscode_sqlite_layer.jpg",
+          q: "Perhatikan screenshot asli VS Code di atas (baris 46-64 `init_db()`). Kenapa kita menggunakan `CREATE TABLE IF NOT EXISTS konseling` dan bukan hanya `CREATE TABLE konseling`?",
           opts: [
-            "Otomatis dibulatkan menjadi 5 oleh Python",
-            "Melempar ValueError sehingga ditangkap blok except & penyimpanan dibatalkan",
-            "Tersimpan ke SQLite sebagai teks '5.5'",
-            "Flask me-redirect ke halaman / tanpa pesan"
-          ],
-          ans: 1,
-          right: "int('5.5') langsung melempar ValueError di Python sehingga masuk blok except, mengembalikan pesan error ke form dan TIDAK menjalankan INSERT.",
-          wrong: [
-            "int() pada string desimal '5.5' selalu gagal dengan ValueError, bukan membulatkan.",
-            "",
-            "Eksekusi berhenti di int() sebelum mencapai conn.execute('INSERT...').",
-            "Blok except me-render ulang add.html dengan variabel error, bukan redirect."
-          ]
-        },
-        {
-          q: "Mengapa pada badge warna '#FACC15' (kuning) kita memberi kondisi warna teks #000 (hitam) sedangkan merah/hijau memakai #fff (putih)?",
-          opts: [
-            "Karena Flask melarang teks putih pada elemen span",
-            "Agar teks 'Risiko Sedang' tetap kontras & terbaca jelas di atas background kuning terang",
-            "Karena SQLite tidak bisa menyimpan warna hitam",
-            "Supaya Jinja2 tidak melempar SyntaxError"
-          ],
-          ans: 1,
-          right: "Teks putih di atas kuning terang sulit dibaca; cek {% if r.warna == '#FACC15' %}#000{% else %}#fff{% endif %} menjaga kontras UI.",
-          wrong: [
-            "Flask tidak mengatur warna CSS.",
-            "",
-            "SQLite bisa menyimpan string hex apa saja.",
-            "Jinja2 tidak punya aturan warna."
-          ]
-        },
-        {
-          q: "Jika di form HTML tertulis <input name='jam_tidur'> lalu di Flask kamu menulis request.form['tidur'], error apa yang muncul saat POST?",
-          opts: [
-            "404 Not Found",
-            "405 Method Not Allowed",
-            "400 Bad Request / KeyError karena key 'tidur' tidak ada di request.form",
-            "sqlite3.OperationalError"
-          ],
-          ans: 2,
-          right: "request.form[...] melempar KeyError (HTTP 400 Bad Request di Flask) jika atribut name='...' di HTML berbeda dengan key di Python.",
-          wrong: [
-            "404 berarti URL route tidak ditemukan.",
-            "405 berarti method GET/POST tidak diizinkan pada decorator @app.route.",
-            "",
-            "Belum sampai query SQLite karena gagal saat membaca request.form."
-          ]
-        },
-        {
-          q: "Setelah fungsi prediksi_risiko(tidur, stres, cemas) mengembalikan ('Risiko Tinggi', '#DC2626'), kenapa kita memanggil return redirect(url_for('index')) alih-alih langsung return render_template('index.html')?",
-          opts: [
-            "Agar pola PRG (Post-Redirect-Get) mencegah data ter-INSERT dua kali jika browser di-refresh",
-            "Karena render_template tidak bisa dipakai di fungsi add()",
-            "Karena SQLite hanya menyimpan data setelah redirect dipanggil",
-            "Supaya cookie session terhapus otomatis"
+            "Supaya tidak terjadi error OperationalError: table already exists ketika app.py dijalankan untuk kedua kalinya",
+            "Agar tabel otomatis menghapus semua isi lama setiap kali server dinyalakan",
+            "Karena SQLite melarang membuat tabel tanpa kata IF NOT EXISTS",
+            "Untuk mempercepat proses CSS di browser"
           ],
           ans: 0,
-          right: "Pola PRG mengalihkan POST menjadi GET '/', sehingga ketika user menekan F5/Refresh browser hanya memuat ulang tabel, bukan mengirim ulang form INSERT.",
-          wrong: [
-            "",
-            "render_template tetap bisa dipakai (misal saat validasi gagal), tapi untuk sukses POST wajib redirect.",
-            "Data sudah tersimpan saat conn.commit() dijalankan.",
-            "Redirect tidak berhubungan dengan penghapusan cookie."
-          ]
+          right: "IF NOT EXISTS aman membuat tabel di run pertama, dan melewati pembuatan tabel (tanpa menghapus data) pada run berikutnya.",
+          wrong: ["", "Justru menjaga agar data lama tetap aman.", "Secara SQL valid tanpa IF NOT EXISTS, tetapi akan crash saat dijalankan ke-2 kalinya.", "Tidak terkait CSS."]
+        },
+        {
+          stage: "Tahap 2 • Aturan Logika",
+          code: { file: "app.py", start: 21, hl: [2, 3, 4], lines: [
+            "def prediksi_risiko(jam_tidur, tingkat_stres, kecemasan):",
+            "    if tingkat_stres >= 8:        return 'Risiko Tinggi', '#DC2626'",
+            "    elif 5 <= tingkat_stres <= 7: return 'Risiko Sedang', '#FACC15'",
+            "    else:                         return 'Risiko Rendah', '#16A34A'"
+          ]},
+          q: "Jika mahasiswa mengisi `jam_tidur = 4`, `tingkat_stres = 7`, `kecemasan = 'Tinggi'`, nilai apa yang dikembalikan fungsi di atas?",
+          opts: [
+            "('Risiko Tinggi', '#DC2626')",
+            "('Risiko Sedang', '#FACC15')",
+            "('Risiko Rendah', '#16A34A')",
+            "Error karena jam_tidur & kecemasan tidak dipakai di if"
+          ],
+          ans: 1,
+          right: "Sesuai aturan soal bertingkat, tingkat_stres = 7 masuk rentang 5 <= 7 <= 7 sehingga return ('Risiko Sedang', '#FACC15'). Parameter jam_tidur dan kecemasan tetap diterima agar signature sesuai ketentuan.",
+          wrong: [">= 8 baru Risiko Tinggi.", "", "< 5 baru Risiko Rendah.", "Parameter tidak wajib dipakai di dalam blok if."]
+        },
+        {
+          stage: "Tahap 3 • Validasi Nama",
+          code: { file: "app.py", start: 40, hl: [3, 4], lines: [
+            "nama = request.form.get('nama', '').strip()",
+            "nim = request.form.get('nim', '').strip()",
+            "if not nama or any(c.isdigit() for c in nama):",
+            "    return render_template('add.html', error='Nama wajib & tanpa angka!')"
+          ]},
+          q: "Apa fungsi ekspresi `any(c.isdigit() for c in nama)` pada baris yang disorot?",
+          opts: [
+            "Menghitung jumlah huruf pada nama mahasiswa",
+            "Mengecek apakah ada minimal 1 karakter angka di dalam nama (misal 'Budi123') agar langsung ditolak",
+            "Mengubah semua huruf menjadi kapital",
+            "Mengizinkan nama berisi angka saja"
+          ],
+          ans: 1,
+          right: "any(...) bernilai True jika ada karakter c yang merupakan digit angka, sedangkan nama seperti 'M. Rizky' (ada titik & spasi) tetap diizinkan.",
+          wrong: ["Itu len(nama).", "", "Itu .upper().", "Justru menolak jika ada angka."]
+        },
+        {
+          stage: "Tahap 3 • Validasi Semester",
+          code: { file: "app.py", start: 48, hl: [2, 3], lines: [
+            "try:",
+            "    sem = int(sem_s); tidur = float(tidur_s); stres = int(stres_s)",
+            "    assert 1 <= sem <= 14 and 1 <= tidur <= 24 and 1 <= stres <= 10",
+            "except (ValueError, AssertionError):",
+            "    return render_template('add.html', error='Semester 1-14, Tidur 1-24, Stres bulat 1-10!')"
+          ]},
+          q: "Mahasiswa mengetik semester `'20'` atau jam tidur `'25'`. Exception apa yang muncul pada baris 50 sehingga ditangkap blok `except`?",
+          opts: [
+            "ValueError",
+            "AssertionError",
+            "KeyError",
+            "ZeroDivisionError"
+          ],
+          ans: 1,
+          right: "int('20') berhasil jadi angka 20, tetapi syarat `1 <= 20 <= 14` False sehingga `assert` melempar AssertionError!",
+          wrong: ["ValueError terjadi jika input berupa huruf/desimal pada int('5.5').", "", "KeyError untuk key dict tidak ada.", "Tidak ada pembagian nol."]
+        },
+        {
+          stage: "Tahap 3 • Validasi Stres Bulat",
+          code: { file: "app.py", start: 48, hl: [2], lines: [
+            "try:",
+            "    sem = int(sem_s); tidur = float(tidur_s); stres = int(stres_s)",
+            "    assert 1 <= sem <= 14 and 1 <= tidur <= 24 and 1 <= stres <= 10",
+            "except (ValueError, AssertionError):",
+            "    return render_template('add.html', error='Input invalid!')"
+          ]},
+          q: "Jika user menginput `jam_tidur = '6,5'` (koma) dan `tingkat_stres = '5.5'` (desimal), bagaimana hasilnya?",
+          opts: [
+            "Keduanya sukses disimpan",
+            "jam_tidur lolos (karena replace(',', '.')), tetapi int('5.5') melempar ValueError karena tingkat_stres wajib bilangan bulat",
+            "jam_tidur gagal, stres lolos",
+            "Server crash dengan error 500"
+          ],
+          ans: 1,
+          right: "tidur_s sudah di-.replace(',', '.') untuk float(), sementara stres memakai int() sehingga string desimal '5.5' ditolak dengan ValueError.",
+          wrong: ["stres tidak boleh desimal sesuai syarat soal.", "", "Sebaliknya: tidur menerima float, stres hanya int.", "Ditangkap try-except sehingga aman tidak crash."]
+        },
+        {
+          stage: "Tahap 3 • Validasi Combobox Dropdown",
+          code: { file: "templates/add.html", start: 1, hl: [2], lines: [
+            "<select name='kecemasan' required>",
+            "  <option value=''>-- Pilih Kecemasan --</option>",
+            "  <option value='Rendah'>Rendah</option>",
+            "</select>"
+          ]},
+          q: "Mengapa opsi pertama `-- Pilih Kecemasan --` pada `<select>` wajib diberi `value=''` (string kosong)?",
+          opts: [
+            "Supaya user tidak langsung mensubmit '-- Pilih Kecemasan --' sebagai isi valid di database; HTML required & Python cek `if cemas not in (...)` langsung menahannya",
+            "Karena tag <option> tidak boleh memiliki huruf kapital",
+            "Supaya warnanya otomatis menjadi merah",
+            "Agar Python tidak perlu memakai request.form"
+          ],
+          ans: 0,
+          right: "Jika value='' tidak ditulis, browser akan mengirim teks '-- Pilih Kecemasan --' dan lolos atribut required! Dengan value='', validasi langsung menolaknya.",
+          wrong: ["", "Huruf kapital bebas di dalam teks option.", "Warna diatur CSS.", "Tetap dibaca request.form."]
+        },
+        {
+          stage: "Tahap 4 • Pencarian ?q= di SQLite",
+          code: { file: "app.py", start: 26, hl: [3, 5], lines: [
+            "@app.route('/')",
+            "def index():",
+            "    q = request.args.get('q', '').strip()",
+            "    conn = connectdb()",
+            "    if q:",
+            "        rows = conn.execute('SELECT * FROM konseling WHERE nama LIKE ? OR nim LIKE ?', (f'%{q}%', f'%{q}%')).fetchall()"
+          ]},
+          q: "Fungsi karakter `%` pada `f'%{q}%'` di SQL `LIKE ?` adalah...",
+          opts: [
+            "Menghitung sisa bagi (modulo) kolom nama",
+            "Wildcard pencarian agar kata yang dicari cocok meskipun berada di awal, tengah, atau akhir nama/NIM",
+            "Membatasi hasil pencarian hanya 100 baris",
+            "Menghapus spasi di dalam database"
+          ],
+          ans: 1,
+          right: "Dalam SQL LIKE, `%budi%` cocok dengan 'Budi Santoso', 'Ahmad Budi', maupun 'Setiabudi'.",
+          wrong: ["Di Python % di angka adalah modulo, tapi di string SQL LIKE % adalah wildcard.", "", "Itu LIMIT 100.", "Penghapusan spasi di Python adalah .strip()."]
+        },
+        {
+          stage: "Tahap 4 • Sinkronisasi Saat Edit Data",
+          code: { file: "app.py", start: 70, hl: [4, 5], lines: [
+            "# Di dalam fungsi edit(id) saat request.method == 'POST':",
+            "# ... setelah validasi sem, tidur, stres, cemas ...",
+            "hasil, warna = prediksi_risiko(tidur, stres, cemas)",
+            "conn.execute('UPDATE konseling SET nama=?,...,hasil=?,warna=? WHERE id=?',",
+            "             (nama, ..., hasil, warna, id))"
+          ]},
+          q: "Mengapa di dalam `edit(id)` kita wajib memanggil ulang `prediksi_risiko(...)` sebelum `UPDATE`?",
+          opts: [
+            "Kalau konselor mengubah tingkat_stres dari 9 menjadi 3 saat Edit, kolom hasil & warna di SQLite ikut berubah jadi Risiko Rendah Hijau",
+            "Karena UPDATE di SQLite akan error jika tidak memanggil fungsi Python lain",
+            "Supaya ID baris berubah menjadi ID baru",
+            "Untuk menghapus data lama di add.html"
+          ],
+          ans: 0,
+          right: "Tanpa menghitung ulang, stres bisa berubah jadi 3 tapi tabel tetap menampilkan 'Risiko Tinggi' berwarna merah (data tidak sinkron).",
+          wrong: ["", "SQLite tidak mengharuskan pemanggilan fungsi lain.", "ID tetap sama (WHERE id = ?).", "Tidak menyentuh add.html."]
+        },
+        {
+          stage: "Tahap 5 • Badge Warna di HTML Jinja2",
+          code: { file: "templates/index.html", start: 10, hl: [2, 3], lines: [
+            "<td>",
+            "  <span class='badge' style='background:{{ r.warna }};",
+            "        color:{% if r.warna == \"#FACC15\" %}#000{% else %}#fff{% endif %};'>",
+            "    {{ r.hasil }}",
+            "  </span>",
+            "</td>"
+          ]},
+          q: "Fungsi potongan kode Jinja2 yang disorot kuning pada baris 11-12 tersebut adalah...",
+          opts: [
+            "Menyembunyikan baris tabel jika warnanya kuning",
+            "Memasang background badge sesuai kode_warna di database, dan memakai teks hitam (#000) khusus saat latar kuning agar tetap terbaca",
+            "Mengirim nilai warna ke Python via POST",
+            "Membuat tabel otomatis bisa diurutkan"
+          ],
+          ans: 1,
+          right: "Inline style Jinja2 membaca r.warna dari database untuk background badge dan menyesuaikan warna teks demi kontras.",
+          wrong: ["Semua baris tetap tampil.", "", "Ini tampilan HTML ke browser (output), bukan kirim input.", "Bukan fungsi sorting."]
+        },
+        {
+          stage: "Tahap 5 • Hapus Data & PRG",
+          code: { file: "app.py", start: 82, hl: [3, 4], lines: [
+            "@app.route('/delete/<int:id>')",
+            "def delete(id):",
+            "    conn = connectdb()",
+            "    conn.execute('DELETE FROM konseling WHERE id = ?', (id,))",
+            "    conn.commit(); conn.close()",
+            "    return redirect(url_for('index'))"
+          ]},
+          q: "Apa yang terjadi jika pada query `DELETE FROM konseling WHERE id = ?`, kita lupa menulis klausa `WHERE id = ?` (menjadi `DELETE FROM konseling`)?",
+          opts: [
+            "Flask menolak query tersebut dan menampilkan peringatan",
+            "SELURUH isi data konseling di database terhapus habis sekaligus saat 1 tombol Hapus diklik!",
+            "Hanya baris terakhir yang terhapus",
+            "Terjadi SyntaxError SQL"
+          ],
+          ans: 1,
+          right: "Secara SQL, DELETE tanpa WHERE adalah sintaks valid yang langsung mengosongkan SELURUH isi tabel!",
+          wrong: ["SQLite menganggapnya valid tanpa peringatan.", "", "Semua baris, bukan hanya baris terakhir.", "Sintaks SQL tetap valid namun sangat berbahaya."]
         }
       ]
     },
+
     {
       id: "laundry",
-      badge: "PRIORITAS #2 • LAUNDRY / BENGKEL",
-      title: "Laundry Express / Servis Bengkel Motor",
-      source: "Manajemen Laundry & Bengkel Motor (UCP 2)",
+      badge: "KASUS #2 • FOLDER 04 (HITUNG + STATUS)",
+      folderHint: "PERSIAPAN UCP 3/kumpulan studi kasus latihan ucp 3/04 Laundry Express Mahasiswa",
+      title: "Laundry Express & Servis Bengkel",
+      source: "Folder 04 Laundry & Folder 07 Bengkel (UCP 2)",
       color: "#0284c7",
       targetMin: 40,
-      story: "Aplikasi web kasir/antrean sederhana untuk mencatat order laundry (atau servis motor). Sistem menghitung total biaya otomatis (plus diskon jika berat >= 5 kg), menyimpannya ke SQLite dengan status 'Proses', lalu menyediakan tombol cepat 1-klik 'Selesai' & Edit/Hapus.",
-      schema: "CREATE TABLE IF NOT EXISTS laundry (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    pelanggan TEXT NOT NULL,\n    layanan TEXT NOT NULL,\n    berat REAL NOT NULL,\n    total INTEGER NOT NULL,\n    status TEXT NOT NULL,\n    warna TEXT NOT NULL\n);",
+      story: "Aplikasi web kasir/antrean laundry (atau servis motor) memakai Flask + SQLite. Menghitung total biaya + diskon 10% (jika berat >= 5 kg), menentukan kategori antrean 2 nilai warna, status awal 'Diproses', serta menyediakan tombol 1-klik /selesai/<id>.",
+      schema: "CREATE TABLE IF NOT EXISTS transaksi_laundry (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    pelanggan TEXT NOT NULL,\n    hp TEXT NOT NULL,\n    paket TEXT NOT NULL,\n    berat REAL NOT NULL,\n    total INTEGER NOT NULL,\n    kategori TEXT NOT NULL,\n    warna TEXT NOT NULL,\n    status TEXT NOT NULL\n);",
       reqs: [
-        "Input: Nama Pelanggan, Layanan (<select>: Reguler 6000/kg, Kilat 10000/kg), Berat (kg, angka > 0 dan <= 100).",
-        "Hitung otomatis: subtotal = berat * tarif. Jika berat >= 5 kg, diskon 10% (total = int(subtotal * 0.9)).",
-        "Status awal saat masuk = ('Proses', '#FACC15').",
-        "Sediakan route @app.route('/selesai/<int:id>') untuk mengubah status menjadi 'Selesai' & warna '#16A34A' tanpa masuk halaman Edit!"
+        "Input: Pelanggan, No HP (angka 10-15 digit), Paket (<select>: Reguler 6000, Kilat 10000, Dry Clean 15000), Berat (0.5 - 50.0 kg).",
+        "Hitung otomatis: subtotal = berat * tarif; diskon 10% jika berat >= 5 kg. Status awal = 'Diproses'.",
+        "Aturan kategori antrean: Kilat or berat >= 10 -> ('Prioritas Tinggi','#DC2626'), berat >= 5 -> ('Antrean Sedang','#FACC15'), else -> ('Antrean Reguler','#16A34A').",
+        "Route /selesai/<int:id> ubah status jadi 'Selesai', plus total pemasukan di halaman '/'."
+      ],
+      steps: [
+        "Tahap 1 — Siapkan kamus tarif TARIF = {'Reguler':6000, 'Kilat':10000, 'Dry Clean':15000} dan tabel SQLite transaksi_laundry.",
+        "Tahap 2 — Buat fungsi hitung_pesanan(paket, berat) yang menghitung total (termasuk diskon 10% jika >= 5) sekaligus return (total, kategori, warna).",
+        "Tahap 3 — Di /add (POST): validasi pelanggan tidak kosong, hp isdigit 10-15, paket ada di TARIF, berat float 0.5-50.0.",
+        "Tahap 4 — Di '/', tampilkan tabel + query SUM(total) dengan COALESCE(..., 0), serta tombol Edit, Selesai, dan Hapus.",
+        "Tahap 5 — Buat route '/selesai/<int:id>' yang menjalankan UPDATE status='Selesai' + commit + redirect ke index."
       ],
       appPy: [
         "import sqlite3",
@@ -278,7 +966,7 @@ window.MP_UCP3_DATA = {
         "",
         "app = Flask(__name__)",
         "DB_NAME = 'laundry.db'",
-        "TARIF = {'Reguler': 6000, 'Kilat': 10000}",
+        "TARIF = {'Reguler': 6000, 'Kilat': 10000, 'Dry Clean': 15000}",
         "",
         "def connectdb():",
         "    conn = sqlite3.connect(DB_NAME)",
@@ -287,66 +975,67 @@ window.MP_UCP3_DATA = {
         "",
         "def init_db():",
         "    conn = connectdb()",
-        "    conn.execute('''CREATE TABLE IF NOT EXISTS laundry (",
-        "        id INTEGER PRIMARY KEY AUTOINCREMENT, pelanggan TEXT NOT NULL,",
-        "        layanan TEXT NOT NULL, berat REAL NOT NULL, total INTEGER NOT NULL,",
-        "        status TEXT NOT NULL, warna TEXT NOT NULL)''')",
+        "    conn.execute('''CREATE TABLE IF NOT EXISTS transaksi_laundry (",
+        "        id INTEGER PRIMARY KEY AUTOINCREMENT, pelanggan TEXT NOT NULL, hp TEXT NOT NULL,",
+        "        paket TEXT NOT NULL, berat REAL NOT NULL, total INTEGER NOT NULL,",
+        "        kategori TEXT NOT NULL, warna TEXT NOT NULL, status TEXT NOT NULL)''')",
         "    conn.commit(); conn.close()",
         "",
-        "def hitung_total(layanan, berat):",
-        "    subtotal = berat * TARIF[layanan]",
-        "    if berat >= 5:",
-        "        subtotal = subtotal * 0.9",
-        "    return int(round(subtotal))",
+        "def hitung_pesanan(paket, berat):",
+        "    subtotal = berat * TARIF[paket]",
+        "    if berat >= 5: subtotal *= 0.9",
+        "    if paket == 'Kilat' or berat >= 10: kat, w = 'Prioritas Tinggi', '#DC2626'",
+        "    elif berat >= 5:                    kat, w = 'Antrean Sedang', '#FACC15'",
+        "    else:                               kat, w = 'Antrean Reguler', '#16A34A'",
+        "    return int(round(subtotal)), kat, w",
         "",
         "@app.route('/')",
         "def index():",
+        "    q = request.args.get('q', '').strip()",
         "    conn = connectdb()",
-        "    rows = conn.execute('SELECT * FROM laundry ORDER BY id DESC').fetchall()",
+        "    rows = conn.execute('SELECT * FROM transaksi_laundry WHERE pelanggan LIKE ? ORDER BY id DESC', (f'%{q}%',)).fetchall() if q else conn.execute('SELECT * FROM transaksi_laundry ORDER BY id DESC').fetchall()",
+        "    omzet = conn.execute('SELECT COALESCE(SUM(total), 0) FROM transaksi_laundry').fetchone()[0]",
         "    conn.close()",
-        "    return render_template('index.html', rows=rows)",
+        "    return render_template('index.html', rows=rows, q=q, omzet=omzet)",
         "",
         "@app.route('/add', methods=['GET', 'POST'])",
         "def add():",
         "    if request.method == 'POST':",
         "        pelanggan = request.form.get('pelanggan', '').strip()",
-        "        layanan = request.form.get('layanan', '').strip()",
+        "        hp = request.form.get('hp', '').strip()",
+        "        paket = request.form.get('paket', '').strip()",
         "        berat_s = request.form.get('berat', '').strip().replace(',', '.')",
-        "        if not pelanggan or layanan not in TARIF:",
-        "            return render_template('add.html', error='Pelanggan & layanan wajib diisi!')",
+        "        if not pelanggan or not hp.isdigit() or not (10 <= len(hp) <= 15) or paket not in TARIF:",
+        "            return render_template('add.html', error='Pelanggan, HP 10-15 digit, & Paket wajib valid!')",
         "        try:",
-        "            berat = float(berat_s)",
-        "            assert 0 < berat <= 100",
+        "            berat = float(berat_s); assert 0.5 <= berat <= 50.0",
         "        except (ValueError, AssertionError):",
-        "            return render_template('add.html', error='Berat harus angka 0.1 - 100!')",
-        "        total = hitung_total(layanan, berat)",
+        "            return render_template('add.html', error='Berat harus angka 0.5 - 50 kg!')",
+        "        total, kat, w = hitung_pesanan(paket, berat)",
         "        conn = connectdb()",
-        "        conn.execute('INSERT INTO laundry (pelanggan,layanan,berat,total,status,warna) VALUES (?,?,?,?,?,?)',",
-        "                     (pelanggan, layanan, berat, total, 'Proses', '#FACC15'))",
-        "        conn.commit(); conn.close()",
-        "        return redirect(url_for('index'))",
+        "        conn.execute('INSERT INTO transaksi_laundry (pelanggan,hp,paket,berat,total,kategori,warna,status) VALUES (?,?,?,?,?,?,?,?)',",
+        "                     (pelanggan, hp, paket, berat, total, kat, w, 'Diproses'))",
+        "        conn.commit(); conn.close(); return redirect(url_for('index'))",
         "    return render_template('add.html')",
         "",
         "@app.route('/selesai/<int:id>')",
         "def selesai(id):",
         "    conn = connectdb()",
-        "    conn.execute(\"UPDATE laundry SET status='Selesai', warna='#16A34A' WHERE id=?\", (id,))",
-        "    conn.commit(); conn.close()",
-        "    return redirect(url_for('index'))",
+        "    conn.execute(\"UPDATE transaksi_laundry SET status='Selesai' WHERE id=?\", (id,))",
+        "    conn.commit(); conn.close(); return redirect(url_for('index'))",
         "",
         "@app.route('/delete/<int:id>')",
         "def delete(id):",
         "    conn = connectdb()",
-        "    conn.execute('DELETE FROM laundry WHERE id = ?', (id,))",
-        "    conn.commit(); conn.close()",
-        "    return redirect(url_for('index'))",
+        "    conn.execute('DELETE FROM transaksi_laundry WHERE id=?', (id,))",
+        "    conn.commit(); conn.close(); return redirect(url_for('index'))",
         "",
         "if __name__ == '__main__':",
-        "    init_db()",
-        "    app.run(debug=True)"
+        "    init_db(); app.run(debug=True)"
       ].join("\n"),
       htmlCode: [
-        "<!-- Di index.html untuk tombol aksi 1-klik Selesai & Format Rupiah -->",
+        "<!-- Tampilan Total Rupiah + Tombol Selesai 1-klik di index.html -->",
+        "<p>Total Omzet: <b>Rp {{ '{:,}'.format(omzet).replace(',', '.') }}</b></p>",
         "<td>Rp {{ '{:,}'.format(r.total).replace(',', '.') }}</td>",
         "<td>",
         "  {% if r.status != 'Selesai' %}",
@@ -357,89 +1046,207 @@ window.MP_UCP3_DATA = {
       ].join("\n"),
       quizzes: [
         {
-          q: "Pada route /selesai/<int:id>, setelah menjalankan conn.execute(\"UPDATE laundry SET status='Selesai' WHERE id=?\", (id,)), perubahan status tidak pernah muncul saat kembali ke '/'. Apa penyebab utamanya?",
+          stage: "Tahap 1 • Dictionary Tarif Python",
+          code: { file: "app.py", start: 6, hl: [1, 3], lines: [
+            "TARIF = {'Reguler': 6000, 'Kilat': 10000, 'Dry Clean': 15000}",
+            "def hitung_pesanan(paket, berat):",
+            "    subtotal = berat * TARIF[paket]"
+          ]},
+          q: "Apa tujuan menyimpan daftar harga paket dalam dictionary `TARIF = {...}` dibanding menulis 3 cabang if-elif untuk harga?",
           opts: [
-            "Tipe data status harus INTEGER bukan TEXT",
-            "Lupa memanggil conn.commit() sebelum conn.close()",
-            "Harus memakai method POST untuk UPDATE",
-            "Harus memanggil init_db() ulang di dalam fungsi selesai()"
+            "Agar kode lebih ringkas, mudah dibaca, dan validasi `paket not in TARIF` bisa langsung memeriksa pilihan dropdown sekaligus",
+            "Karena Flask melarang if-elif lebih dari dua kali",
+            "Agar harga otomatis tersimpan tanpa SQLite",
+            "Supaya HTML tidak perlu memakai <select>"
           ],
-          ans: 1,
-          right: "Tanpa conn.commit(), transaksi UPDATE di SQLite otomatis di-rollback saat koneksi ditutup (conn.close()).",
-          wrong: [
-            "Status 'Selesai' memang bertipe TEXT.",
-            "",
-            "GET link ke /selesai/<id> tetap bisa mengeksekusi SQL UPDATE selama commit() dipanggil.",
-            "init_db() hanya membuat tabel jika belum ada."
-          ]
+          ans: 0,
+          right: "Dictionary memetakan key -> harga sekaligus memudahkan validasi whitelist `paket not in TARIF` dalam 1 baris.",
+          wrong: ["", "if-elif boleh sebanyak apa pun.", "Hanya memetakan tarif di memori Python.", "HTML tetap memakai <select>."]
         },
         {
-          q: "Mengapa pada conn.execute('DELETE FROM laundry WHERE id=?', (id,)) wajib menuliskan koma setelah id di dalam kurung (id,)?",
+          stage: "Tahap 2 • Logika Diskon & Kategori",
+          code: { file: "app.py", start: 21, hl: [3, 4], lines: [
+            "def hitung_pesanan(paket, berat):",
+            "    subtotal = berat * TARIF[paket]",
+            "    if berat >= 5: subtotal *= 0.9",
+            "    if paket == 'Kilat' or berat >= 10: kat, w = 'Prioritas Tinggi', '#DC2626'"
+          ]},
+          q: "Pelanggan memilih paket 'Kilat' (10.000/kg) seberat 5 kg. Berapa nilai `(total, kategori)` yang dihasilkan?",
           opts: [
-            "Supaya SQLite menghapus lebih dari satu baris sekaligus",
-            "Agar Python membacanya sebagai tuple 1-elemen, karena (id) saja hanya dianggap integer biasa dan memicu TypeError",
-            "Karena Flask mewajibkan trailing comma di semua argumen",
-            "Supaya id otomatis bertipe string"
+            "(50000, 'Prioritas Tinggi')",
+            "(45000, 'Prioritas Tinggi')",
+            "(45000, 'Antrean Sedang')",
+            "(30000, 'Antrean Sedang')"
           ],
           ans: 1,
-          right: "conn.execute() mewajibkan argumen parameter berupa sequence/tuple. (5) adalah int, sedangkan (5,) adalah tuple berisi 1 int.",
-          wrong: [
-            "Tetap menghapus 1 baris sesuai WHERE id = ?.",
-            "",
-            "Hanya berlaku untuk syntax tuple 1-elemen di Python.",
-            "id tetap integer sesuai <int:id>."
-          ]
+          right: "5 * 10000 = 50000, diskon 10% (berat >= 5) -> 45000. Karena paket == 'Kilat', kategori masuk cabang pertama 'Prioritas Tinggi'.",
+          wrong: ["Belum dipotong diskon 10%.", "", "Cabang if pertama mengecek paket == 'Kilat' dulu sebelum berat >= 5.", "30000 adalah tarif Reguler tanpa diskon."]
         },
         {
-          q: "Pelanggan memilih layanan 'Kilat' (10.000/kg) dengan berat 5 kg. Berapa nilai 'total' yang tersimpan oleh fungsi hitung_total()?",
+          stage: "Tahap 3 • Validasi Nomor HP & Berat",
+          code: { file: "app.py", start: 42, hl: [1], lines: [
+            "if not pelanggan or not hp.isdigit() or not (10 <= len(hp) <= 15) or paket not in TARIF:",
+            "    return render_template('add.html', error='Pelanggan, HP 10-15 digit, & Paket wajib valid!')"
+          ]},
+          q: "Mengapa untuk No HP (`081234567890`) di database sebaiknya disimpan sebagai `TEXT` (bukan `INTEGER`) dan dicek memakai `.isdigit()`?",
           opts: [
-            "50000",
-            "45000",
-            "30000",
-            "27000"
+            "Karena tipe INTEGER akan menghilangkan angka nol '0' di depan menjadi 81234567890!",
+            "Karena SQLite tidak bisa menyimpan 10 digit angka di INTEGER",
+            "Karena .isdigit() mengubah string menjadi float",
+            "Supaya panjang nomor HP bertambah"
           ],
-          ans: 1,
-          right: "Subtotal = 5 * 10000 = 50000. Karena berat >= 5 memenuhi syarat diskon 10%, total = 50000 * 0.9 = 45000.",
-          wrong: [
-            "Lupa menghitung potongan diskon 10% untuk berat >= 5.",
-            "",
-            "Itu tarif Reguler tanpa diskon.",
-            "Itu tarif Reguler (30000) dengan diskon 10%."
-          ]
+          ans: 0,
+          right: "NIM, No HP, dan kode pos selalu disimpan sebagai TEXT/string agar nol di depan ('08...') tidak hilang, sementara .isdigit() memastikan isinya murni angka.",
+          wrong: ["", "INTEGER SQLite bisa menampung hingga 64-bit, masalahnya hanya angka 0 di awal hilang.", ".isdigit() hanya mengembalikan True/False.", "Tidak mengubah panjang string."]
         },
         {
-          q: "Apa fungsi tombol '{% if r.status != \"Selesai\" %}' sebelum menampilkan link /selesai/<id> di index.html?",
+          stage: "Tahap 3 • Validasi Berat Desimal",
+          code: { file: "app.py", start: 44, hl: [2], lines: [
+            "try:",
+            "    berat = float(berat_s); assert 0.5 <= berat <= 50.0",
+            "except (ValueError, AssertionError):",
+            "    return render_template('add.html', error='Berat harus angka 0.5 - 50 kg!')"
+          ]},
+          q: "Jika input berat adalah `'-3'` atau `'0'`, mengapa eksekusi berhenti di baris 45?",
           opts: [
-            "Menghapus baris transaksi yang sudah selesai dari database",
-            "Menyembunyikan tombol Selesai pada baris yang statusnya sudah 'Selesai'",
-            "Memaksa user masuk ke halaman /edit terlebih dahulu",
-            "Mengubah warna seluruh halaman menjadi hijau"
+            "int('-3') memicu NameError",
+            "0.5 <= -3 bernilai False sehingga `assert` melempar AssertionError ke blok except",
+            "float('-3') selalu menghasilkan 0",
+            "SQLite menolak berat negatif"
           ],
           ans: 1,
-          right: "Jinja2 {% if %} mengecek tiap baris: jika statusnya sudah 'Selesai', tombol 'Selesai' tidak perlu ditampilkan lagi di kolom Aksi.",
-          wrong: [
-            "Tidak menyentuh database; hanya mengontrol tampilan HTML.",
-            "",
-            "Tidak berhubungan dengan route /edit.",
-            "Hanya mengontrol render tag <a>."
-          ]
+          right: "float('-3') sukses menghasilkan -3.0, lalu `assert 0.5 <= -3.0 <= 50.0` gagal dan melempar AssertionError sebelum mencapai INSERT.",
+          wrong: ["Tidak ada NameError.", "", "float('-3') bernilai -3.0.", "Dicegah di Python sebelum sampai ke SQLite."]
+        },
+        {
+          stage: "Tahap 4 • SQLite Agregat Omzet",
+          code: { file: "app.py", start: 33, hl: [1], lines: [
+            "omzet = conn.execute('SELECT COALESCE(SUM(total), 0) FROM transaksi_laundry').fetchone()[0]",
+            "conn.close()"
+          ]},
+          q: "Apa kegunaan `COALESCE(SUM(total), 0)` dan `[0]` di akhir baris tersebut?",
+          opts: [
+            "Menghitung rata-rata transaksi lalu mengambil item terakhir",
+            "Menjumlahkan seluruh kolom total, mengubah NULL menjadi 0 jika tabel masih kosong, lalu [0] mengambil nilai integer-nya",
+            "Menghapus data omzet lebih dari 0",
+            "Mengembalikan seluruh list baris tabel"
+          ],
+          ans: 1,
+          right: "SUM() pada tabel kosong mengembalikan NULL (None). COALESCE mengubah None menjadi 0, dan fetchone()[0] mengekstrak angka dari Row hasil.",
+          wrong: ["Itu AVG(), bukan SUM().", "", "SELECT tidak menghapus data.", "Itu fetchall(), bukan fetchone()[0]."]
+        },
+        {
+          stage: "Tahap 4 • Tombol Aksi Cepat /selesai/<id>",
+          code: { file: "app.py", start: 54, hl: [1, 3], lines: [
+            "@app.route('/selesai/<int:id>')",
+            "def selesai(id):",
+            "    conn = connectdb()",
+            "    conn.execute(\"UPDATE transaksi_laundry SET status='Selesai' WHERE id=?\", (id,))",
+            "    conn.commit(); conn.close(); return redirect(url_for('index'))"
+          ]},
+          q: "Baris 56 melakukan `UPDATE ... WHERE id=?`. Mengapa tidak perlu membuka halaman form edit terlebih dahulu?",
+          opts: [
+            "Karena nilai status yang baru ('Selesai') sudah tetap/pasti dan ID baris dikirim langsung lewat URL /selesai/4",
+            "Karena SQLite melarang UPDATE di halaman edit",
+            "Karena form edit hanya untuk DELETE",
+            "Karena browser otomatis tahu biaya akhirnya"
+          ],
+          ans: 0,
+          right: "Aksi 1-klik seperti Selesai / Kembalikan / Diambil cukup mengirim <int:id> di URL dan langsung menjalankan UPDATE + commit + redirect.",
+          wrong: ["", "Halaman edit boleh melakukan UPDATE kolom apa pun.", "Edit memang untuk UPDATE.", "Tidak mengubah biaya, hanya status pengerjaan."]
+        },
+        {
+          stage: "Tahap 4 • Lupa commit() di /selesai",
+          img: "assets/mp/vscode_flask_crud.jpg",
+          q: "Lihat alur `conn.commit()` + `conn.close()` pada screenshot kode Flask di atas. Jika di `/selesai/<int:id>` kamu lupa memanggil `conn.commit()`, apa gejalanya?",
+          opts: [
+            "Muncul layar error 500 merah di browser",
+            "Halaman kembali ke '/' tanpa error, tetapi badge status di tabel tetap tertulis 'Diproses'",
+            "Seluruh database terhapus",
+            "Port 6001 langsung mati"
+          ],
+          ans: 1,
+          right: "Ini jebakan nomor 1 di ujian: tanpa commit(), SQLite diam-diam membuang UPDATE saat koneksi ditutup tanpa memunculkan error apa pun.",
+          wrong: ["Tidak menimbulkan exception/500.", "", "Data tetap utuh, hanya UPDATE gagal permanen.", "Server tetap menyala normal."]
+        },
+        {
+          stage: "Tahap 5 • Format Ribuan Rupiah Jinja2",
+          code: { file: "templates/index.html", start: 1, hl: [1], lines: [
+            "<td>Rp {{ '{:,}'.format(r.total).replace(',', '.') }}</td>"
+          ]},
+          q: "Jika `r.total` bernilai integer `45000`, tampilan apa yang muncul di browser dari baris Jinja2 di atas?",
+          opts: [
+            "Rp 45000",
+            "Rp 45,000",
+            "Rp 45.000",
+            "Rp 45.00"
+          ],
+          ans: 2,
+          right: "'{:,}'.format(45000) menghasilkan '45,000', lalu .replace(',', '.') mengubah koma menjadi titik format Indonesia '45.000'.",
+          wrong: ["Sudah diformat pemisah ribuan.", "Koma diganti titik oleh .replace(',', '.').", "", "Tidak ada desimal .00."]
+        },
+        {
+          stage: "Tahap 5 • Menyembunyikan Tombol Saat Selesai",
+          code: { file: "templates/index.html", start: 10, hl: [1, 3], lines: [
+            "{% if r.status != 'Selesai' %}",
+            "  <a href=\"{{ url_for('selesai', id=r.id) }}\" class='btn ok'>Selesai</a>",
+            "{% endif %}"
+          ]},
+          q: "Apa fungsi blok `{% if r.status != 'Selesai' %}` pada kolom aksi tabel index.html?",
+          opts: [
+            "Menghapus baris yang sudah selesai dari database SQLite",
+            "Menampilkan tombol 'Selesai' hanya untuk pesanan yang belum selesai, sehingga pesanan selesai tidak perlu diklik lagi",
+            "Mengunci tombol Hapus",
+            "Memaksa user mengetik password"
+          ],
+          ans: 1,
+          right: "Kontrol tampilan Jinja2 membuat UI bersih: tombol aksi Selesai hanya muncul bila status transaksi belum 'Selesai'.",
+          wrong: ["Jinja2 hanya mengatur HTML, tidak menghapus SQLite.", "", "Tombol Hapus ada di luar blok {% if %}.", "Tidak ada password."]
+        },
+        {
+          stage: "Tahap 5 • Koneksi CSS di Semua Halaman",
+          code: { file: "templates/add.html", start: 1, hl: [3], lines: [
+            "<head>",
+            "  <title>Tambah Transaksi</title>",
+            "  <link rel='stylesheet' href=\"{{ url_for('static', filename='style.css') }}\">",
+            "</head>"
+          ]},
+          q: "Di halaman `/` CSS tampil bagus, tetapi waktu kamu pindah ke `/edit/2` tampilannya mendadak polos berantakan karena di edit.html tertulis `href='static/style.css'`. Mengapa?",
+          opts: [
+            "Karena di route /edit/2 browser mencari path relatif ke /edit/static/style.css (404), bukan memakai url_for('static', ...)",
+            "Karena CSS hanya mendukung 1 halaman saja",
+            "Karena Flask menghapus static/style.css saat mode Edit",
+            "Karena <form> menonaktifkan CSS"
+          ],
+          ans: 0,
+          right: "Path relatif 'static/style.css' di URL bertingkat '/edit/2' akan diarahkan ke '/edit/static/style.css'. Selalu gunakan {{ url_for('static', filename='style.css') }}!",
+          wrong: ["", "CSS berlaku di semua template yang me-link-nya.", "Tidak menghapus file CSS.", "Form tetap bisa di-style CSS."]
         }
       ]
     },
+
     {
       id: "buku",
-      badge: "MODUL 15 + UCP 2",
+      badge: "KASUS #3 • FOLDER 06 (MODUL 15 + UCP 2)",
+      folderHint: "PERSIAPAN UCP 3/kumpulan studi kasus latihan ucp 3/06 Peminjaman Buku Perpustakaan",
       title: "Perpustakaan & Peminjaman Buku",
-      source: "FlaskSQLite_118 & UCP 2 / PEMINJAMAN BUKU",
+      source: "FlaskSQLite_118 + Folder 06 & PEMINJAMAN BUKU",
       color: "#15803d",
       targetMin: 40,
-      story: "Gabungan persis antara Modul Praktikum 15 (FlaskSQLite_118: Daftar Buku + Card/Tabel + Add + Edit + Delete) dengan tambahan kasus UCP 2 (Peminjam, Durasi Pinjam -> Prioritas, Status Tersedia/Dipinjam, dan Tombol Kembalikan).",
-      schema: "CREATE TABLE IF NOT EXISTS buku (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    judul TEXT NOT NULL,\n    penulis TEXT NOT NULL,\n    peminjam TEXT NOT NULL,\n    durasi INTEGER NOT NULL,\n    prioritas TEXT NOT NULL,\n    status TEXT NOT NULL\n);",
+      story: "Pengembangan langsung dari project Modul 15 (FlaskSQLite_118) ditambah komponen peminjaman UCP 2: mencatat judul buku, peminjam, NIM, durasi pinjam (1-30 hari), kondisi buku, evaluasi prioritas pantau bertingkat warna, dan tombol Kembalikan (/kembali/<id>).",
+      schema: "CREATE TABLE IF NOT EXISTS peminjaman (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    judul TEXT NOT NULL,\n    peminjam TEXT NOT NULL,\n    nim TEXT NOT NULL,\n    durasi INTEGER NOT NULL,\n    kondisi TEXT NOT NULL,\n    prioritas TEXT NOT NULL,\n    warna TEXT NOT NULL,\n    status TEXT NOT NULL\n);",
       reqs: [
-        "Form tambah/edit: Judul, Penulis, Peminjam (atau '-' jika belum dipinjam), Durasi hari (integer >= 0).",
-        "Aturan prioritas durasi: durasi >= 8 -> 'Prioritas Rendah', 5 <= durasi <= 7 -> 'Prioritas Sedang', < 5 -> 'Prioritas Tinggi'.",
-        "Route /kembali/<int:id> mengubah status = 'Tersedia' dan peminjam = '-'.",
-        "Halaman /edit/<int:id>: jika ID tidak ada di database, kembalikan 'Buku tidak ditemukan', 404."
+        "Input: Judul Buku, Nama Peminjam, NIM (angka 5-15 digit), Durasi Pinjam (bulat 1-30 hari), Kondisi (<select>: Baik, Sedikit Rusak, Koleksi Langka).",
+        "Aturan bertingkat: durasi >= 14 or kondisi == 'Koleksi Langka' -> ('Prioritas Tinggi','#DC2626'), 7 <= durasi <= 13 -> ('Prioritas Sedang','#FACC15'), < 7 -> ('Prioritas Rendah','#16A34A').",
+        "Route /edit/<int:id> cek 'if not book: return ..., 404'; route /kembali/<int:id> ubah status='Dikembalikan'.",
+        "Search ?q= berdasarkan judul atau nama peminjam."
+      ],
+      steps: [
+        "Tahap 1 — Buat init_db() tabel peminjaman (atau books.db dari modul) lengkap dengan connectdb() sqlite3.Row.",
+        "Tahap 2 — Buat fungsi evaluasi_peminjaman(durasi, kondisi) mengembalikan 2 nilai (prioritas, warna).",
+        "Tahap 3 — Buat route '/' dengan card-list atau tabel + pencarian ?q=.",
+        "Tahap 4 — Buat route '/add' + validasi NIM 5-15 digit, durasi bulat 1-30, kondisi dropdown, status awal 'Dipinjam'.",
+        "Tahap 5 — Buat '/edit/<int:id>' (isi value='{{ book.judul }}' + select selected), '/kembali/<int:id>', dan '/delete/<int:id>'."
       ],
       appPy: [
         "import sqlite3",
@@ -455,176 +1262,295 @@ window.MP_UCP3_DATA = {
         "",
         "def init_db():",
         "    conn = connectdb()",
-        "    conn.execute('''CREATE TABLE IF NOT EXISTS buku (",
-        "        id INTEGER PRIMARY KEY AUTOINCREMENT, judul TEXT NOT NULL,",
-        "        penulis TEXT NOT NULL, peminjam TEXT NOT NULL, durasi INTEGER NOT NULL,",
-        "        prioritas TEXT NOT NULL, status TEXT NOT NULL)''')",
+        "    conn.execute('''CREATE TABLE IF NOT EXISTS peminjaman (",
+        "        id INTEGER PRIMARY KEY AUTOINCREMENT, judul TEXT NOT NULL, peminjam TEXT NOT NULL,",
+        "        nim TEXT NOT NULL, durasi INTEGER NOT NULL, kondisi TEXT NOT NULL,",
+        "        prioritas TEXT NOT NULL, warna TEXT NOT NULL, status TEXT NOT NULL)''')",
         "    conn.commit(); conn.close()",
         "",
-        "def cek_prioritas(durasi):",
-        "    if durasi >= 8: return 'Prioritas Rendah'",
-        "    elif 5 <= durasi <= 7: return 'Prioritas Sedang'",
-        "    return 'Prioritas Tinggi'",
+        "def evaluasi_peminjaman(durasi, kondisi):",
+        "    if durasi >= 14 or kondisi == 'Koleksi Langka': return 'Prioritas Tinggi', '#DC2626'",
+        "    elif 7 <= durasi <= 13:                         return 'Prioritas Sedang', '#FACC15'",
+        "    return 'Prioritas Rendah', '#16A34A'",
         "",
         "@app.route('/')",
         "def index():",
+        "    q = request.args.get('q', '').strip()",
         "    conn = connectdb()",
-        "    books = conn.execute('SELECT * FROM buku ORDER BY id DESC').fetchall()",
+        "    if q:",
+        "        books = conn.execute('SELECT * FROM peminjaman WHERE judul LIKE ? OR peminjam LIKE ?', (f'%{q}%', f'%{q}%')).fetchall()",
+        "    else:",
+        "        books = conn.execute('SELECT * FROM peminjaman ORDER BY id DESC').fetchall()",
         "    conn.close()",
-        "    return render_template('index.html', books=books)",
+        "    return render_template('index.html', books=books, q=q)",
         "",
         "@app.route('/add', methods=['GET', 'POST'])",
         "def add():",
         "    if request.method == 'POST':",
         "        judul = request.form.get('judul', '').strip()",
-        "        penulis = request.form.get('penulis', '').strip()",
-        "        peminjam = request.form.get('peminjam', '').strip() or '-'",
-        "        durasi_s = request.form.get('durasi', '').strip()",
-        "        if not judul or not penulis or not durasi_s.isdigit():",
-        "            return render_template('add.html', error='Judul, penulis, & durasi angka wajib valid!')",
-        "        durasi = int(durasi_s)",
-        "        prio = cek_prioritas(durasi)",
-        "        status = 'Tersedia' if peminjam == '-' else 'Dipinjam'",
+        "        peminjam = request.form.get('peminjam', '').strip()",
+        "        nim = request.form.get('nim', '').strip()",
+        "        dur_s = request.form.get('durasi', '').strip()",
+        "        kondisi = request.form.get('kondisi', '').strip()",
+        "        if not judul or not peminjam or not nim.isdigit() or not (5 <= len(nim) <= 15) or not dur_s.isdigit():",
+        "            return render_template('add.html', error='Judul, Peminjam, NIM angka, & Durasi wajib valid!')",
+        "        durasi = int(dur_s)",
+        "        if not (1 <= durasi <= 30) or kondisi not in ('Baik', 'Sedikit Rusak', 'Koleksi Langka'):",
+        "            return render_template('add.html', error='Durasi harus 1-30 hari & Kondisi wajib dipilih!')",
+        "        prio, warna = evaluasi_peminjaman(durasi, kondisi)",
         "        conn = connectdb()",
-        "        conn.execute('INSERT INTO buku (judul,penulis,peminjam,durasi,prioritas,status) VALUES (?,?,?,?,?,?)',",
-        "                     (judul, penulis, peminjam, durasi, prio, status))",
-        "        conn.commit(); conn.close()",
-        "        return redirect(url_for('index'))",
+        "        conn.execute('INSERT INTO peminjaman (judul,peminjam,nim,durasi,kondisi,prioritas,warna,status) VALUES (?,?,?,?,?,?,?,?)',",
+        "                     (judul, peminjam, nim, durasi, kondisi, prio, warna, 'Dipinjam'))",
+        "        conn.commit(); conn.close(); return redirect(url_for('index'))",
         "    return render_template('add.html')",
         "",
         "@app.route('/edit/<int:id>', methods=['GET', 'POST'])",
         "def edit(id):",
         "    conn = connectdb()",
-        "    book = conn.execute('SELECT * FROM buku WHERE id = ?', (id,)).fetchone()",
-        "    if not book:",
-        "        conn.close(); return 'Buku tidak ditemukan', 404",
+        "    book = conn.execute('SELECT * FROM peminjaman WHERE id = ?', (id,)).fetchone()",
+        "    if not book: conn.close(); return 'Buku tidak ditemukan', 404",
         "    if request.method == 'POST':",
         "        judul = request.form.get('judul', '').strip()",
-        "        penulis = request.form.get('penulis', '').strip()",
-        "        peminjam = request.form.get('peminjam', '').strip() or '-'",
-        "        durasi_s = request.form.get('durasi', '').strip()",
-        "        if not judul or not penulis or not durasi_s.isdigit():",
-        "            conn.close(); return render_template('edit.html', book=book, error='Input invalid!')",
-        "        durasi = int(durasi_s)",
-        "        conn.execute('UPDATE buku SET judul=?,penulis=?,peminjam=?,durasi=?,prioritas=?,status=? WHERE id=?',",
-        "                     (judul, penulis, peminjam, durasi, cek_prioritas(durasi), 'Tersedia' if peminjam=='-' else 'Dipinjam', id))",
-        "        conn.commit(); conn.close()",
-        "        return redirect(url_for('index'))",
-        "    conn.close()",
-        "    return render_template('edit.html', book=book)",
+        "        peminjam = request.form.get('peminjam', '').strip()",
+        "        nim = request.form.get('nim', '').strip()",
+        "        dur_s = request.form.get('durasi', '').strip()",
+        "        kondisi = request.form.get('kondisi', '').strip()",
+        "        if not judul or not peminjam or not nim.isdigit() or not dur_s.isdigit() or not (1 <= int(dur_s) <= 30):",
+        "            conn.close(); return render_template('edit.html', book=book, error='Input edit invalid!')",
+        "        durasi = int(dur_s)",
+        "        prio, warna = evaluasi_peminjaman(durasi, kondisi)",
+        "        conn.execute('UPDATE peminjaman SET judul=?,peminjam=?,nim=?,durasi=?,kondisi=?,prioritas=?,warna=? WHERE id=?',",
+        "                     (judul, peminjam, nim, durasi, kondisi, prio, warna, id))",
+        "        conn.commit(); conn.close(); return redirect(url_for('index'))",
+        "    conn.close(); return render_template('edit.html', book=book)",
         "",
         "@app.route('/kembali/<int:id>')",
         "def kembali(id):",
         "    conn = connectdb()",
-        "    conn.execute(\"UPDATE buku SET status='Tersedia', peminjam='-' WHERE id=?\", (id,))",
-        "    conn.commit(); conn.close()",
-        "    return redirect(url_for('index'))",
+        "    conn.execute(\"UPDATE peminjaman SET status='Dikembalikan' WHERE id=?\", (id,))",
+        "    conn.commit(); conn.close(); return redirect(url_for('index'))",
         "",
         "@app.route('/delete/<int:id>')",
         "def delete(id):",
         "    conn = connectdb()",
-        "    conn.execute('DELETE FROM buku WHERE id = ?', (id,))",
-        "    conn.commit(); conn.close()",
-        "    return redirect(url_for('index'))",
+        "    conn.execute('DELETE FROM peminjaman WHERE id = ?', (id,))",
+        "    conn.commit(); conn.close(); return redirect(url_for('index'))",
         "",
         "if __name__ == '__main__':",
-        "    init_db()",
-        "    app.run(host='0.0.0.0', port=6001, debug=True)"
+        "    init_db(); app.run(host='0.0.0.0', port=6001, debug=True)"
       ].join("\n"),
       htmlCode: [
-        "<!-- Di templates/edit.html pastikan URL action atau method POST benar + value terisi -->",
+        "<!-- Cara isi nilai lama & opsi dropdown terpilih di templates/edit.html -->",
         "<form method='post'>",
-        "  <label>Judul:</label><input type='text' name='judul' value='{{ book.judul }}' required>",
-        "  <label>Penulis:</label><input type='text' name='penulis' value='{{ book.penulis }}' required>",
-        "  <label>Peminjam:</label><input type='text' name='peminjam' value='{{ book.peminjam }}'>",
-        "  <label>Durasi:</label><input type='number' name='durasi' value='{{ book.durasi }}' required>",
+        "  <input type='text' name='judul' value='{{ book.judul }}' required>",
+        "  <select name='kondisi' required>",
+        "    <option value='Baik' {% if book.kondisi == 'Baik' %}selected{% endif %}>Baik</option>",
+        "    <option value='Sedikit Rusak' {% if book.kondisi == 'Sedikit Rusak' %}selected{% endif %}>Sedikit Rusak</option>",
+        "    <option value='Koleksi Langka' {% if book.kondisi == 'Koleksi Langka' %}selected{% endif %}>Koleksi Langka</option>",
+        "  </select>",
         "  <button type='submit'>Update</button>",
         "</form>"
       ].join("\n"),
       quizzes: [
         {
-          q: "Lihat bug klasik dari kode UCP 2 lama: `elif durasi <= 7 - 5:` padahal maksudnya rentang 5 sampai 7. Penulisan Python yang benar untuk rentang 5 sampai 7 adalah...",
+          stage: "Tahap 1 • Host & Port Flask",
+          img: "assets/mp/vscode_flask_crud.jpg",
+          q: "Lihat baris 70 pada screenshot `FlaskSQLite_118` di atas: `app.run(host='0.0.0.0', port=6001, debug=True)`. Apa fungsi parameter `debug=True` saat kamu mengerjakan ujian 90 menit?",
           opts: [
-            "elif durasi == 5 - 7:",
-            "elif 5 <= durasi <= 7:",
-            "elif durasi >= 5 or durasi <= 7:",
-            "elif durasi in (5, 7):"
+            "Menghapus database setiap 5 menit",
+            "Server otomatis restart saat kamu Save kode di VS Code & menampilkan pesan detail error jika terjadi kesalahan Python",
+            "Memaksa browser membuka port 80",
+            "Mengunci database agar tidak bisa di-edit"
           ],
           ans: 1,
-          right: "5 <= durasi <= 7 (atau durasi >= 5 and durasi <= 7) memeriksa angka 5, 6, 7 dengan benar.",
-          wrong: [
-            "5 - 7 dievaluasi menjadi -2.",
-            "",
-            "Operator 'or' membuat SEMUA angka bernilai True.",
-            "(5, 7) hanya mengecek angka 5 dan 7 saja, melewati 6."
-          ]
+          right: "debug=True memberikan fitur auto-reload tiap kali file .py disimpan dan menampilkan interactive traceback di browser saat ada bug.",
+          wrong: ["", "", "Port tetap sesuai argumen port=6001.", "Tidak mengunci database."]
         },
         {
-          q: "Pada fungsi edit(id), mengapa kita perlu `if not book: conn.close(); return 'Buku tidak ditemukan', 404`?",
+          stage: "Tahap 2 • Evaluasi Dua Parameter",
+          code: { file: "app.py", start: 20, hl: [2], lines: [
+            "def evaluasi_peminjaman(durasi, kondisi):",
+            "    if durasi >= 14 or kondisi == 'Koleksi Langka': return 'Prioritas Tinggi', '#DC2626'",
+            "    elif 7 <= durasi <= 13:                         return 'Prioritas Sedang', '#FACC15'",
+            "    return 'Prioritas Rendah', '#16A34A'"
+          ]},
+          q: "Mahasiswa meminjam buku selama `3 hari` saja, tetapi kondisinya `'Koleksi Langka'`. Apa hasil fungsi di atas?",
           opts: [
-            "Jika ID URL seperti /edit/999 tidak ada di DB, fetchone() mengembalikan None; tanpa pengecekan ini template edit.html akan crash AttributeError saat akses book.judul",
-            "Supaya SQLite menghapus data buku yang kosong",
-            "Karena Flask wajib mengembalikan kode 404 setelah UPDATE",
-            "Agar browser berpindah ke route /add"
+            "('Prioritas Tinggi', '#DC2626')",
+            "('Prioritas Sedang', '#FACC15')",
+            "('Prioritas Rendah', '#16A34A')",
+            "Error TypeError"
           ],
           ans: 0,
-          right: "fetchone() menghasilkan None ketika baris tidak ditemukan. Guard 404 mencegah server crash saat merender {{ book.judul }}.",
-          wrong: [
-            "",
-            "Query di sini adalah SELECT, tidak menghapus data.",
-            "Setelah UPDATE kita melakukan redirect (302), bukan 404.",
-            "Mengembalikan status HTTP 404 Not Found ke browser."
-          ]
+          right: "Operator `or` bernilai True bila salah satu syarat benar: kondisi == 'Koleksi Langka' True -> langsung masuk cabang 1 ('Prioritas Tinggi', '#DC2626').",
+          wrong: ["", "3 hari tidak masuk 7-13, dan kondisi sudah memenuhi cabang 1.", "Koleksi Langka diprioritaskan meski durasinya singkat.", "Kedua parameter bertipe valid."]
         },
         {
-          q: "Pada FlaskSQLite_118 (Modul 15), jika user menjalankan `python app.py` dengan `host='0.0.0.0', port=6001`, apa artinya host='0.0.0.0'?",
+          stage: "Tahap 2 • Perbandingan Rentang Python",
+          code: { file: "app.py", start: 21, hl: [2], lines: [
+            "if durasi >= 14 or kondisi == 'Koleksi Langka': return 'Prioritas Tinggi', '#DC2626'",
+            "elif 7 <= durasi <= 13:                         return 'Prioritas Sedang', '#FACC15'"
+          ]},
+          q: "Di file UCP 2 lama sempat ada jebakan salah ketik `elif durasi <= 7 - 5:`. Mengapa cara benar untuk rentang 7 sampai 13 adalah `7 <= durasi <= 13`?",
           opts: [
-            "Server mati dan tidak menerima koneksi",
-            "Server mendengarkan di semua antarmuka jaringan (bisa diakses lewat localhost maupun IP LAN seperti 192.168.1.x:6001)",
-            "Database books.db berubah menjadi online server MySQL",
-            "Flask menonaktifkan validasi HTML"
+            "Karena 7 - 5 dianggap pengurangan angka menjadi 2, sedangkan chained comparison `7 <= durasi <= 13` mengecek >= 7 dan <= 13 sekaligus",
+            "Karena tanda <= hanya boleh dipakai sekali di HTML",
+            "Karena durasi bertipe float",
+            "Supaya angka 14 ikut termasuk"
           ],
-          ans: 1,
-          right: "host='0.0.0.0' membuat server Flask terbuka untuk localhost sekaligus perangkat lain di jaringan lokal (LAN/Raspberry Pi) pada port 6001.",
-          wrong: [
-            "Kebalikannya, 0.0.0.0 membuka akses ke semua network interface lokal.",
-            "",
-            "Tetap memakai database file lokal SQLite.",
-            "Tidak berpengaruh pada HTML."
-          ]
+          ans: 0,
+          right: "Di Python, tanda '-' adalah operator aritmatika kurang! Rentang angka wajib ditulis `7 <= durasi <= 13` (atau `durasi >= 7 and durasi <= 13`).",
+          wrong: ["", "Ini kode Python, boleh dipakai beruntun.", "durasi di sini integer.", "Angka 14 masuk cabang pertama (>= 14)."]
         },
         {
-          q: "Di index.html tertulis <a href=\"{{ url_for('edit', id=b.id) }}\">. Apa yang dihasilkan Flask saat dirender untuk buku id=3?",
+          stage: "Tahap 4 • Guard 404 pada Edit",
+          code: { file: "app.py", start: 55, hl: [3], lines: [
+            "@app.route('/edit/<int:id>', methods=['GET', 'POST'])",
+            "def edit(id):",
+            "    conn = connectdb()",
+            "    book = conn.execute('SELECT * FROM peminjaman WHERE id = ?', (id,)).fetchone()",
+            "    if not book: conn.close(); return 'Buku tidak ditemukan', 404"
+          ]},
+          q: "Baris 59 (`if not book: conn.close(); return 'Buku tidak ditemukan', 404`) fungsinya untuk apa?",
           opts: [
-            "edit.html?id=3",
-            "/edit/3",
-            "/edit/<int:3>",
-            "{{ edit/3 }}"
+            "Jika user mengakses /edit/999 yang ID-nya tidak ada, fetchone() bernilai None -> hentikan dengan pesan 404 sebelum crash di template edit.html",
+            "Menghapus buku jika tidak ditemukan",
+            "Memaksa pindah ke /add",
+            "Mengubah buku menjadi Koleksi Langka"
+          ],
+          ans: 0,
+          right: "Mencegah error `AttributeError / UndefinedError` pada {{ book.judul }} ketika hasil query fetchone() bernilai None.",
+          wrong: ["", "Query hanya SELECT, tidak menghapus apa pun.", "Mengembalikan respon HTTP 404 langsung.", "Tidak mengubah isi database."]
+        },
+        {
+          stage: "Tahap 4 • Tombol Kembalikan",
+          code: { file: "app.py", start: 75, hl: [2], lines: [
+            "@app.route('/kembali/<int:id>')",
+            "def kembali(id):",
+            "    conn = connectdb()",
+            "    conn.execute(\"UPDATE peminjaman SET status='Dikembalikan' WHERE id=?\", (id,))",
+            "    conn.commit(); conn.close(); return redirect(url_for('index'))"
+          ]},
+          q: "Kenapa `conn.execute(...)` pada baris 77 memakai kutip ganda di luar dan kutip tunggal untuk `'Dikembalikan'` di dalam?",
+          opts: [
+            "Karena di SQL string teks wajib diapit kutip tunggal `'Dikembalikan'`, sedangkan di Python pembungkus luarnya memakai kutip ganda agar tidak bentrok",
+            "Karena Flask mewajibkan kutip ganda di semua route",
+            "Agar SQL menganggapnya kolom baru",
+            "Karena Python tidak mendukung kutip tunggal"
+          ],
+          ans: 0,
+          right: "Jika luar dan dalam sama-sama kutip tunggal, string Python akan terpotong di tengah dan menimbulkan SyntaxError.",
+          wrong: ["", "Python mendukung kutip tunggal maupun ganda.", "Teks di dalam '...' di SQL adalah nilai string.", "Python mendukung keduanya."]
+        },
+        {
+          stage: "Tahap 5 • Pre-fill Edit Input",
+          code: { file: "templates/edit.html", start: 1, hl: [2], lines: [
+            "<form method='post'>",
+            "  <input type='text' name='judul' value='{{ book.judul }}' required>",
+            "  <button type='submit'>Update</button>",
+            "</form>"
+          ]},
+          q: "Jika pada form edit.html kamu lupa menulis `value='{{ book.judul }}'`, apa yang dilihat user saat membuka halaman Edit?",
+          opts: [
+            "Kotak input muncul kosong sehingga user harus mengetik ulang judul buku dari awal",
+            "Server error 500",
+            "Judul buku otomatis terhapus dari database",
+            "Tombol Update tidak bisa diklik"
+          ],
+          ans: 0,
+          right: "Atribut value='{{ book.judul }}' mengisi teks lama ke dalam kotak input saat halaman Edit dibuka via GET.",
+          wrong: ["", "Tidak menimbulkan error, hanya UX form jadi kosong.", "DB baru berubah saat POST Update.", "Tombol tetap bisa diklik."]
+        },
+        {
+          stage: "Tahap 5 • Selected pada Dropdown Edit",
+          code: { file: "templates/edit.html", start: 4, hl: [2], lines: [
+            "<select name='kondisi' required>",
+            "  <option value='Sedikit Rusak' {% if book.kondisi == 'Sedikit Rusak' %}selected{% endif %}>Sedikit Rusak</option>",
+            "</select>"
+          ]},
+          q: "Apa kegunaan potongan Jinja2 `{% if book.kondisi == 'Sedikit Rusak' %}selected{% endif %}` di dalam `<option>`?",
+          opts: [
+            "Mengunci dropdown agar tidak bisa diganti lagi",
+            "Menampilkan pilihan dropdown yang sebelumnya tersimpan di database sudah langsung terpilih saat form Edit dibuka",
+            "Menghapus opsi selain 'Sedikit Rusak'",
+            "Mengirim nilai ke GET URL"
           ],
           ans: 1,
-          right: "url_for('edit', id=b.id) otomatis membentuk URL path sesuai definisi @app.route('/edit/<int:id>'), yaitu '/edit/3'.",
-          wrong: [
-            "Parameter <int:id> masuk ke path URL, bukan query string.",
-            "",
-            "Placeholder <int:id> diganti nilainya menjadi /edit/3.",
-            "Sintaks {{ }} dievaluasi di server menjadi string URL."
-          ]
+          right: "Berbeda dengan <input value='...'>, elemen <select> menentukan nilai terpilih lewat atribut `selected` pada tag <option> yang cocok.",
+          wrong: ["User tetap bisa memilih opsi lain sebelum klik Update.", "", "Opsi lain tetap ada.", "Form tetap memakai POST."]
+        },
+        {
+          stage: "Tahap 5 • Tampilan Browser Card",
+          img: "assets/mp/browser_daftar_buku.jpg",
+          q: "Pada screenshot aplikasi Daftar Buku (`FlaskSQLite_118`) di atas, ketika tombol '+ Tambah Buku' ditekan, apa method HTTP yang dikirim browser dan fungsi apa yang merespons?",
+          opts: [
+            "HTTP POST -> delete()",
+            "HTTP GET -> add() mengembalikan render_template('add.html')",
+            "HTTP GET -> index()",
+            "HTTP POST -> edit()"
+          ],
+          ans: 1,
+          right: "Klik link <a href=\"{{ url_for('add') }}\"> mengirim HTTP GET ke /add, sehingga add() menjalankan `return render_template('add.html')`.",
+          wrong: ["Klik link HTML <a> selalu mengirim GET.", "", "url_for('add') mengarah ke /add, bukan /.", "Edit dipanggil dari tombol Edit."]
+        },
+        {
+          stage: "Tahap 4 • Cek Error Saat Edit",
+          code: { file: "app.py", start: 63, hl: [2], lines: [
+            "if not judul or not peminjam or not nim.isdigit() or not dur_s.isdigit() or not (1 <= int(dur_s) <= 30):",
+            "    conn.close(); return render_template('edit.html', book=book, error='Input edit invalid!')"
+          ]},
+          q: "Mengapa saat validasi di edit() gagal, kita tetap wajib mengirim `book=book` ke `render_template('edit.html', ...)`?",
+          opts: [
+            "Karena di dalam file edit.html terdapat {{ book.judul }} dll; jika lupa kirim book=book akan muncul UndefinedError!",
+            "Agar SQLite menghapus data buku lama",
+            "Supaya pesan error berwarna hijau",
+            "Untuk mengalihkan browser ke halaman lain"
+          ],
+          ans: 0,
+          right: "Template edit.html mengakses variabel `book` untuk mengisi nilai awal form, jadi setiap render edit.html harus menyertakan book=book.",
+          wrong: ["", "Tidak menyentuh DELETE.", "Warna error diatur CSS.", "render_template tidak mengalihkan URL."]
+        },
+        {
+          stage: "Tahap 5 • Konfirmasi Hapus JavaScript",
+          code: { file: "templates/index.html", start: 1, hl: [2], lines: [
+            "<a href=\"{{ url_for('delete', id=book.id) }}\"",
+            "   onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a>"
+          ]},
+          q: "Apa yang terjadi jika konselor menekan tombol `Cancel` pada popup `confirm('Yakin hapus data ini?')`?",
+          opts: [
+            "confirm() mengembalikan False sehingga aksi link `href` dibatalkan & data TIDAK terhapus",
+            "Tetap menghapus data lalu kembali ke index",
+            "Membuka halaman Edit",
+            "Menutup tab browser"
+          ],
+          ans: 0,
+          right: "`return confirm(...)` mengembalikan True jika OK (link jalan ke /delete/id) dan False jika Cancel (browser membatalkan navigasi link).",
+          wrong: ["", "Jika False browser membatalkan perpindahan ke /delete/id.", "Tidak mengarah ke Edit.", "Tidak menutup tab."]
         }
       ]
     },
+
     {
       id: "beasiswa",
-      badge: "KLASIFIKASI & FILTER",
-      title: "Seleksi Beasiswa / Bantuan Sosial",
-      source: "Pendataan Penerima Bantuan Sosial (UCP 2)",
+      badge: "KASUS #4 • FOLDER 03 (FILTER & MULTI-SYARAT)",
+      folderHint: "PERSIAPAN UCP 3/kumpulan studi kasus latihan ucp 3/03 Seleksi Beasiswa Mahasiswa",
+      title: "Seleksi Beasiswa & Bantuan UKT",
+      source: "Folder 03 & Pendataan Bantuan Sosial (UCP 2)",
       color: "#6d28d9",
       targetMin: 35,
-      story: "Aplikasi web untuk menyeleksi kelayakan penerima bantuan/beasiswa berdasarkan penghasilan orang tua dan jumlah tanggungan, lengkap dengan filter tombol ('Semua', 'Layak', 'Tidak Layak') dan rekap total penerima layak.",
-      schema: "CREATE TABLE IF NOT EXISTS penerima (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    nama TEXT NOT NULL,\n    penghasilan INTEGER NOT NULL,\n    tanggungan INTEGER NOT NULL,\n    hasil TEXT NOT NULL\n);",
+      story: "Bagian kemahasiswaan membutuhkan aplikasi web Flask + SQLite untuk menyeleksi pendaftar beasiswa UKT berdasarkan IPK (0.00-4.00), penghasilan orang tua, tanggungan, dan jalur pendaftaran, disertai filter status di halaman utama.",
+      schema: "CREATE TABLE IF NOT EXISTS pendaftar (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    nama TEXT NOT NULL,\n    nim TEXT NOT NULL,\n    ipk REAL NOT NULL,\n    penghasilan INTEGER NOT NULL,\n    tanggungan INTEGER NOT NULL,\n    jalur TEXT NOT NULL,\n    hasil TEXT NOT NULL,\n    warna TEXT NOT NULL\n);",
       reqs: [
-        "Input: Nama, Penghasilan per bulan (integer >= 0), Jumlah Tanggungan (integer >= 0).",
-        "Aturan seleksi: 'Layak' jika penghasilan <= 3000000 AND tanggungan >= 2, selain itu 'Tidak Layak'.",
-        "Halaman '/' mendukung filter GET ?filter=Layak atau ?filter=Tidak Layak, plus menampilkan angka total pendaftar & jumlah Layak."
+        "Input: Nama (tanpa angka), NIM (5-15 digit), IPK (float 0.0-4.0), Penghasilan (int >=0), Tanggungan (int 1-15), Jalur (<select>).",
+        "Aturan seleksi bertingkat: (ipk >= 3.25 and penghasilan <= 3000000 and tanggungan >= 2) -> ('Prioritas Layak','#16A34A'); (ipk >= 2.75 and penghasilan <= 5000000) -> ('Perlu Verifikasi','#FACC15'); else -> ('Tidak Memenuhi','#DC2626').",
+        "Halaman '/' punya link filter ?filter=Prioritas Layak dll + tampil total jumlah Prioritas Layak."
+      ],
+      steps: [
+        "Tahap 1 — Init DB tabel pendaftar dengan kolom ipk REAL dan penghasilan INTEGER.",
+        "Tahap 2 — Buat fungsi cek_kelayakan(ipk, penghasilan, tanggungan) return (hasil, warna).",
+        "Tahap 3 — Di route '/', cek request.args.get('filter', '') untuk menyaring WHERE hasil = ? + hitung COUNT(*) yang Layak.",
+        "Tahap 4 — Di route '/add', validasi IPK float 0-4.0, penghasilan >= 0, tanggungan 1-15, dan dropdown jalur.",
+        "Tahap 5 — Buat '/edit/<int:id>' + '/delete/<int:id>' dan tombol filter HTML."
       ],
       appPy: [
         "import sqlite3",
@@ -640,20 +1566,28 @@ window.MP_UCP3_DATA = {
         "",
         "def init_db():",
         "    conn = connectdb()",
-        "    conn.execute('''CREATE TABLE IF NOT EXISTS penerima (",
-        "        id INTEGER PRIMARY KEY AUTOINCREMENT, nama TEXT NOT NULL,",
-        "        penghasilan INTEGER NOT NULL, tanggungan INTEGER NOT NULL, hasil TEXT NOT NULL)''')",
+        "    conn.execute('''CREATE TABLE IF NOT EXISTS pendaftar (",
+        "        id INTEGER PRIMARY KEY AUTOINCREMENT, nama TEXT NOT NULL, nim TEXT NOT NULL,",
+        "        ipk REAL NOT NULL, penghasilan INTEGER NOT NULL, tanggungan INTEGER NOT NULL,",
+        "        jalur TEXT NOT NULL, hasil TEXT NOT NULL, warna TEXT NOT NULL)''')",
         "    conn.commit(); conn.close()",
+        "",
+        "def cek_kelayakan(ipk, penghasilan, tanggungan):",
+        "    if ipk >= 3.25 and penghasilan <= 3000000 and tanggungan >= 2:",
+        "        return 'Prioritas Layak', '#16A34A'",
+        "    elif ipk >= 2.75 and penghasilan <= 5000000:",
+        "        return 'Perlu Verifikasi', '#FACC15'",
+        "    return 'Tidak Memenuhi', '#DC2626'",
         "",
         "@app.route('/')",
         "def index():",
         "    flt = request.args.get('filter', '').strip()",
         "    conn = connectdb()",
-        "    if flt in ('Layak', 'Tidak Layak'):",
-        "        rows = conn.execute('SELECT * FROM penerima WHERE hasil=? ORDER BY id DESC', (flt,)).fetchall()",
+        "    if flt in ('Prioritas Layak', 'Perlu Verifikasi', 'Tidak Memenuhi'):",
+        "        rows = conn.execute('SELECT * FROM pendaftar WHERE hasil=? ORDER BY id DESC', (flt,)).fetchall()",
         "    else:",
-        "        rows = conn.execute('SELECT * FROM penerima ORDER BY id DESC').fetchall()",
-        "    jml_layak = conn.execute(\"SELECT COUNT(*) FROM penerima WHERE hasil='Layak'\").fetchone()[0]",
+        "        rows = conn.execute('SELECT * FROM pendaftar ORDER BY id DESC').fetchall()",
+        "    jml_layak = conn.execute(\"SELECT COUNT(*) FROM pendaftar WHERE hasil='Prioritas Layak'\").fetchone()[0]",
         "    conn.close()",
         "    return render_template('index.html', rows=rows, flt=flt, jml_layak=jml_layak)",
         "",
@@ -661,121 +1595,251 @@ window.MP_UCP3_DATA = {
         "def add():",
         "    if request.method == 'POST':",
         "        nama = request.form.get('nama', '').strip()",
+        "        nim = request.form.get('nim', '').strip()",
+        "        ipk_s = request.form.get('ipk', '').strip().replace(',', '.')",
         "        gaji_s = request.form.get('penghasilan', '').strip()",
         "        tgg_s = request.form.get('tanggungan', '').strip()",
-        "        if not nama or not gaji_s.isdigit() or not tgg_s.isdigit():",
-        "            return render_template('add.html', error='Nama, penghasilan & tanggungan angka wajib diisi!')",
-        "        gaji = int(gaji_s); tgg = int(tgg_s)",
-        "        hasil = 'Layak' if (gaji <= 3000000 and tgg >= 2) else 'Tidak Layak'",
+        "        jalur = request.form.get('jalur', '').strip()",
+        "        if not nama or any(c.isdigit() for c in nama) or not nim.isdigit() or not (5 <= len(nim) <= 15):",
+        "            return render_template('add.html', error='Nama tanpa angka & NIM angka 5-15 digit wajib valid!')",
+        "        try:",
+        "            ipk = float(ipk_s); gaji = int(gaji_s); tgg = int(tgg_s)",
+        "            assert 0.0 <= ipk <= 4.0 and gaji >= 0 and 1 <= tgg <= 15",
+        "        except (ValueError, AssertionError):",
+        "            return render_template('add.html', error='IPK 0-4.0, Penghasilan >=0, Tanggungan 1-15!')",
+        "        if jalur not in ('KIP-Kuliah', 'Prestasi', 'Bantuan UKT'):",
+        "            return render_template('add.html', error='Jalur wajib dipilih!')",
+        "        hasil, warna = cek_kelayakan(ipk, gaji, tgg)",
         "        conn = connectdb()",
-        "        conn.execute('INSERT INTO penerima (nama,penghasilan,tanggungan,hasil) VALUES (?,?,?,?)', (nama, gaji, tgg, hasil))",
-        "        conn.commit(); conn.close()",
-        "        return redirect(url_for('index'))",
+        "        conn.execute('INSERT INTO pendaftar (nama,nim,ipk,penghasilan,tanggungan,jalur,hasil,warna) VALUES (?,?,?,?,?,?,?,?)',",
+        "                     (nama, nim, ipk, gaji, tgg, jalur, hasil, warna))",
+        "        conn.commit(); conn.close(); return redirect(url_for('index'))",
         "    return render_template('add.html')",
         "",
         "@app.route('/delete/<int:id>')",
         "def delete(id):",
         "    conn = connectdb()",
-        "    conn.execute('DELETE FROM penerima WHERE id = ?', (id,))",
-        "    conn.commit(); conn.close()",
-        "    return redirect(url_for('index'))",
+        "    conn.execute('DELETE FROM pendaftar WHERE id = ?', (id,))",
+        "    conn.commit(); conn.close(); return redirect(url_for('index'))",
         "",
         "if __name__ == '__main__':",
         "    init_db(); app.run(debug=True)"
       ].join("\n"),
       htmlCode: [
-        "<!-- Filter link & Statistik di templates/index.html -->",
-        "<p>Total Penerima Layak: <strong>{{ jml_layak }}</strong> orang</p>",
-        "<div>",
+        "<!-- Filter status + total penerima layak -->",
+        "<p>Total Prioritas Layak: <b>{{ jml_layak }}</b></p>",
+        "<div class='filters'>",
         "  <a href=\"{{ url_for('index') }}\" class='btn'>Semua</a>",
-        "  <a href=\"{{ url_for('index', filter='Layak') }}\" class='btn ok'>Layak</a>",
-        "  <a href=\"{{ url_for('index', filter='Tidak Layak') }}\" class='btn danger'>Tidak Layak</a>",
+        "  <a href=\"{{ url_for('index', filter='Prioritas Layak') }}\" class='btn ok'>Layak</a>",
+        "  <a href=\"{{ url_for('index', filter='Perlu Verifikasi') }}\" class='btn'>Verifikasi</a>",
+        "  <a href=\"{{ url_for('index', filter='Tidak Memenuhi') }}\" class='btn danger'>Tidak</a>",
         "</div>"
       ].join("\n"),
       quizzes: [
         {
-          q: "Pendaftar A berpenghasilan 2.500.000 dengan 1 tanggungan. Bagaimana hasil seleksi dari aturan `(gaji <= 3000000 and tgg >= 2)`?",
+          stage: "Tahap 2 • Evaluasi Multi-Syarat AND",
+          code: { file: "app.py", start: 20, hl: [2, 3, 4], lines: [
+            "def cek_kelayakan(ipk, penghasilan, tanggungan):",
+            "    if ipk >= 3.25 and penghasilan <= 3000000 and tanggungan >= 2:",
+            "        return 'Prioritas Layak', '#16A34A'",
+            "    elif ipk >= 2.75 and penghasilan <= 5000000:",
+            "        return 'Perlu Verifikasi', '#FACC15'",
+            "    return 'Tidak Memenuhi', '#DC2626'"
+          ]},
+          q: "Mahasiswa punya `ipk = 3.80`, `penghasilan = 2500000`, tetapi `tanggungan = 1`. Hasil seleksi apa yang keluar?",
           opts: [
-            "Layak karena gaji di bawah 3 juta",
-            "Tidak Layak karena syarat kedua (tanggungan >= 2) bernilai False dan memakai operator AND",
-            "Error TypeError",
-            "Layak jika pakai tombol Edit"
+            "'Prioritas Layak' (#16A34A)",
+            "'Perlu Verifikasi' (#FACC15)",
+            "'Tidak Memenuhi' (#DC2626)",
+            "Error TypeError"
           ],
           ans: 1,
-          right: "Operator AND mengharuskan KEDUA syarat bernilai True. True and False menghasilkan False -> 'Tidak Layak'.",
-          wrong: [
-            "Kondisi tanggungan >= 2 juga harus terpenuhi.",
-            "",
-            "Keduanya integer valid, tidak ada TypeError.",
-            "Aturan Edit harus sama persis dengan Add."
-          ]
+          right: "Cabang 1 False karena tanggungan = 1 (< 2). Lalu Python mengecek elif: ipk 3.80 >= 2.75 (True) AND penghasilan 2.5jt <= 5jt (True) -> 'Perlu Verifikasi'!",
+          wrong: ["Syarat tanggungan >= 2 di cabang 1 gagal.", "", "Memenuhi syarat cabang 2 (elif).", "Semua argumen angka valid."]
         },
         {
-          q: "Untuk membaca parameter URL `/ ?filter=Layak` di dalam fungsi `def index():`, objek Flask apa yang dipakai?",
+          stage: "Tahap 2 • Uji Batas Atas IPK",
+          code: { file: "app.py", start: 47, hl: [3], lines: [
+            "try:",
+            "    ipk = float(ipk_s); gaji = int(gaji_s); tgg = int(tgg_s)",
+            "    assert 0.0 <= ipk <= 4.0 and gaji >= 0 and 1 <= tgg <= 15",
+            "except (ValueError, AssertionError):"
+          ]},
+          q: "Mengapa kita perlu membatasi `0.0 <= ipk <= 4.0` dan `gaji >= 0` di dalam validasi server?",
           opts: [
-            "request.form.get('filter')",
-            "request.args.get('filter')",
-            "request.url.get('filter')",
-            "url_for('filter')"
+            "Supaya tidak ada pendaftar memasukkan IPK tidak wajar seperti 4.9 atau penghasilan negatif -1000000",
+            "Karena float di Python maksimal 4.0",
+            "Karena SQLite tidak mengenal angka di atas 4",
+            "Agar semua pendaftar otomatis Layak"
+          ],
+          ans: 0,
+          right: "Validasi batas masuk akal menjaga agar data sampah (IPK 99 atau gaji negatif) tidak bisa diakali lewat form agar lolos kriteria.",
+          wrong: ["", "Float Python bisa jauh lebih besar.", "SQLite bisa menyimpan angka besar.", "Justru menyaring input palsu."]
+        },
+        {
+          stage: "Tahap 3 • Filter via url_for",
+          code: { file: "templates/index.html", start: 1, hl: [2], lines: [
+            "<a href=\"{{ url_for('index') }}\" class='btn'>Semua</a>",
+            "<a href=\"{{ url_for('index', filter='Prioritas Layak') }}\" class='btn ok'>Layak</a>"
+          ]},
+          q: "Apa URL akhir yang dihasilkan oleh `url_for('index', filter='Prioritas Layak')` pada baris yang disorot?",
+          opts: [
+            "/index/Prioritas Layak",
+            "/?filter=Prioritas+Layak",
+            "/add?filter=Layak",
+            "/delete/Prioritas"
           ],
           ans: 1,
-          right: "Query string URL (?filter=...) pada request GET selalu dibaca dengan request.args.get(...), sedangkan request.form untuk body POST.",
-          wrong: [
-            "request.form membaca data body POST, bukan URL query string GET.",
-            "",
-            "request.url adalah string URL mentah.",
-            "url_for() adalah fungsi pembuat URL, bukan pembaca input."
-          ]
+          right: "Argumen ekstra pada url_for('index', filter=...) yang tidak ada di path route `/` otomatis ditempel menjadi query string `/?filter=...`!",
+          wrong: ["Route '/' tidak memiliki placeholder <filter>.", "", "Fungsi target adalah 'index', bukan 'add'.", "Targetnya 'index'."]
         },
         {
-          q: "Mengapa pada baris `jml_layak = conn.execute(\"SELECT COUNT(*) ...\").fetchone()[0]` kita menambah `[0]`?",
+          stage: "Tahap 3 • Whitelist Filter SQL",
+          code: { file: "app.py", start: 29, hl: [2, 3], lines: [
+            "flt = request.args.get('filter', '').strip()",
+            "if flt in ('Prioritas Layak', 'Perlu Verifikasi', 'Tidak Memenuhi'):",
+            "    rows = conn.execute('SELECT * FROM pendaftar WHERE hasil=? ORDER BY id DESC', (flt,)).fetchall()",
+            "else:",
+            "    rows = conn.execute('SELECT * FROM pendaftar ORDER BY id DESC').fetchall()"
+          ]},
+          q: "Mengapa baris `if flt in ('Prioritas Layak', ...)` mengecek daftar tuple kategori, alih-alih sekadar `if flt:`?",
           opts: [
-            "Karena fetchone() mengembalikan baris (Row/tuple) berisi 1 kolom hasil COUNT(*), jadi [0] mengambil nilai angkanya",
-            "Supaya SQLite menghapus baris index 0",
-            "Untuk mengubah hasil menjadi float",
-            "Agar menampilkan 'Layak' saja"
+            "Jika user iseng mengisi URL /?filter=asal, kode masuk ke `else` menampilkan semua data alih-alih menampilkan tabel kosong",
+            "Karena `if flt:` tidak diizinkan di Flask",
+            "Untuk menghapus spasi dari database",
+            "Agar SQLite bisa menjalankan COUNT(*)"
           ],
           ans: 0,
-          right: "fetchone() mengembalikan object Row seperti (5,), sehingga [0] mengekstrak integer jumlah 5 untuk dicetak di HTML.",
-          wrong: [
-            "",
-            "Index [0] hanya membaca elemen pertama dari hasil query.",
-            "COUNT(*) sudah bertipe integer.",
-            "Query COUNT hanya mengembalikan jumlah baris."
-          ]
+          right: "Whitelist menjaga filter tetap aman dan rapi: jika nilai URL bukan salah satu dari 3 kategori valid, dianggap tampilkan semua.",
+          wrong: ["", "`if flt:` valid, hanya saja tidak menyaring typo parameter URL.", "Itu tugas .strip().", "Tidak terkait COUNT(*)."]
         },
         {
-          q: "Pada input angka integer non-negatif seperti penghasilan '3000000', kelebihan apa jika memakai `.isdigit()` vs `int()` tanpa try-except?",
+          stage: "Tahap 3 • Hitung Statistik Jumlah Layak",
+          code: { file: "app.py", start: 35, hl: [1], lines: [
+            "jml_layak = conn.execute(\"SELECT COUNT(*) FROM pendaftar WHERE hasil='Prioritas Layak'\").fetchone()[0]"
+          ]},
+          q: "Apa yang ditampilkan ke variabel `jml_layak` pada baris di atas?",
           opts: [
-            "'-5000'.isdigit() bernilai False sehingga langsung menolak minus sekaligus huruf tanpa crash ValueError",
-            "'.isdigit()' mengizinkan koma dan titik",
-            "'.isdigit()' otomatis memanggil conn.commit()",
-            "int('abc') lebih aman tanpa try-except"
+            "Daftar list nama semua pendaftar",
+            "Jumlah angka berapa banyak pendaftar di DB yang statusnya 'Prioritas Layak'",
+            "Rata-rata IPK pendaftar",
+            "ID pendaftar paling awal"
+          ],
+          ans: 1,
+          right: "COUNT(*) menghitung total baris yang cocok dengan WHERE hasil='Prioritas Layak', lalu fetchone()[0] mengambil integer hasil hitungannya.",
+          wrong: ["List semua pendaftar diambil dengan SELECT * ... fetchall().", "", "Rata-rata adalah AVG(ipk).", "ID awal adalah MIN(id)."]
+        },
+        {
+          stage: "Tahap 4 • Input Desimal Koma vs Titik",
+          code: { file: "app.py", start: 44, hl: [1], lines: [
+            "ipk_s = request.form.get('ipk', '').strip().replace(',', '.')",
+            "ipk = float(ipk_s)"
+          ]},
+          q: "Di Indonesia user sering mengetik IPK dengan tanda koma `'3,75'`. Apa fungsi `.replace(',', '.')` pada baris di atas?",
+          opts: [
+            "Mengubah '3,75' menjadi '3.75' agar float() tidak melempar ValueError",
+            "Menghapus angka di belakang koma menjadi 3",
+            "Membulatkan IPK menjadi 4.0",
+            "Menukar koma menjadi spasi"
           ],
           ans: 0,
-          right: "string.isdigit() hanya True jika semua karakter angka 0-9; tanda '-', huruf, atau kosong langsung False tanpa melempar exception.",
-          wrong: [
-            "",
-            "Untuk angka desimal (koma/titik) gunakan float() di dalam try-except ValueError.",
-            "isdigit() murni method string Python.",
-            "int('abc') tanpa try-except akan menyebabkan crash 500 Internal Server Error."
-          ]
+          right: "Python float() hanya menerima titik ('.') sebagai pemisah desimal; .replace(',', '.') membuat input '3,75' tetap terbaca 3.75.",
+          wrong: ["", "Tidak menghapus angka desimal.", "Tidak membulatkan.", "Diganti dengan titik '.'."]
+        },
+        {
+          stage: "Tahap 4 • Urutan Cabang Seleksi",
+          code: { file: "app.py", start: 20, hl: [1, 3], lines: [
+            "def cek_kelayakan(ipk, penghasilan, tanggungan):",
+            "    if ipk >= 3.25 and penghasilan <= 3000000 and tanggungan >= 2:",
+            "        return 'Prioritas Layak', '#16A34A'",
+            "    elif ipk >= 2.75 and penghasilan <= 5000000:",
+            "        return 'Perlu Verifikasi', '#FACC15'"
+          ]},
+          q: "Apa yang terjadi jika cabang `elif ipk >= 2.75 and penghasilan <= 5000000:` dipindah ke PALING ATAS sebagai `if` pertama?",
+          opts: [
+            "Tidak ada perubahan apa pun",
+            "Pendaftar IPK 3.90 & gaji 1 juta ikut masuk syarat >= 2.75 di atas sehingga TIDAK PERNAH mendapat status 'Prioritas Layak'!",
+            "Semua pendaftar gagal validasi",
+            "Python memunculkan IndentationError"
+          ],
+          ans: 1,
+          right: "Karena kondisi yang lebih longgar (IPK >= 2.75) juga dipenuhi oleh pendaftar ber-IPK 3.90, kondisi paling ketat wajib selalu dicek paling atas!",
+          wrong: ["Urutan sangat menentukan hasil if-elif.", "", "Validasi berjalan sebelum fungsi ini dipanggil.", "Tidak menyebabkan IndentationError selama indentasi benar."]
+        },
+        {
+          stage: "Tahap 3 • Jenis Data Kolom DB",
+          code: { file: "app.py", start: 13, hl: [2], lines: [
+            "CREATE TABLE IF NOT EXISTS pendaftar (",
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT, nama TEXT NOT NULL, nim TEXT NOT NULL,",
+            "    ipk REAL NOT NULL, penghasilan INTEGER NOT NULL, tanggungan INTEGER NOT NULL)"
+          ]},
+          q: "Mengapa kolom `ipk` didefinisikan bertipe `REAL` di SQLite, sedangkan `penghasilan` dan `tanggungan` memakai `INTEGER`?",
+          opts: [
+            "Karena IPK memiliki nilai pecahan/desimal (3.75), sedangkan jumlah tanggungan/rupiah berbentuk bilangan bulat",
+            "Karena REAL artinya teks rahasia",
+            "Karena SQLite melarang 2 kolom INTEGER sekaligus",
+            "Agar IPK otomatis dikali 10"
+          ],
+          ans: 0,
+          right: "REAL di SQLite menyimpan angka floating-point desimal (3.75), sedangkan INTEGER untuk bilangan bulat.",
+          wrong: ["", "Teks adalah TEXT/VARCHAR.", "Boleh memiliki banyak kolom INTEGER.", "Tidak ada perkalian otomatis."]
+        },
+        {
+          stage: "Tahap 4 • Cek Jalur Dropdown",
+          code: { file: "app.py", start: 51, hl: [1], lines: [
+            "if jalur not in ('KIP-Kuliah', 'Prestasi', 'Bantuan UKT'):",
+            "    return render_template('add.html', error='Jalur wajib dipilih!')"
+          ]},
+          q: "Apa keunggulan memeriksa `if jalur not in ('KIP-Kuliah', ...)` dibanding hanya `if not jalur:`?",
+          opts: [
+            "Menolak nilai kosong sekaligus menolak nilai palsu jika ada yang memanipulasi opsi dropdown dari Inspect Element browser",
+            "Memaksa user memilih ketiga jalur sekaligus",
+            "Menghapus kolom jalur dari form",
+            "Mengurutkan daftar jalur secara abjad"
+          ],
+          ans: 0,
+          right: "Whitelist tuple memverifikasi bahwa nilai yang dikirim benar-benar termasuk opsi resmi yang valid.",
+          wrong: ["", "User cukup memilih 1 jalur.", "Tidak menghapus kolom.", "Bukan fungsi sorting."]
+        },
+        {
+          stage: "Tahap 5 • Visual Kode Real Validasi",
+          img: "assets/mp/vscode_logic.jpg",
+          q: "Mirip screenshot kode UCP 2 (`BUSINES LOGIC.png`) di atas yang memakai banyak kondisi bertingkat: jika pendaftar Beasiswa menginput IPK `2.50` dan gaji `1000000`, mana cabang yang dieksekusi di `cek_kelayakan`?",
+          opts: [
+            "Prioritas Layak (#16A34A)",
+            "Perlu Verifikasi (#FACC15)",
+            "Tidak Memenuhi (#DC2626)",
+            "Semua cabang dijalankan berurutan"
+          ],
+          ans: 2,
+          right: "IPK 2.50 < 2.75 sehingga tidak memenuhi cabang 1 maupun cabang 2, otomatis masuk return terakhir `'Tidak Memenuhi', '#DC2626'`.",
+          wrong: ["Minimal IPK 3.25.", "Minimal IPK 2.75.", "", "if-elif hanya menjalankan 1 cabang pertama yang cocok."]
         }
       ]
     },
+
     {
       id: "inventaris",
-      badge: "INVENTARIS / LOST & FOUND",
-      title: "Inventaris Lab & Lost & Found Kampus",
-      source: "LATIHAN UCP 2 & Lost & Found",
+      badge: "KASUS #5 • FOLDER 10 / 13 (LOST & FOUND / LAB)",
+      folderHint: "PERSIAPAN UCP 3/kumpulan studi kasus latihan ucp 3/10 Lost and Found Barang Kampus",
+      title: "Inventaris Lab & Lost and Found",
+      source: "Folder 10 Lost & Found & Folder 13 Inventaris Lab",
       color: "#c2410c",
       targetMin: 40,
-      story: "Sistem pencatatan inventaris perangkat laboratorium atau barang temuan kampus. Saat data masuk, status otomatis diset 'Tersedia' / 'Belum Diambil' dan nama peminjam/pengambil diisi '-'. Konselor/admin dapat meminjamkan/menyerahkan barang ke mahasiswa lewat form kecil atau halaman aksi.",
-      schema: "CREATE TABLE IF NOT EXISTS barang (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    nama_barang TEXT NOT NULL,\n    lokasi TEXT NOT NULL,\n    tanggal TEXT NOT NULL,\n    status TEXT NOT NULL,\n    pengambil TEXT NOT NULL\n);",
+      story: "Pusat layanan kampus (atau Admin Lab) mengelola barang temuan atau perangkat lab: menentukan prioritas/kelayakan 2 nilai warna dari urgensi (1-10) atau kondisi/tahun beli, status awal otomatis 'Belum Diambil' + pengambil '-', serta form serah-terima POST /ambil/<id>.",
+      schema: "CREATE TABLE IF NOT EXISTS barang_temuan (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    nama_barang TEXT NOT NULL,\n    lokasi TEXT NOT NULL,\n    tanggal TEXT NOT NULL,\n    urgensi INTEGER NOT NULL,\n    prioritas TEXT NOT NULL,\n    warna TEXT NOT NULL,\n    status TEXT NOT NULL,\n    pengambil TEXT NOT NULL\n);",
       reqs: [
-        "Input tambah: Nama Barang, Lokasi Temu / Kategori, Tanggal (<input type='date'>).",
-        "Otomatis saat INSERT: status = 'Belum Diambil', pengambil = '-'.",
-        "Route POST /ambil/<int:id> menerima nama pengambil dari form mini di tabel, validasi tidak kosong, lalu UPDATE status='Sudah Diambil' & pengambil=nama."
+        "Input tambah: Nama Barang, Lokasi (<select>), Tanggal (<input type='date'>), Tingkat Urgensi (bulat 1-10).",
+        "Aturan bertingkat: urgensi >= 8 -> ('Sangat Penting','#DC2626'), 5-7 -> ('Prioritas Sedang','#FACC15'), < 5 -> ('Umum','#16A34A').",
+        "Saat INSERT baru: otomatis isi status='Belum Diambil' dan pengambil='-'.",
+        "Form mini POST /ambil/<int:id> memvalidasi nama pengambil tidak kosong lalu UPDATE status='Sudah Diambil', pengambil=?."
+      ],
+      steps: [
+        "Tahap 1 — Buat init_db() tabel barang_temuan dengan kolom default status & pengambil bertipe TEXT NOT NULL.",
+        "Tahap 2 — Buat fungsi prioritas_temuan(urgensi, lokasi) return (label, warna).",
+        "Tahap 3 — Buat /add (GET & POST): validasi nama barang, lokasi dropdown, tanggal tidak kosong, urgensi bulat 1-10; INSERT dengan status='Belum Diambil', pengambil='-'.",
+        "Tahap 4 — Di '/', tampilkan tabel + search nama barang + jika status == 'Belum Diambil' munculkan form mini input pengambil menuju /ambil/<id>.",
+        "Tahap 5 — Buat route @app.route('/ambil/<int:id>', methods=['POST']) dan '/delete/<int:id>'."
       ],
       appPy: [
         "import sqlite3",
@@ -791,32 +1855,38 @@ window.MP_UCP3_DATA = {
         "",
         "def init_db():",
         "    conn = connectdb()",
-        "    conn.execute('''CREATE TABLE IF NOT EXISTS barang (",
+        "    conn.execute('''CREATE TABLE IF NOT EXISTS barang_temuan (",
         "        id INTEGER PRIMARY KEY AUTOINCREMENT, nama_barang TEXT NOT NULL,",
-        "        lokasi TEXT NOT NULL, tanggal TEXT NOT NULL,",
-        "        status TEXT NOT NULL, pengambil TEXT NOT NULL)''')",
+        "        lokasi TEXT NOT NULL, tanggal TEXT NOT NULL, urgensi INTEGER NOT NULL,",
+        "        prioritas TEXT NOT NULL, warna TEXT NOT NULL, status TEXT NOT NULL, pengambil TEXT NOT NULL)''')",
         "    conn.commit(); conn.close()",
+        "",
+        "def prioritas_temuan(urgensi, lokasi):",
+        "    if urgensi >= 8:      return 'Sangat Penting', '#DC2626'",
+        "    elif 5 <= urgensi <= 7: return 'Prioritas Sedang', '#FACC15'",
+        "    return 'Umum', '#16A34A'",
         "",
         "@app.route('/')",
         "def index():",
         "    conn = connectdb()",
-        "    rows = conn.execute('SELECT * FROM barang ORDER BY id DESC').fetchall()",
+        "    rows = conn.execute('SELECT * FROM barang_temuan ORDER BY id DESC').fetchall()",
         "    conn.close()",
         "    return render_template('index.html', rows=rows)",
         "",
         "@app.route('/add', methods=['GET', 'POST'])",
         "def add():",
         "    if request.method == 'POST':",
-        "        nama = request.form.get('nama_barang', '').strip()",
+        "        barang = request.form.get('nama_barang', '').strip()",
         "        lokasi = request.form.get('lokasi', '').strip()",
         "        tgl = request.form.get('tanggal', '').strip()",
-        "        if not nama or not lokasi or not tgl:",
-        "            return render_template('add.html', error='Semua data barang wajib diisi!')",
+        "        urg_s = request.form.get('urgensi', '').strip()",
+        "        if not barang or not lokasi or not tgl or not urg_s.isdigit() or not (1 <= int(urg_s) <= 10):",
+        "            return render_template('add.html', error='Semua data & urgensi bulat 1-10 wajib diisi!')",
+        "        prio, w = prioritas_temuan(int(urg_s), lokasi)",
         "        conn = connectdb()",
-        "        conn.execute('INSERT INTO barang (nama_barang,lokasi,tanggal,status,pengambil) VALUES (?,?,?,?,?)',",
-        "                     (nama, lokasi, tgl, 'Belum Diambil', '-'))",
-        "        conn.commit(); conn.close()",
-        "        return redirect(url_for('index'))",
+        "        conn.execute('INSERT INTO barang_temuan (nama_barang,lokasi,tanggal,urgensi,prioritas,warna,status,pengambil) VALUES (?,?,?,?,?,?,?,?)',",
+        "                     (barang, lokasi, tgl, int(urg_s), prio, w, 'Belum Diambil', '-'))",
+        "        conn.commit(); conn.close(); return redirect(url_for('index'))",
         "    return render_template('add.html')",
         "",
         "@app.route('/ambil/<int:id>', methods=['POST'])",
@@ -824,125 +1894,243 @@ window.MP_UCP3_DATA = {
         "    pengambil = request.form.get('pengambil', '').strip()",
         "    if pengambil:",
         "        conn = connectdb()",
-        "        conn.execute(\"UPDATE barang SET status='Sudah Diambil', pengambil=? WHERE id=?\", (pengambil, id))",
+        "        conn.execute(\"UPDATE barang_temuan SET status='Sudah Diambil', pengambil=? WHERE id=?\", (pengambil, id))",
         "        conn.commit(); conn.close()",
         "    return redirect(url_for('index'))",
         "",
         "@app.route('/delete/<int:id>')",
         "def delete(id):",
         "    conn = connectdb()",
-        "    conn.execute('DELETE FROM barang WHERE id = ?', (id,))",
-        "    conn.commit(); conn.close()",
-        "    return redirect(url_for('index'))",
+        "    conn.execute('DELETE FROM barang_temuan WHERE id = ?', (id,))",
+        "    conn.commit(); conn.close(); return redirect(url_for('index'))",
         "",
         "if __name__ == '__main__':",
         "    init_db(); app.run(debug=True)"
       ].join("\n"),
       htmlCode: [
-        "<!-- Form mini di dalam baris tabel index.html untuk serah terima barang -->",
+        "<!-- Form serah terima inline pada tiap baris di templates/index.html -->",
         "<td>",
         "  {% if r.status == 'Belum Diambil' %}",
-        "  <form method='post' action=\"{{ url_for('ambil', id=r.id) }}\" style='display:flex;gap:4px;'>",
-        "    <input type='text' name='pengambil' placeholder='Nama pengambil' required>",
-        "    <button type='submit' class='btn ok'>Ambil</button>",
-        "  </form>",
+        "    <form method='post' action=\"{{ url_for('ambil', id=r.id) }}\" style='display:flex;gap:4px;'>",
+        "      <input type='text' name='pengambil' placeholder='Nama pengambil' required>",
+        "      <button type='submit' class='btn ok'>Ambil</button>",
+        "    </form>",
         "  {% else %}",
-        "    Diambil: <b>{{ r.pengambil }}</b>",
+        "    Diambil oleh: <b>{{ r.pengambil }}</b>",
         "  {% endif %}",
         "</td>"
       ].join("\n"),
       quizzes: [
         {
-          q: "Di index.html ada form mini `<form method='post' action=\"{{ url_for('ambil', id=r.id) }}\">`, sementara di app.py hanya tertulis `@app.route('/ambil/<int:id>')` tanpa `methods=['POST']`. Apa yang terjadi saat submit?",
+          stage: "Tahap 3 • Nilai Default Server Saat INSERT",
+          code: { file: "app.py", start: 41, hl: [2], lines: [
+            "conn.execute('INSERT INTO barang_temuan (nama_barang,lokasi,tanggal,urgensi,prioritas,warna,status,pengambil) VALUES (?,?,?,?,?,?,?,?)',",
+            "             (barang, lokasi, tgl, int(urg_s), prio, w, 'Belum Diambil', '-'))"
+          ]},
+          q: "Mengapa `status` dan `pengambil` langsung diisi `'Belum Diambil'` dan `'-'` di Python meskipun tidak ada inputnya di form add.html?",
           opts: [
-            "Tetap berhasil menyimpan",
-            "Muncul error 405 Method Not Allowed karena secara default @app.route hanya menerima GET",
-            "Muncul error 404 Not Found",
-            "HTML otomatis mengubah method jadi GET"
-          ],
-          ans: 1,
-          right: "Default decorator @app.route hanya mengizinkan method GET. Form POST menuju route itu akan ditolak Flask dengan status 405 Method Not Allowed.",
-          wrong: [
-            "Pasti ditolak dengan kode HTTP 405.",
-            "",
-            "Route-nya ada (/ambil/1), hanya method-nya yang ditolak.",
-            "Browser tetap mengirim POST sesuai atribut method='post'."
-          ]
-        },
-        {
-          q: "Mengapa saat menambah barang baru di /add, form tidak perlu input 'status' dan 'pengambil' dari user?",
-          opts: [
-            "Karena kolom tersebut opsional di SQLite meskipun tertulis NOT NULL",
-            "Karena nilai default ('Belum Diambil', '-') diisi langsung oleh logika server Flask saat INSERT",
-            "Karena HTML otomatis mengisi tanda '-'",
-            "Karena SQLite mengisi string acak jika kosong"
-          ],
-          ans: 1,
-          right: "Kolom punya constraint NOT NULL, sehingga server app.py langsung menetapkan status awal yang konsisten ('Belum Diambil', '-') saat INSERT.",
-          wrong: [
-            "NOT NULL mewajibkan ada nilai; kalau tidak dikirim Python akan terjadi sqlite3.IntegrityError.",
-            "",
-            "HTML tidak mengirim field yang tidak ada.",
-            "SQLite akan melempar error jika NOT NULL tidak diisi."
-          ]
-        },
-        {
-          q: "Apa tipe input HTML bawaan paling rapi untuk mengisi kolom tanggal temuan barang tanpa mengetik format manual?",
-          opts: [
-            "<input type='text'>",
-            "<input type='date'>",
-            "<input type='datetime'>",
-            "<select type='date'>"
-          ],
-          ans: 1,
-          right: "<input type='date' name='tanggal' required> memunculkan date-picker kalender bawaan browser dan mengirim string 'YYYY-MM-DD'.",
-          wrong: [
-            "Harus ketik tanggal manual, rawan salah format.",
-            "",
-            "Bukan tipe input standar modern (biasanya date / datetime-local).",
-            "<select> tidak memiliki atribut type='date'."
-          ]
-        },
-        {
-          q: "Jika database lost_found.db sudah pernah terlanjur dibuat dengan 4 kolom, lalu kamu mengedit CREATE TABLE di init_db() menambah kolom ke-5 'kategori', kenapa muncul OperationalError: table barang has no column named kategori?",
-          opts: [
-            "Karena CREATE TABLE IF NOT EXISTS tidak mengubah struktur tabel yang sudah terlanjur ada di file .db lama",
-            "Karena SQLite hanya mendukung maksimal 4 kolom",
-            "Karena kurang tanda koma setelah IF NOT EXISTS",
-            "Karena port Flask bukan 6001"
+            "Karena saat barang pertama ditemukan tentu belum ada pengambilnya, dan kolom di tabel DB bertipe NOT NULL sehingga wajib diberi nilai awal",
+            "Karena SQLite tidak bisa menyimpan nama orang saat INSERT",
+            "Agar user tidak perlu mengisi tanggal",
+            "Supaya otomatis masuk kategori Umum"
           ],
           ans: 0,
-          right: "CREATE TABLE IF NOT EXISTS dilewati jika tabel sudah ada! Solusi tercepat saat latihan/ujian: hapus file .db lama lalu jalankan python app.py ulang.",
-          wrong: [
-            "",
-            "SQLite mendukung ratusan kolom.",
-            "Sintaks IF NOT EXISTS tidak memakai koma.",
-            "Port web tidak memengaruhi skema SQL."
-          ]
+          right: "Menetapkan nilai awal konsisten di Python mencegah IntegrityError (NOT NULL) sekaligus menjaga form tambah tetap ringkas.",
+          wrong: ["", "SQLite bisa menyimpan nama saat diperlukan.", "Tanggal tetap diisi dari form.", "Kategori diatur oleh prioritas_temuan."]
+        },
+        {
+          stage: "Tahap 4 • Input Tanggal HTML",
+          code: { file: "templates/add.html", start: 1, hl: [2], lines: [
+            "<label>Tanggal Ditemukan:</label>",
+            "<input type='date' name='tanggal' required>"
+          ]},
+          q: "Apa format string tanggal yang otomatis dikirim oleh `<input type='date'>` ketika form disubmit ke Flask?",
+          opts: [
+            "29/12/2026",
+            "2026-12-29",
+            "Desember 29, 2026",
+            "Angka timestamp"
+          ],
+          ans: 1,
+          right: "Standar HTML5 <input type='date'> selalu mengirim string format ISO `'YYYY-MM-DD'` ke `request.form['tanggal']`.",
+          wrong: ["Tampilannya di browser bisa DD/MM/YYYY, namun nilai yang dikirim ke server selalu YYYY-MM-DD.", "", "Bukan format teks bulan.", "Mengirim string tanggal ISO."]
+        },
+        {
+          stage: "Tahap 5 • Method Route Form Mini",
+          code: { file: "app.py", start: 46, hl: [1], lines: [
+            "@app.route('/ambil/<int:id>', methods=['POST'])",
+            "def ambil(id):",
+            "    pengambil = request.form.get('pengambil', '').strip()"
+          ]},
+          q: "Jika seseorang mengetik langsung URL `http://127.0.0.1:5000/ambil/1` di address bar browser (request GET), apa respons Flask untuk route di atas?",
+          opts: [
+            "Langsung mengubah status barang jadi Sudah Diambil",
+            "405 Method Not Allowed (karena hanya methods=['POST'] yang diizinkan, GET tidak terdaftar)",
+            "200 OK halaman kosong",
+            "404 Not Found"
+          ],
+          ans: 1,
+          right: "Route /ambil/<id> hanya menerima POST (dari form mini submit). Mengaksesnya via address bar (GET) langsung ditolak 405!",
+          wrong: ["Tidak akan jalan karena GET tidak diizinkan.", "", "Ditolak 405 sebelum masuk fungsi ambil().", "Path URL ada, yang ditolak adalah HTTP Method-nya."]
+        },
+        {
+          stage: "Tahap 4 • Mengapa Pakai action= pada Form Inline",
+          code: { file: "templates/index.html", start: 3, hl: [1], lines: [
+            "<form method='post' action=\"{{ url_for('ambil', id=r.id) }}\">",
+            "  <input type='text' name='pengambil' required>",
+            "  <button type='submit'>Ambil</button>",
+            "</form>"
+          ]},
+          q: "Mengapa `<form>` di baris tabel index.html WAJIB menulis `action=\"{{ url_for('ambil', id=r.id) }}\"`, tidak boleh dikosongkan?",
+          opts: [
+            "Jika action dikosongkan, form akan mengirim POST ke URL saat ini ('/'), padahal '/' belum tentu menerima POST dan tidak membawa ID barangnya!",
+            "Karena tombol <button> error tanpa action",
+            "Supaya CSS flex bisa bekerja",
+            "Agar SQLite membuka database lain"
+          ],
+          ans: 0,
+          right: "Form di dalam index.html ('/') harus mengarahkan POST-nya ke endpoint target `/ambil/<id>` sambil menyertakan `id=r.id` baris yang bersangkutan.",
+          wrong: ["", "Tag <button> tidak memengaruhi atribut form action.", "CSS tidak bergantung pada action URL.", "Database tetap sama."]
+        },
+        {
+          stage: "Tahap 1 • Perubahan Skema Database",
+          code: { file: "app.py", start: 13, hl: [2], lines: [
+            "conn.execute('''CREATE TABLE IF NOT EXISTS barang_temuan (",
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT, nama_barang TEXT NOT NULL, ... )''')"
+          ]},
+          q: "Saat latihan kamu sudah menjalankan `app.py` (file `lost_found.db` terbuat). Lalu kamu menambah 1 kolom baru `kategori TEXT` di query CREATE TABLE di atas, tapi saat disubmit muncul error `table barang_temuan has no column named kategori`. Solusi tercepatnya?",
+          opts: [
+            "Restart VS Code tanpa menghapus apa pun",
+            "Hapus file `lost_found.db` yang lama lalu jalankan `python app.py` ulang agar tabel dibuat baru dengan kolom lengkap",
+            "Ubah method POST menjadi GET",
+            "Ganti nama app.py menjadi main.py"
+          ],
+          ans: 1,
+          right: "CREATE TABLE IF NOT EXISTS tidak mengubah struktur file .db yang sudah ada; menghapus file .db lama saat pengembangan langsung membuat tabel baru.",
+          wrong: ["Restart tidak mengubah struktur tabel di .db.", "", "Bukan masalah HTTP method.", "Nama file Python tidak mengubah skema SQLite."]
+        },
+        {
+          stage: "Tahap 3 • Guard Pengambil Tidak Kosong",
+          code: { file: "app.py", start: 46, hl: [3], lines: [
+            "def ambil(id):",
+            "    pengambil = request.form.get('pengambil', '').strip()",
+            "    if pengambil:",
+            "        conn = connectdb()",
+            "        conn.execute(\"UPDATE barang_temuan SET status='Sudah Diambil', pengambil=? WHERE id=?\", (pengambil, id))"
+          ]},
+          q: "Jika user menginput spasi saja `'   '` pada kolom pengambil, bagaimana perilaku kode di atas?",
+          opts: [
+            "Menyimpan status 'Sudah Diambil' dengan pengambil kosong",
+            "`.strip()` mengubah `'   '` menjadi string kosong `''`, `if pengambil:` bernilai False sehingga UPDATE tidak dijalankan!",
+            "Memicu ValueError",
+            "Menghapus baris barang"
+          ],
+          ans: 1,
+          right: "`.strip()` membersihkan spasi murni menjadi string kosong falsy `''`, sehingga `if pengambil:` melindungi tabel dari nama kosong.",
+          wrong: ["UPDATE berada di dalam blok if.", "", "Tidak ada konversi int() sehingga tidak ada ValueError.", "Tidak menyentuh DELETE."]
+        },
+        {
+          stage: "Tahap 2 • Aturan Urgensi 1-10",
+          code: { file: "app.py", start: 20, hl: [2, 3], lines: [
+            "def prioritas_temuan(urgensi, lokasi):",
+            "    if urgensi >= 8:      return 'Sangat Penting', '#DC2626'",
+            "    elif 5 <= urgensi <= 7: return 'Prioritas Sedang', '#FACC15'",
+            "    return 'Umum', '#16A34A'"
+          ]},
+          q: "Dompet berisi KTM & uang ditemukan dengan `urgensi = 9`. Hasil `(prioritas, warna)` yang tersimpan adalah...",
+          opts: [
+            "('Sangat Penting', '#DC2626')",
+            "('Prioritas Sedang', '#FACC15')",
+            "('Umum', '#16A34A')",
+            "('Belum Diambil', '-')"
+          ],
+          ans: 0,
+          right: "9 >= 8 memenuhi cabang pertama ('Sangat Penting', '#DC2626').",
+          wrong: ["", "Sedang untuk 5-7.", "Umum untuk < 5.", "Itu nilai untuk kolom status dan pengambil."]
+        },
+        {
+          stage: "Tahap 5 • Kondisi Tampilan Status",
+          code: { file: "templates/index.html", start: 1, hl: [1, 4], lines: [
+            "{% if r.status == 'Belum Diambil' %}",
+            "  <form method='post' action=\"{{ url_for('ambil', id=r.id) }}\">...</form>",
+            "{% else %}",
+            "  Diambil oleh: <b>{{ r.pengambil }}</b>",
+            "{% endif %}"
+          ]},
+          q: "Setelah barang #1 diambil oleh 'Rina', tampilan apa yang otomatis menggantikan form mini pada baris barang #1 setelah redirect ke '/'?",
+          opts: [
+            "Form input nama pengambil tetap muncul kosong",
+            "Teks 'Diambil oleh: Rina' karena r.status kini 'Sudah Diambil'",
+            "Baris barang #1 menghilang dari tabel",
+            "Halaman error template"
+          ],
+          ans: 1,
+          right: "Karena r.status sekarang bukan 'Belum Diambil', Jinja2 masuk ke blok {% else %} dan menampilkan nama pengambil yang tersimpan.",
+          wrong: ["Kondisi {% if r.status == 'Belum Diambil' %} bernilai False.", "", "Baris tetap ada di DB sampai diklik Hapus.", "Sintaks Jinja2 valid."]
+        },
+        {
+          stage: "Tahap 3 • Efek Kombinasi .isdigit() & Rentang",
+          code: { file: "app.py", start: 39, hl: [1], lines: [
+            "if not barang or not lokasi or not tgl or not urg_s.isdigit() or not (1 <= int(urg_s) <= 10):",
+            "    return render_template('add.html', error='Data wajib diisi!')"
+          ]},
+          q: "Mengapa ekspresi `not urg_s.isdigit() or not (1 <= int(urg_s) <= 10)` AMAN dan TIDAK error saat `urg_s = 'abc'`?",
+          opts: [
+            "Karena Python memakai short-circuit evaluation: begitu `not 'abc'.isdigit()` bernilai True, bagian kanan `int('abc')` TIDAK dieksekusi!",
+            "Karena int('abc') menghasilkan 0 di Python",
+            "Karena tanda `or` mengubah huruf menjadi angka",
+            "Karena Flask menangkap ValueError secara otomatis"
+          ],
+          ans: 0,
+          right: "Short-circuit evaluation pada operator `or` langsung mengembalikan True dari kondisi kiri sehingga `int(urg_s)` di sebelah kanan aman dari ValueError.",
+          wrong: ["", "int('abc') selalu melempar ValueError bila sempat dijalankan.", "Tidak ada konversi otomatis.", "Tanpa try-except, ValueError akan memicu 500 error."]
+        },
+        {
+          stage: "Tahap 1 • Konsep Dasar SQLite INSERT vs UPDATE",
+          img: "assets/mp/vscode_sqlite_layer.jpg",
+          q: "Perhatikan perbedaan tugas: menambah temuan barang baru di `/add` memakai perintah SQL ______, sedangkan mencatat nama pengambil di `/ambil/<id>` memakai ______.",
+          opts: [
+            "SELECT ... ; DELETE ...",
+            "INSERT INTO ... ; UPDATE ... SET ... WHERE id=?",
+            "UPDATE ... ; INSERT INTO ...",
+            "CREATE TABLE ... ; SELECT ..."
+          ],
+          ans: 1,
+          right: "Data baru ditambahkan dengan INSERT INTO; mengubah kolom status/pengambil pada baris yang sudah ada memakai UPDATE ... WHERE id=?.",
+          wrong: ["SELECT membaca, DELETE menghapus.", "", "Terbalik antara tambah baris baru dan ubah baris lama.", "CREATE untuk membuat skema tabel."]
         }
       ]
     },
+
     {
       id: "nilai",
-      badge: "NILAI / TO-DO LIST",
-      title: "Penilaian Mahasiswa & To-Do Tugas",
-      source: "Manajemen Tugas Kuliah & Pola Nilai UCP",
+      badge: "KASUS #6 • FOLDER 08 / 15 (NILAI & TO-DO)",
+      folderHint: "PERSIAPAN UCP 3/kumpulan studi kasus latihan ucp 3/08 Penilaian Kelulusan Mahasiswa",
+      title: "Penilaian Kuliah & To-Do Tugas",
+      source: "Folder 08 Nilai Kuliah & Folder 15 To-Do Tugas",
       color: "#7c3aed",
       targetMin: 35,
-      story: "Aplikasi web akademik untuk menghitung Nilai Akhir mahasiswa dari bobot (Tugas 30% + UTS 30% + UAS 40%) sekaligus menentukan Grade (A/B/C/D) & status Lulus/Tidak Lulus, atau daftar tugas dengan deadline & tombol Tandai Selesai.",
-      schema: "CREATE TABLE IF NOT EXISTS nilai_mhs (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    nim TEXT NOT NULL,\n    nama TEXT NOT NULL,\n    tugas REAL NOT NULL,\n    uts REAL NOT NULL,\n    uas REAL NOT NULL,\n    akhir REAL NOT NULL,\n    grade TEXT NOT NULL,\n    warna TEXT NOT NULL\n);",
+      story: "Dosen menginput nilai komponen mahasiswa (Tugas 30%, UTS 30%, UAS 40%) untuk menghitung nilai_akhir, label grade & status warna bertingkat ke SQLite. Termasuk contoh variasi nilai float, hitung ulang saat edit, serta daftar tugas deadline.",
+      schema: "CREATE TABLE IF NOT EXISTS nilai (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    nama TEXT NOT NULL,\n    nim TEXT NOT NULL,\n    matkul TEXT NOT NULL,\n    tugas REAL NOT NULL,\n    uts REAL NOT NULL,\n    uas REAL NOT NULL,\n    akhir REAL NOT NULL,\n    grade TEXT NOT NULL,\n    warna TEXT NOT NULL\n);",
       reqs: [
-        "Validasi: Tugas, UTS, UAS masing-masing angka 0 - 100.",
-        "Hitung nilai akhir: round(0.3*tugas + 0.3*uts + 0.4*uas, 2).",
-        "Grade: >=80 -> ('A', '#16A34A'), >=70 -> ('B', '#16A34A'), >=60 -> ('C', '#FACC15'), <60 -> ('D', '#DC2626').",
-        "Tampilkan tabel rekap lengkap + edit nilai jika ada revisi."
+        "Input: Nama (tanpa angka), NIM (5-15 digit), Matkul (<select>), Nilai Tugas, UTS, UAS (masing-masing 0-100).",
+        "Hitung nilai_akhir = round(0.30*tugas + 0.30*uts + 0.40*uas, 2).",
+        "Aturan Grade: >=80 ('A - Lulus Memuaskan','#16A34A'), >=65 ('B/C - Lulus Cukup','#FACC15'), <65 ('D/E - Tidak Lulus','#DC2626').",
+        "Hitung ulang nilai_akhir & grade saat /edit/<int:id>, serta tampilkan jumlah mahasiswa Lulus."
+      ],
+      steps: [
+        "Tahap 1 — Buat init_db() tabel nilai dengan 3 kolom REAL untuk tugas, uts, uas dan kolom akhir REAL.",
+        "Tahap 2 — Buat fungsi tentukan_grade(akhir) return (grade, warna).",
+        "Tahap 3 — Di /add: konversi 3 nilai memakai float(...replace(',', '.')) dan validasi all(0 <= x <= 100 for x in (t, m, f)).",
+        "Tahap 4 — Di '/', tampilkan tabel + ringkasan jumlah mahasiswa yang lulus (grade NOT LIKE 'D/E%').",
+        "Tahap 5 — Di /edit/<int:id>, pastikan formula akhir & tentukan_grade dipanggil ulang sebelum UPDATE!"
       ],
       appPy: [
         "import sqlite3",
         "from flask import Flask, render_template, request, redirect, url_for",
         "",
         "app = Flask(__name__)",
-        "DB_NAME = 'nilai.db'",
+        "DB_NAME = 'nilai_kuliah.db'",
         "",
         "def connectdb():",
         "    conn = sqlite3.connect(DB_NAME)",
@@ -951,163 +2139,296 @@ window.MP_UCP3_DATA = {
         "",
         "def init_db():",
         "    conn = connectdb()",
-        "    conn.execute('''CREATE TABLE IF NOT EXISTS nilai_mhs (",
-        "        id INTEGER PRIMARY KEY AUTOINCREMENT, nim TEXT NOT NULL, nama TEXT NOT NULL,",
-        "        tugas REAL NOT NULL, uts REAL NOT NULL, uas REAL NOT NULL,",
+        "    conn.execute('''CREATE TABLE IF NOT EXISTS nilai (",
+        "        id INTEGER PRIMARY KEY AUTOINCREMENT, nama TEXT NOT NULL, nim TEXT NOT NULL,",
+        "        matkul TEXT NOT NULL, tugas REAL NOT NULL, uts REAL NOT NULL, uas REAL NOT NULL,",
         "        akhir REAL NOT NULL, grade TEXT NOT NULL, warna TEXT NOT NULL)''')",
         "    conn.commit(); conn.close()",
         "",
-        "def hitung_grade(tugas, uts, uas):",
-        "    akhir = round(0.3 * tugas + 0.3 * uts + 0.4 * uas, 2)",
-        "    if akhir >= 80:   return akhir, 'A (Lulus)', '#16A34A'",
-        "    elif akhir >= 70: return akhir, 'B (Lulus)', '#16A34A'",
-        "    elif akhir >= 60: return akhir, 'C (Lulus)', '#FACC15'",
-        "    return akhir, 'D (Tidak Lulus)', '#DC2626'",
+        "def tentukan_grade(akhir):",
+        "    if akhir >= 80:   return 'A - Lulus Memuaskan', '#16A34A'",
+        "    elif akhir >= 65: return 'B/C - Lulus Cukup', '#FACC15'",
+        "    return 'D/E - Tidak Lulus', '#DC2626'",
         "",
         "@app.route('/')",
         "def index():",
         "    conn = connectdb()",
-        "    rows = conn.execute('SELECT * FROM nilai_mhs ORDER BY id DESC').fetchall()",
+        "    rows = conn.execute('SELECT * FROM nilai ORDER BY id DESC').fetchall()",
+        "    lulus = conn.execute(\"SELECT COUNT(*) FROM nilai WHERE akhir >= 65\").fetchone()[0]",
         "    conn.close()",
-        "    return render_template('index.html', rows=rows)",
+        "    return render_template('index.html', rows=rows, lulus=lulus)",
         "",
         "@app.route('/add', methods=['GET', 'POST'])",
         "def add():",
         "    if request.method == 'POST':",
-        "        nim = request.form.get('nim', '').strip()",
         "        nama = request.form.get('nama', '').strip()",
+        "        nim = request.form.get('nim', '').strip()",
+        "        matkul = request.form.get('matkul', '').strip()",
         "        try:",
-        "            t = float(request.form.get('tugas', '').strip())",
-        "            m = float(request.form.get('uts', '').strip())",
-        "            f = float(request.form.get('uas', '').strip())",
-        "            assert nim and nama and all(0 <= x <= 100 for x in (t, m, f))",
+        "            t = float(request.form.get('tugas','').strip().replace(',','.'))",
+        "            m = float(request.form.get('uts','').strip().replace(',','.'))",
+        "            f = float(request.form.get('uas','').strip().replace(',','.'))",
+        "            assert nama and not any(c.isdigit() for c in nama) and nim.isdigit() and 5 <= len(nim) <= 15",
+        "            assert matkul and all(0 <= x <= 100 for x in (t, m, f))",
         "        except (ValueError, AssertionError):",
-        "            return render_template('add.html', error='NIM, Nama & Nilai 0-100 wajib valid!')",
-        "        akhir, grade, warna = hitung_grade(t, m, f)",
+        "            return render_template('add.html', error='Nama, NIM, Matkul & Nilai 0-100 wajib valid!')",
+        "        akhir = round(0.30 * t + 0.30 * m + 0.40 * f, 2)",
+        "        grade, warna = tentukan_grade(akhir)",
         "        conn = connectdb()",
-        "        conn.execute('INSERT INTO nilai_mhs (nim,nama,tugas,uts,uas,akhir,grade,warna) VALUES (?,?,?,?,?,?,?,?)',",
-        "                     (nim, nama, t, m, f, akhir, grade, warna))",
-        "        conn.commit(); conn.close()",
-        "        return redirect(url_for('index'))",
+        "        conn.execute('INSERT INTO nilai (nama,nim,matkul,tugas,uts,uas,akhir,grade,warna) VALUES (?,?,?,?,?,?,?,?,?)',",
+        "                     (nama, nim, matkul, t, m, f, akhir, grade, warna))",
+        "        conn.commit(); conn.close(); return redirect(url_for('index'))",
         "    return render_template('add.html')",
         "",
         "@app.route('/delete/<int:id>')",
         "def delete(id):",
         "    conn = connectdb()",
-        "    conn.execute('DELETE FROM nilai_mhs WHERE id = ?', (id,))",
-        "    conn.commit(); conn.close()",
-        "    return redirect(url_for('index'))",
+        "    conn.execute('DELETE FROM nilai WHERE id = ?', (id,))",
+        "    conn.commit(); conn.close(); return redirect(url_for('index'))",
         "",
         "if __name__ == '__main__':",
         "    init_db(); app.run(debug=True)"
       ].join("\n"),
       htmlCode: [
-        "<!-- Cara menampilkan status kosong tabel di Jinja2 pakai {% else %} di dalam {% for %} -->",
+        "<!-- Ringkasan & Kosong Jinja2 {% else %} di index.html -->",
+        "<p>Jumlah Lulus (Nilai >= 65): <b>{{ lulus }}</b> mahasiswa</p>",
         "{% for r in rows %}",
         "  <tr><td>{{ r.nim }}</td><td>{{ r.nama }}</td><td>{{ r.akhir }}</td><td>{{ r.grade }}</td></tr>",
         "{% else %}",
-        "  <tr><td colspan='4' style='text-align:center'>Belum ada nilai tersimpan.</td></tr>",
+        "  <tr><td colspan='4' style='text-align:center'>Belum ada nilai mahasiswa.</td></tr>",
         "{% endfor %}"
       ].join("\n"),
       quizzes: [
         {
-          q: "Lihat baris validasi ringkas: `assert all(0 <= x <= 100 for x in (t, m, f))`. Apa arti fungsi Python `all(...)` di sini?",
+          stage: "Tahap 2 • Urutan Kondisi if-elif",
+          code: { file: "app.py", start: 20, hl: [2, 3, 4], lines: [
+            "def tentukan_grade(akhir):",
+            "    if akhir >= 80:   return 'A - Lulus Memuaskan', '#16A34A'",
+            "    elif akhir >= 65: return 'B/C - Lulus Cukup', '#FACC15'",
+            "    return 'D/E - Tidak Lulus', '#DC2626'"
+          ]},
+          q: "Seorang mahasiswa memperoleh `akhir = 85`. Mengapa jika `if akhir >= 65:` diletakkan paling atas sebelum `>= 80`, hasilnya menjadi salah?",
           opts: [
-            "Mengambil nilai tertinggi dari ketiganya",
-            "Bernilai True hanya jika KETIGA nilai (tugas, uts, uas) semuanya berada dalam rentang 0 sampai 100",
-            "Menjumlahkan ketiganya menjadi satu angka",
-            "Menyimpan ketiganya ke list global"
-          ],
-          ans: 1,
-          right: "all(...) mengembalikan True bila setiap kondisi di dalamnya True, dan False begitu ada minimal satu nilai di luar 0-100.",
-          wrong: [
-            "Itu fungsi max().",
-            "",
-            "Itu fungsi sum().",
-            "Tidak menyimpan ke list."
-          ]
-        },
-        {
-          q: "Mengapa urutan cabang if-elif untuk Grade harus dari besar ke kecil (>= 80, >= 70, >= 60), bukan >= 60 ditaruh paling atas?",
-          opts: [
-            "Karena jika >= 60 ditaruh paling atas, nilai 90 pun cocok dengan >= 60 dan langsung dapat grade C!",
-            "Karena Python melarang angka 60 di baris if pertama",
-            "Karena elif tidak bisa membandingkan float",
-            "Karena round() selalu membulatkan ke 60"
+            "Karena 85 >= 65 bernilai True sehingga langsung masuk B/C dan cabang >= 80 di bawahnya tidak pernah diperiksa!",
+            "Karena Python melarang membandingkan angka 80",
+            "Karena `round()` selalu membulatkan 85 ke 65",
+            "Karena warna kuning hanya berlaku di HTML"
           ],
           ans: 0,
-          right: "Python mengevaluasi if-elif dari atas ke bawah dan berhenti di cabang True pertama. Nilai 90 memenuhi >= 60 sehingga akan salah masuk C bila urutan terbalik.",
-          wrong: [
-            "",
-            "Python membolehkan angka apa saja di if.",
-            "elif mendukung float sepenuhnya.",
-            "round(..., 2) membulatkan 2 desimal."
-          ]
+          right: "Di if-elif berurutan, kondisi terbesar (>= 80) harus selalu di posisi teratas agar tidak 'ketelan' syarat >= 65.",
+          wrong: ["", "Bebas membandingkan angka.", "round(x, 2) membulatkan 2 desimal.", "Kode hex disimpan ke DB."]
         },
         {
-          q: "Pada template Jinja2, blok `{% else %}` di dalam `{% for r in rows %} ... {% endfor %}` akan dijalankan ketika...",
+          stage: "Tahap 3 • Validasi all() Python",
+          code: { file: "app.py", start: 40, hl: [2], lines: [
+            "assert nama and not any(c.isdigit() for c in nama) and nim.isdigit() and 5 <= len(nim) <= 15",
+            "assert matkul and all(0 <= x <= 100 for x in (t, m, f))"
+          ]},
+          q: "Jika `tugas = 80`, `uts = 90`, `uas = 105` (melebihi 100), bagaimana hasil `all(0 <= x <= 100 for x in (t, m, f))`?",
           opts: [
-            "Terjadi error SQL di server",
-            "List/hasil query `rows` kosong (belum ada data di database)",
-            "User menekan tombol Delete",
-            "Nilai akhir di bawah 60"
+            "True karena tugas & uts valid",
+            "False karena ada 1 nilai (105) di luar 0-100, sehingga assert gagal & simpan dibatalkan",
+            "Menghitung rata-rata 91.6",
+            "Memotong 105 menjadi 100"
           ],
           ans: 1,
-          right: "Fitur spesial Jinja2: {% else %} di dalam {% for %} otomatis dirender jika iterable (rows) kosong [].",
-          wrong: [
-            "Error SQL memicu exception di Python sebelum render_template.",
-            "",
-            "Hanya bergantung pada kosong-tidaknya rows.",
-            "Logika nilai ada di Python, bukan loop {% for %}."
-          ]
+          right: "all(...) mengembalikan False begitu salah satu elemen di tuple (t, m, f) tidak memenuhi 0 <= x <= 100.",
+          wrong: ["all() menuntut SEMUA elemen True (beda dengan any()).", "", "Bukan rata-rata.", "Tidak memotong nilai."]
         },
         {
-          q: "Pada saat mahasiswa melakukan Edit nilai UAS di /edit/<id>, hal penting apa yang harus dilakukan di Python sebelum UPDATE?",
+          stage: "Tahap 2 • Rumus Pembobotan & round()",
+          code: { file: "app.py", start: 46, hl: [1], lines: [
+            "akhir = round(0.30 * t + 0.30 * m + 0.40 * f, 2)",
+            "grade, warna = tentukan_grade(akhir)"
+          ]},
+          q: "Jika `t = 80`, `m = 70`, `f = 90`, berapa nilai `akhir` dan `grade`?",
           opts: [
-            "Langsung UPDATE nilai UAS saja tanpa menghitung ulang akhir dan grade",
-            "Memanggil ulang fungsi hitung_grade(t, m, f) agar kolom akhir, grade, dan warna ikut terupdate di SQLite",
-            "Menghapus baris lama lalu buat tabel baru",
-            "Mengosongkan kolom NIM"
+            "80.0 -> 'B/C - Lulus Cukup'",
+            "81.0 -> 'A - Lulus Memuaskan'",
+            "78.0 -> 'B/C - Lulus Cukup'",
+            "64.0 -> 'D/E - Tidak Lulus'"
           ],
           ans: 1,
-          right: "Jika kolom turunan (akhir, grade, warna) disimpan di DB, /edit/<id> WAJIB menghitung ulang supaya data di tabel tetap sinkron!",
-          wrong: [
-            "Kalau tidak dihitung ulang, UAS berubah tapi Grade masih nilai lama!",
-            "",
-            "Cukup UPDATE WHERE id = ?.",
-            "Data identitas tetap dipertahankan."
-          ]
+          right: "0.3*80 (24) + 0.3*70 (21) + 0.4*90 (36) = 81.0. Karena 81.0 >= 80 -> 'A - Lulus Memuaskan'.",
+          wrong: ["80 juga >= 80 (A), namun hitungannya 81.0.", "", "Salah hitung bobot.", "Jauh di atas 65."]
+        },
+        {
+          stage: "Tahap 4 • SQLite Filter Angka >=",
+          code: { file: "app.py", start: 29, hl: [1], lines: [
+            "lulus = conn.execute('SELECT COUNT(*) FROM nilai WHERE akhir >= 65').fetchone()[0]"
+          ]},
+          q: "Apa kegunaan klausa `WHERE akhir >= 65` pada query COUNT(*) di atas?",
+          opts: [
+            "Menghapus nilai mahasiswa di bawah 65",
+            "Menghitung hanya mahasiswa yang nilai akhirnya minimal 65 (lulus) untuk ditampilkan di ringkasan dashboard",
+            "Mengurutkan nilai dari terbesar ke 65",
+            "Mengubah batas grade A menjadi 65"
+          ],
+          ans: 1,
+          right: "Menyaring baris pada perhitungan COUNT(*) sehingga hanya baris dengan akhir >= 65 yang dihitung.",
+          wrong: ["SELECT tidak pernah menghapus data.", "", "Pengurutan memakai ORDER BY.", "Batas grade diatur di fungsi tentukan_grade()."]
+        },
+        {
+          stage: "Tahap 5 • Jinja2 {% else %} Pada Kosong",
+          code: { file: "templates/index.html", start: 1, hl: [4], lines: [
+            "{% for r in rows %}",
+            "  <tr><td>{{ r.nim }}</td><td>{{ r.nama }}</td><td>{{ r.akhir }}</td><td>{{ r.grade }}</td></tr>",
+            "{% else %}",
+            "  <tr><td colspan='4' style='text-align:center'>Belum ada nilai mahasiswa.</td></tr>",
+            "{% endfor %}"
+          ]},
+          q: "Pada baris 4, apa fungsi atribut HTML `colspan='4'` di dalam tabel kosong?",
+          opts: [
+            "Menggabungkan 4 kolom tabel menjadi 1 sel lebar agar tulisan 'Belum ada nilai mahasiswa' rapi di tengah",
+            "Membuat 4 baris tambahan secara otomatis",
+            "Mengulang teks sebanyak 4 kali",
+            "Membatasi input hanya 4 huruf"
+          ],
+          ans: 0,
+          right: "Karena tabel punya 4 kolom (NIM, Nama, Akhir, Grade), colspan='4' menggabungkan ke-4 kolom pada baris placeholder kosong tersebut.",
+          wrong: ["", "Menggabungkan kolom, bukan menambah baris.", "Menampilkan teks 1 kali.", "colspan adalah atribut tata letak tabel HTML."]
+        },
+        {
+          stage: "Tahap 3 • Error Input Huruf di Float",
+          code: { file: "app.py", start: 39, hl: [2], lines: [
+            "try:",
+            "    t = float(request.form.get('tugas','').strip().replace(',','.'))",
+            "except (ValueError, AssertionError):",
+            "    return render_template('add.html', error='Nilai 0-100 wajib valid!')"
+          ]},
+          q: "Jika user mengisi `tugas = 'bagus'` lalu submit form, blok kode mana yang menangkap errornya?",
+          opts: [
+            "Blok `AssertionError`",
+            "Blok `ValueError` karena float('bagus') gagal mengonversi huruf menjadi angka",
+            "Blok SQLite `OperationalError`",
+            "Error tidak tertangkap sehingga muncul crash 500"
+          ],
+          ans: 1,
+          right: "float('bagus') gagal parsing angka dan langsung melempar ValueError yang tertangkap `except (ValueError, AssertionError):`.",
+          wrong: ["AssertionError terjadi bila angka berhasil diparse namun melanggar `assert 0 <= x <= 100`.", "", "Tidak mencapai SQLite.", "Sudah aman di dalam blok try-except."]
+        },
+        {
+          stage: "Tahap 4 • Edit Menghitung Ulang",
+          img: "assets/mp/vscode_logic.jpg",
+          q: "Dalam pola logika seperti screenshot `BUSINES LOGIC` di atas, apa kesalahan fatal yang sering dibuat saat menulis route `/edit/<int:id>` pada kasus Nilai atau Klinik?",
+          opts: [
+            "Lupa memanggil ulang fungsi tentukan_grade() / prediksi() sebelum UPDATE sehingga skor/grade di database jadi tidak cocok dengan nilai barunya",
+            "Memakai method POST pada form edit",
+            "Menggunakan WHERE id = ?",
+            "Menutup koneksi dengan conn.close()"
+          ],
+          ans: 0,
+          right: "Setiap kali nilai komponen diubah di /edit/<id>, fungsi penentu grade/risiko WAJIB dipanggil lagi agar kolom akhir/grade ikut terupdate.",
+          wrong: ["", "Edit POST sudah benar.", "WHERE id = ? wajib agar tidak mengupdate semua baris.", "conn.close() praktik yang tepat."]
+        },
+        {
+          stage: "Tahap 2 • Tipe Data round(..., 2)",
+          code: { file: "app.py", start: 46, hl: [1], lines: [
+            "akhir = round(0.30 * 81 + 0.30 * 73 + 0.40 * 88, 2)"
+          ]},
+          q: "Apa kegunaan argumen angka `, 2` pada fungsi `round(..., 2)`?",
+          opts: [
+            "Mengalikan nilai akhir dengan 2",
+            "Membulatkan hasil desimal agar tampil rapi maksimal 2 angka di belakang koma (mencegah angka float panjang seperti 81.4000000001)",
+            "Membagi nilai menjadi 2 bagian",
+            "Mengambil 2 baris data teratas"
+          ],
+          ans: 1,
+          right: "Aritmatika float biner terkadang menghasilkan ekor '.400000000001'. `round(..., 2)` merapikannya jadi maksimal 2 angka di belakang koma.",
+          wrong: ["", "", "Itu pembagian /.", "Itu SQL LIMIT 2."]
+        },
+        {
+          stage: "Tahap 1 • Apa Itu Tuple Exception",
+          code: { file: "app.py", start: 44, hl: [1], lines: [
+            "except (ValueError, AssertionError):",
+            "    return render_template('add.html', error='Input invalid!')"
+          ]},
+          q: "Mengapa `except` pada baris tersebut menulis `(ValueError, AssertionError)` di dalam tanda kurung?",
+          opts: [
+            "Untuk menangkap dua jenis error sekaligus (gagal konversi float/int ATAU gagal pengecekan rentang assert) dengan 1 blok penanganan",
+            "Karena Flask mewajibkan minimal 2 exception di setiap fungsi",
+            "Agar error dikirim ke database",
+            "Supaya Python mengulang input otomatis"
+          ],
+          ans: 0,
+          right: "Satu tuple di `except (...)` memungkinkan kita menangani gagal parsing angka (ValueError) maupun gagal syarat rentang (AssertionError) secara seragam.",
+          wrong: ["", "Boleh 1 exception saja jika tidak memakai assert.", "Hanya merender pesan error HTML.", "Tidak mengulang otomatis."]
+        },
+        {
+          stage: "Tahap 5 • Koneksi Form Tugas To-Do",
+          code: { file: "app.py", start: 1, hl: [2], lines: [
+            "if sisa_hari <= 2 or (sisa_hari <= 4 and kesulitan == 'Sulit'):",
+            "    return 'Kerjakan Sekarang!', '#DC2626'"
+          ]},
+          q: "Pada variasi studi kasus **To-Do Tugas Kuliah** (Folder 15), jika `sisa_hari = 3` dan `kesulitan = 'Sulit'`, apa hasilnya berdasarkan kode di atas?",
+          opts: [
+            "'Kerjakan Sekarang!' (#DC2626)",
+            "'Segera Cicil' (#FACC15)",
+            "'Masih Terkendali' (#16A34A)",
+            "False"
+          ],
+          ans: 0,
+          right: "Syarat kanan `(3 <= 4 and 'Sulit' == 'Sulit')` bernilai True! Karena operator luarnya `or`, cabang pertama langsung terpenuhi.",
+          wrong: ["", "Jika kesulitannya 'Mudah', baru masuk cabang berikutnya.", "Masih Terkendali jika > 7.", "Mengembalikan tuple (teks, warna)."]
         }
       ]
     },
+
     {
       id: "routing",
-      badge: "PERTEMUAN 13 & FLASKROUTING",
-      title: "Single-Page Guestbook & Form Login Routing",
+      badge: "KASUS #7 • PERTEMUAN 13 & FLASKROUTING",
+      folderHint: "FlaskRouting_118 & PERTEMUAN 13 (Guestbook Single-Page)",
+      title: "Guestbook Single-Page & Login Routing",
       source: "FirstFlask_0118, PERTEMUAN 13, FlaskRouting_118",
       color: "#0f766e",
       targetMin: 25,
-      story: "Jika soal ujian besok menanyakan aplikasi 1-halaman (form & daftar di '/' seperti Guestbook Pertemuan 13) ATAU memindahkan halaman login HTML ke route Flask + redirect URL parameter (/success/<name> seperti FlaskRouting_118), inilah pola intinya.",
+      story: "Pola ringan yang sudah diajarkan tepat sebelum Modul 15: 1 halaman web tunggal (form & daftar di '/') seperti Guestbook Pertemuan 13, ATAU memindahkan form login HTML ke routing Flask + parameter URL `/success/<name>` seperti tugas FlaskRouting_118.",
       schema: "CREATE TABLE IF NOT EXISTS messages (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    name TEXT NOT NULL,\n    text TEXT NOT NULL\n);",
       reqs: [
-        "Single route @app.route('/', methods=['GET', 'POST']) menangani GET tampil form + data, dan POST simpan lalu redirect kembali ke '/'.",
-        "Atau pola login: POST memvalidasi username & password kosong -> jika valid redirect(url_for('success', name=username)).",
+        "Single route @app.route('/', methods=['GET', 'POST']): GET render daftar + form; POST simpan pesan ke SQLite lalu redirect ke '/'.",
+        "Atau pola FlaskRouting: POST login valid -> redirect(url_for('success', name=username)).",
         "CSS dihubungkan dengan {{ url_for('static', filename='style.css') }}."
       ],
+      steps: [
+        "Tahap 1 — Buat folder, templates/ (index.html atau login.html), dan static/style.css.",
+        "Tahap 2 — Di @app.route('/', methods=['GET', 'POST']), pisahkan logika `if request.method == 'POST':` (validasi + INSERT/redirect) dengan render halaman GET.",
+        "Tahap 3 — Jika memakai route terpisah hasil seperti `/success/<name>`, terima argumen `(name)` di definisi fungsi Python.",
+        "Tahap 4 — Di HTML, gunakan `{% if error %} ... {% elif message %} ... {% endif %}` untuk menampilkan alert hasil.",
+        "Tahap 5 — Hubungkan CSS via `url_for('static', filename='style.css')` dan uji di browser."
+      ],
       appPy: [
+        "import sqlite3",
         "from flask import Flask, render_template, request, redirect, url_for",
         "",
         "app = Flask(__name__)",
+        "DB_NAME = 'guestbook.db'",
+        "",
+        "def init_db():",
+        "    with sqlite3.connect(DB_NAME) as conn:",
+        "        conn.execute('CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, text TEXT NOT NULL)')",
         "",
         "@app.route('/', methods=['GET', 'POST'])",
+        "def guestbook():",
+        "    with sqlite3.connect(DB_NAME) as conn:",
+        "        conn.row_factory = sqlite3.Row",
+        "        if request.method == 'POST':",
+        "            name = request.form.get('name', '').strip()",
+        "            text = request.form.get('message', '').strip()",
+        "            if name and text:",
+        "                conn.execute('INSERT INTO messages (name, text) VALUES (?, ?)', (name, text))",
+        "                conn.commit()",
+        "            return redirect(url_for('guestbook'))",
+        "        messages = conn.execute('SELECT id, name, text FROM messages ORDER BY id DESC').fetchall()",
+        "    return render_template('index.html', messages=messages)",
+        "",
         "@app.route('/login', methods=['GET', 'POST'])",
         "def login():",
         "    if request.method == 'POST':",
-        "        username = request.form.get('username', '').strip()",
-        "        password = request.form.get('password', '').strip()",
-        "        if not username or not password:",
+        "        u = request.form.get('username', '').strip()",
+        "        p = request.form.get('password', '').strip()",
+        "        if not u or not p:",
         "            return render_template('login.html', error='Username dan password wajib diisi.')",
-        "        return redirect(url_for('success', name=username))",
+        "        return redirect(url_for('success', name=u))",
         "    return render_template('login.html')",
         "",
         "@app.route('/success/<name>')",
@@ -1115,102 +2436,207 @@ window.MP_UCP3_DATA = {
         "    return render_template('login.html', message=f'Selamat datang, {name}!')",
         "",
         "if __name__ == '__main__':",
-        "    app.run(debug=True)"
+        "    init_db(); app.run(debug=True)"
       ].join("\n"),
       htmlCode: [
-        "<!-- templates/login.html (dari FlaskRouting_118) -->",
+        "<!-- templates/login.html & templates/index.html -->",
         "<form method='post'>",
-        "  <input type='text' name='username' placeholder='Username' required>",
-        "  <input type='password' name='password' placeholder='Password' required>",
-        "  <button type='submit'>Login</button>",
+        "  <input type='text' name='name' placeholder='Nama' required>",
+        "  <input type='text' name='message' placeholder='Pesan' required>",
+        "  <button type='submit'>Kirim</button>",
         "</form>",
-        "{% if error %}<p class='error'>{{ error }}</p>",
-        "{% elif message %}<p class='message'>{{ message }}</p>{% endif %}"
+        "{% for m in messages %}<li><b>{{ m.name }}</b>: {{ m.text }}</li>{% endfor %}"
       ].join("\n"),
       quizzes: [
         {
-          q: "Lihat 2 decorator bertumpuk: `@app.route('/')` dan `@app.route('/login', methods=['GET', 'POST'])` di atas `def login():`. Apa maksudnya?",
+          stage: "Tahap 1 • Context Manager with sqlite3",
+          code: { file: "app.py", start: 7, hl: [2], lines: [
+            "def init_db():",
+            "    with sqlite3.connect(DB_NAME) as conn:",
+            "        conn.execute('CREATE TABLE IF NOT EXISTS messages (...)')"
+          ]},
+          q: "Pada file Pertemuan 13 (Guestbook) memakai `with sqlite3.connect(DB_NAME) as conn:`. Apa efek blok `with ... as conn:` pada sqlite3 di Python?",
           opts: [
-            "Error karena satu fungsi tidak boleh punya 2 route",
-            "Baik URL '/' maupun '/login' akan diarahkan ke fungsi login() yang sama",
-            "Hanya '/login' yang bisa POST sedangkan '/' hanya menampilkan 404",
-            "Server membuka 2 port berbeda sekaligus"
-          ],
-          ans: 1,
-          right: "Flask mengizinkan multiple @app.route() menumpuk di atas 1 fungsi view agar beberapa path URL menjalankan logika yang sama.",
-          wrong: [
-            "Menumpuk beberapa decorator @app.route sangat sah di Flask.",
-            "",
-            "Decorator '/' masih valid untuk GET; biasanya disamakan methods=['GET', 'POST'].",
-            "Tetap berjalan di 1 server/port yang sama."
-          ]
-        },
-        {
-          q: "Pada `@app.route('/success/<name>')`, nilai default tipe variabel `<name>` (tanpa prefiks `int:`) adalah...",
-          opts: [
-            "integer",
-            "string",
-            "boolean",
-            "list"
-          ],
-          ans: 1,
-          right: "Tanpa converter seperti <int:id>, parameter route di Flask otomatis bertipe string.",
-          wrong: [
-            "Untuk integer harus ditulis <int:id>.",
-            "",
-            "Tidak ada converter boolean bawaan.",
-            "Parameter URL selalu scalar string/int/float/path."
-          ]
-        },
-        {
-          q: "Mengapa pemanggilan CSS di Flask wajib memakai `<link rel='stylesheet' href=\"{{ url_for('static', filename='style.css') }}\">` dan tidak disarankan hardcode `static/style.css`?",
-          opts: [
-            "url_for('static', ...) selalu menghasilkan path absolut dari root (/static/style.css), sehingga tidak rusak saat diakses dari sub-route seperti /edit/5 atau /success/budi",
-            "Karena tag <link> biasa diblokir Python",
-            "Karena url_for otomatis mengompres file CSS",
-            "Karena Flask menyimpan CSS di dalam SQLite"
+            "Otomatis menjalankan commit() jika blok selesai tanpa error (atau rollback jika ada error) — namun koneksi conn masih perlu ditutup secara eksplisit jika tidak menutup sendiri",
+            "Menghapus file guestbook.db setelah query selesai",
+            "Memaksa semua query menjadi READ ONLY",
+            "Menggantikan @app.route('/')"
           ],
           ans: 0,
-          right: "Jika ditulis relatif 'static/style.css', di halaman /edit/5 browser akan mencari /edit/static/style.css yang 404! url_for('static', ...) menjaga path tetap /static/style.css.",
-          wrong: [
-            "",
-            "Browser tetap membaca <link>, hanya saja path relatif gagal di nested route.",
-            "Tidak melakukan kompresi.",
-            "CSS tetap berada di folder static/."
-          ]
+          right: "Blok `with conn:` pada sqlite3 mengelola transaksi otomatis (auto-commit/rollback). Untuk menutup file handle koneksi secara pasti, tambahkan conn.close() di blok finally atau helper connectdb().",
+          wrong: ["", "Tidak menghapus file.", "Justru untuk commit transaksi.", "Tidak terkait routing."]
         },
         {
-          q: "Jika folder `templates/` salah diberi nama menjadi `template/` (tanpa huruf s), apa pesan error yang langsung muncul saat browser membuka route?",
+          stage: "Tahap 2 • Single-Page GET & POST",
+          img: "assets/mp/vscode_flask_routing.jpg",
+          q: "Lihat screenshot `FlaskRouting_118` di atas (baris 6-16). Mengapa 2 decorator `@app.route('/')` dan `@app.route('/login', methods=['GET', 'POST'])` bisa ditaruh di atas 1 fungsi `def login():`?",
           opts: [
-            "jinja2.exceptions.TemplateNotFound",
-            "sqlite3.OperationalError",
-            "IndentationError",
-            "ModuleNotFoundError: No module named 'flask'"
+            "Supaya pengunjung yang membuka root '/' maupun '/login' diarahkan ke halaman login yang sama tanpa duplikasi kode",
+            "Karena Flask wajib punya minimal 2 route per fungsi",
+            "Agar username dan password menjadi global",
+            "Supaya halaman tidak memakai HTML"
           ],
           ans: 0,
-          right: "Secara bawaan, Flask selalu mencari file HTML di folder bernama persis 'templates' (pakai 's') dan aset di 'static'.",
-          wrong: [
-            "",
-            "Ini error database SQLite.",
-            "Ini error spasi indentasi Python.",
-            "Ini error jika Flask belum terinstall."
-          ]
+          right: "Decorator route di Python bisa ditumpuk agar beberapa alamat URL dilayani oleh satu fungsi handler yang sama.",
+          wrong: ["", "Satu @app.route saja sudah cukup bila hanya 1 URL.", "Tidak mengubah scope variabel.", "Tetap merender login.html."]
+        },
+        {
+          stage: "Tahap 3 • Parameter String di URL",
+          img: "assets/mp/vscode_flask_routing.jpg",
+          q: "Masih pada screenshot `FlaskRouting_118` (baris 19-20): `@app.route('/success/<name>')` dan `def success(name):`. Apa syarat penamaan parameter `<name>` agar tidak error `TypeError`?",
+          opts: [
+            "Nama di dalam `<...>` pada route harus SAMA PERSIS dengan nama parameter di dalam `def fungsi(...)` dan argumen di `url_for('success', name=...)`",
+            "Harus selalu diberi awalan huruf p_",
+            "Tidak boleh huruf kecil",
+            "Harus selalu bertipe int"
+          ],
+          ans: 0,
+          right: "Flask mencocokkan nama variabel `<name>` di path URL dengan argumen fungsi `def success(name):`.",
+          wrong: ["", "Bebas penamaannya asal konsisten antara route, def, dan url_for.", "Boleh huruf kecil.", "<name> tanpa int: otomatis bertipe string."]
+        },
+        {
+          stage: "Tahap 2 • Mengapa Guestbook Redirect ke Diri Sendiri",
+          code: { file: "app.py", start: 18, hl: [4], lines: [
+            "if name and text:",
+            "    conn.execute('INSERT INTO messages (name, text) VALUES (?, ?)', (name, text))",
+            "    conn.commit()",
+            "return redirect(url_for('guestbook'))"
+          ]},
+          q: "Di fungsi `guestbook()`, setelah `INSERT` berhasil ia memanggil `return redirect(url_for('guestbook'))` — padahal itu fungsinya sendiri! Mengapa?",
+          opts: [
+            "Menghasilkan infinite loop yang bikin server hang",
+            "Mengubah method request dari POST menjadi GET '/' (PRG), sehingga pesan baru tampil dan menekan Refresh tidak mengirim ulang pesan dobel!",
+            "Memaksa user berpindah ke halaman Google",
+            "Menghapus semua pesan lama"
+          ],
+          ans: 1,
+          right: "Bukan infinite loop karena redirect() memerintahkan browser melakukan HTTP GET baru, sehingga saat masuk ke guestbook() lagi `request.method == 'POST'` bernilai False.",
+          wrong: ["Redirect menghasilkan HTTP GET, tidak masuk blok if request.method == 'POST'.", "", "url_for('guestbook') mengarah ke '/' web lokal sendiri.", "Hanya memuat ulang daftar pesan."]
+        },
+        {
+          stage: "Tahap 4 • Jinja2 {% if %} vs {% elif %}",
+          code: { file: "templates/login.html", start: 1, hl: [1, 2], lines: [
+            "{% if error %}<p class='error'>{{ error }}</p>",
+            "{% elif message %}<p class='message'>{{ message }}</p>{% endif %}"
+          ]},
+          q: "Apa kegunaan blok `{% if error %} ... {% elif message %} ... {% endif %}` pada form HTML?",
+          opts: [
+            "Hanya menampilkan kotak alert merah jika ada variabel error, atau kotak hijau/biru jika ada message — saat halaman pertama kali dibuka (GET), keduanya kosong sehingga tidak tampil apa-apa",
+            "Menampilkan error dan message bersamaan setiap saat",
+            "Menjalankan redirect dari HTML",
+            "Mengosongkan SQLite"
+          ],
+          ans: 0,
+          right: "Saat GET awal, error=None dan message=None (falsy di Jinja2), jadi tidak ada kotak alert yang muncul sampai ada hasil POST/redirect.",
+          wrong: ["`elif` artinya saling eksklusif (hanya salah satu yang tampil).", "", "HTML tidak menjalankan redirect Flask.", "Tidak menyentuh database."]
+        },
+        {
+          stage: "Tahap 4 • Keamanan Dasar Input Kosong",
+          code: { file: "app.py", start: 28, hl: [1, 2], lines: [
+            "u = request.form.get('username', '').strip()",
+            "if not u or not p:",
+            "    return render_template('login.html', error='Username dan password wajib diisi.')"
+          ]},
+          q: "Apa peran nilai default `''` pada `request.form.get('username', '')` dibanding `request.form['username']`?",
+          opts: [
+            "Jika key 'username' tidak terkirim sama sekali, `.get('username', '')` mengembalikan string kosong alih-alih melempar error 400 Bad Request / KeyError",
+            "Menghapus username dari form",
+            "Mengubah username menjadi '0'",
+            "Otomatis login sebagai admin"
+          ],
+          ans: 0,
+          right: "dict.get(key, '') jauh lebih defensif karena aman dari KeyError bila ada request aneh tanpa field tersebut.",
+          wrong: ["", "Tidak menghapus input valid.", "Mengembalikan '' jika key tidak ada.", "Tidak melakukan login."]
+        },
+        {
+          stage: "Tahap 5 • Koneksi CSS di FlaskRouting",
+          img: "assets/mp/vscode_flask_routing.jpg",
+          q: "Lihat sidebar kiri pada screenshot `FlaskRouting_118`: folder `static/style.css` dan `templates/login.html`. Jika tag `<link>` ditulis tanpa `url_for`, masalah apa yang muncul saat browser berada di URL `/success/ilham`?",
+          opts: [
+            "CSS hilang (404) pada halaman /success/ilham karena browser mencarinya di /success/static/style.css",
+            "Python memunculkan IndentationError",
+            "Form tidak bisa menerima huruf kecil",
+            "Password berubah terlihat"
+          ],
+          ans: 0,
+          right: "Path relatif pada nested URL `/success/ilham` memecahkan link aset. Selalu gunakan `{{ url_for('static', filename='style.css') }}`.",
+          wrong: ["", "IndentationError hanya masalah spasi Python.", "Tidak memengaruhi input.", "Tipe password dikontrol <input type='password'>."]
+        },
+        {
+          stage: "Tahap 3 • Urutan Pesan Terbaru (DESC)",
+          code: { file: "app.py", start: 22, hl: [1], lines: [
+            "messages = conn.execute('SELECT id, name, text FROM messages ORDER BY id DESC').fetchall()"
+          ]},
+          q: "Apa perbedaan `ORDER BY id DESC` dengan default query tanpa `ORDER BY` saat menampilkan daftar pesan di HTML?",
+          opts: [
+            "Pesan yang baru saja dikirim selalu tampil di urutan PALING ATAS (Descending: id besar ke kecil)",
+            "Menampilkan hanya 1 pesan paling baru",
+            "Menyembunyikan pesan lama dari database",
+            "Mengurutkan nama sesuai abjad A-Z"
+          ],
+          ans: 0,
+          right: "ORDER BY id DESC mengurutkan id dari terbesar (terbaru) ke terkecil (terlama) sehingga input baru langsung terlihat di baris teratas.",
+          wrong: ["Semua pesan tetap tampil; untuk 1 saja memakai LIMIT 1 atau fetchone().", "", "Data lama tetap tampil di bawahnya.", "Itu ORDER BY name ASC."]
+        },
+        {
+          stage: "Tahap 2 • Pertama Jalan di FirstFlask",
+          code: { file: "app.py", start: 1, hl: [1, 2], lines: [
+            "if __name__ == '__main__':",
+            "    app.run(debug=True)"
+          ]},
+          q: "Saat mengetik `python app.py` di terminal VS Code, terminal menampilkan `* Running on http://127.0.0.1:5000`. Apa maksud `127.0.0.1:5000`?",
+          opts: [
+            "Server publik di Amerika",
+            "Alamat localhost komputer kamu sendiri (127.0.0.1) pada port default Flask (5000)",
+            "IP address database MySQL",
+            "Nomor versi Python 5.0"
+          ],
+          ans: 1,
+          right: "127.0.0.1 (localhost) adalah IP loopback mesin lokalmu sendiri, dan 5000 adalah port default Flask jika parameter port tidak diubah.",
+          wrong: ["Hanya berjalan lokal di laptopmu.", "", "Port MySQL biasanya 3306; SQLite tidak memakai port.", "Bukan versi Python."]
+        },
+        {
+          stage: "Tahap 5 • Atribut type='password' & placeholder",
+          code: { file: "templates/login.html", start: 1, hl: [2], lines: [
+            "<input type='text' name='username' placeholder='Masukkan username' required>",
+            "<input type='password' name='password' placeholder='Masukkan password' required>"
+          ]},
+          q: "Apa kegunaan `type='password'` dan `placeholder='...'` pada tag `<input>` di atas?",
+          opts: [
+            "type='password' menyembunyikan karakter ketikan dengan titik/bintang; placeholder menampilkan teks petunjuk abu-abu sebelum user mengetik",
+            "type='password' otomatis mengenkripsi data ke SQLite dengan SHA-256",
+            "placeholder mengisi nilai default yang ikut tersimpan jika user tidak mengetik apa pun",
+            "Keduanya hanya berlaku di Tkinter"
+          ],
+          ans: 0,
+          right: "type='password' hanya menutupi tampilan ketikan di layar, sedangkan placeholder adalah teks petunjuk visual (bukan value asli).",
+          wrong: ["", "Enkripsi/hashing dilakukan di Python server.", "Itu fungsi atribut `value`, bukan `placeholder`.", "Ini tag HTML standar."]
         }
       ]
     },
+
     {
       id: "kasir",
-      badge: "LATIHAN EKSTRA • PARKIR / TOKO",
-      title: "Sistem Parkir / Denda & Transaksi Kasir",
-      source: "Pola Aturan Bertingkat + Perhitungan",
+      badge: "KASUS #8 • FOLDER 11 / 02 (PARKIR / IOT)",
+      folderHint: "PERSIAPAN UCP 3/kumpulan studi kasus latihan ucp 3/11 Sistem Parkir Kampus",
+      title: "Sistem Parkir & Monitoring IoT",
+      source: "Folder 11 Sistem Parkir & Folder 02 Monitoring Raspberry Pi",
       color: "#b45309",
       targetMin: 35,
-      story: "Studi kasus tambahan yang sangat sering muncul di ujian web: Sistem Parkir Kampus atau Peminjaman dengan Denda Terlambat. Jika lama > 2 jam atau hari > 7, tarif/denda dihitung bertingkat lalu dicatat statusnya ke SQLite.",
-      schema: "CREATE TABLE IF NOT EXISTS parkir (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    plat TEXT NOT NULL,\n    jenis TEXT NOT NULL,\n    lama_jam INTEGER NOT NULL,\n    biaya INTEGER NOT NULL,\n    keterangan TEXT NOT NULL\n);",
+      story: "Dua variasi kasus terakhir yang memadukan logika batas/ambang sensor (suhu/kelembapan Raspberry Pi) atau batas tarif maksimal parkir (Motor max 20rb, Mobil max 50rb) plus status overstay bertingkat warna & total pendapatan.",
+      schema: "CREATE TABLE IF NOT EXISTS parkir (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    plat TEXT NOT NULL,\n    jenis TEXT NOT NULL,\n    area TEXT NOT NULL,\n    lama_jam INTEGER NOT NULL,\n    biaya INTEGER NOT NULL,\n    status TEXT NOT NULL,\n    warna TEXT NOT NULL\n);",
       reqs: [
-        "Input: Plat Nomor (di-.upper()), Jenis Kendaraan (<select>: Motor 2000/jam, Mobil 5000/jam), Lama Parkir (bulat 1-48 jam).",
-        "Aturan tarif bertingkat: jika lama > 5 jam, beri catatan 'Parkir Lama' & biaya maksimal capped 20.000 (Motor) atau 50.000 (Mobil); selain itu normal.",
-        "Tampilkan daftar + total keseluruhan pendapatan parkir di atas tabel."
+        "Input: Plat Nomor (wajib >= 4 huruf, diubah .upper()), Jenis (<select>: Motor/Mobil), Area (<select>), Lama Jam (bulat 1-48).",
+        "Hitung tarif: Motor 2000/jam (max 20000), Mobil 5000/jam (max 50000) pakai min(lama * tarif, maks).",
+        "Status overstay: >10 jam -> ('Overstay','#DC2626'), 5-10 -> ('Parkir Lama','#FACC15'), <5 -> ('Normal','#16A34A').",
+        "Tampilkan total pemasukan + cari plat nomor (?q=)."
+      ],
+      steps: [
+        "Tahap 1 — Buat tabel parkir (atau sensor_log jika mengerjakan Folder 02 Monitoring Suhu Raspberry Pi).",
+        "Tahap 2 — Buat fungsi hitung_parkir(jenis, jam) yang menghitung biaya capped min(...) serta mengembalikan (biaya, status, warna).",
+        "Tahap 3 — Di /add: normalisasi plat = request.form.get('plat','').strip().upper(), cek len(plat) >= 4, cek dropdown, cek jam bulat 1-48.",
+        "Tahap 4 — Di '/', jalankan SELECT * (plus WHERE plat LIKE ?) dan SELECT COALESCE(SUM(biaya), 0).",
+        "Tahap 5 — Tambahkan /edit/<int:id> dan /delete/<int:id>, lalu uji kasus Motor 15 jam (harus tertahan di 20.000!)."
       ],
       appPy: [
         "import sqlite3",
@@ -1227,120 +2653,238 @@ window.MP_UCP3_DATA = {
         "def init_db():",
         "    conn = connectdb()",
         "    conn.execute('''CREATE TABLE IF NOT EXISTS parkir (",
-        "        id INTEGER PRIMARY KEY AUTOINCREMENT, plat TEXT NOT NULL,",
-        "        jenis TEXT NOT NULL, lama_jam INTEGER NOT NULL,",
-        "        biaya INTEGER NOT NULL, keterangan TEXT NOT NULL)''')",
+        "        id INTEGER PRIMARY KEY AUTOINCREMENT, plat TEXT NOT NULL, jenis TEXT NOT NULL,",
+        "        area TEXT NOT NULL, lama_jam INTEGER NOT NULL, biaya INTEGER NOT NULL,",
+        "        status TEXT NOT NULL, warna TEXT NOT NULL)''')",
         "    conn.commit(); conn.close()",
         "",
         "def hitung_parkir(jenis, jam):",
         "    tarif = 2000 if jenis == 'Motor' else 5000",
         "    maks = 20000 if jenis == 'Motor' else 50000",
         "    biaya = min(jam * tarif, maks)",
-        "    ket = 'Parkir Lama (Max)' if jam > 5 else 'Normal'",
-        "    return biaya, ket",
+        "    if jam > 10:      st, w = 'Overstay / Cek', '#DC2626'",
+        "    elif 5 <= jam <= 10: st, w = 'Parkir Lama', '#FACC15'",
+        "    else:             st, w = 'Normal', '#16A34A'",
+        "    return biaya, st, w",
         "",
         "@app.route('/')",
         "def index():",
+        "    q = request.args.get('q', '').strip().upper()",
         "    conn = connectdb()",
-        "    rows = conn.execute('SELECT * FROM parkir ORDER BY id DESC').fetchall()",
-        "    total_pendapatan = conn.execute('SELECT COALESCE(SUM(biaya), 0) FROM parkir').fetchone()[0]",
+        "    rows = conn.execute('SELECT * FROM parkir WHERE plat LIKE ? ORDER BY id DESC', (f'%{q}%',)).fetchall() if q else conn.execute('SELECT * FROM parkir ORDER BY id DESC').fetchall()",
+        "    total = conn.execute('SELECT COALESCE(SUM(biaya), 0) FROM parkir').fetchone()[0]",
         "    conn.close()",
-        "    return render_template('index.html', rows=rows, total=total_pendapatan)",
+        "    return render_template('index.html', rows=rows, q=q, total=total)",
         "",
         "@app.route('/add', methods=['GET', 'POST'])",
         "def add():",
         "    if request.method == 'POST':",
         "        plat = request.form.get('plat', '').strip().upper()",
         "        jenis = request.form.get('jenis', '').strip()",
+        "        area = request.form.get('area', '').strip()",
         "        jam_s = request.form.get('lama_jam', '').strip()",
-        "        if not plat or jenis not in ('Motor', 'Mobil') or not jam_s.isdigit():",
-        "            return render_template('add.html', error='Isi Plat, Jenis, dan Lama Jam valid!')",
+        "        if len(plat) < 4 or jenis not in ('Motor', 'Mobil') or area not in ('Barat', 'Timur', 'Basement') or not jam_s.isdigit():",
+        "            return render_template('add.html', error='Plat min 4 huruf, Jenis, Area, & Jam bulat wajib valid!')",
         "        jam = int(jam_s)",
         "        if not (1 <= jam <= 48):",
         "            return render_template('add.html', error='Lama parkir harus 1-48 jam!')",
-        "        biaya, ket = hitung_parkir(jenis, jam)",
+        "        biaya, st, w = hitung_parkir(jenis, jam)",
         "        conn = connectdb()",
-        "        conn.execute('INSERT INTO parkir (plat,jenis,lama_jam,biaya,keterangan) VALUES (?,?,?,?,?)',",
-        "                     (plat, jenis, jam, biaya, ket))",
-        "        conn.commit(); conn.close()",
-        "        return redirect(url_for('index'))",
+        "        conn.execute('INSERT INTO parkir (plat,jenis,area,lama_jam,biaya,status,warna) VALUES (?,?,?,?,?,?,?)',",
+        "                     (plat, jenis, area, jam, biaya, st, w))",
+        "        conn.commit(); conn.close(); return redirect(url_for('index'))",
         "    return render_template('add.html')",
+        "",
+        "@app.route('/delete/<int:id>')",
+        "def delete(id):",
+        "    conn = connectdb()",
+        "    conn.execute('DELETE FROM parkir WHERE id = ?', (id,))",
+        "    conn.commit(); conn.close(); return redirect(url_for('index'))",
         "",
         "if __name__ == '__main__':",
         "    init_db(); app.run(debug=True)"
       ].join("\n"),
       htmlCode: [
-        "<!-- Tampilkan agregat SUM di atas tabel -->",
-        "<div class='summary'>Total Pendapatan Parkir: <b>Rp {{ total }}</b></div>"
+        "<!-- Ringkasan pendapatan parkir + badge -->",
+        "<div class='summary'>Total Pemasukan Parkir: <b>Rp {{ total }}</b></div>"
       ].join("\n"),
       quizzes: [
         {
-          q: "Apa fungsi `COALESCE(SUM(biaya), 0)` pada query `SELECT COALESCE(SUM(biaya), 0) FROM parkir` saat tabel masih kosong?",
+          stage: "Tahap 2 • Fungsi min() untuk Batas Tarif",
+          code: { file: "app.py", start: 20, hl: [3, 4], lines: [
+            "def hitung_parkir(jenis, jam):",
+            "    tarif = 2000 if jenis == 'Motor' else 5000",
+            "    maks = 20000 if jenis == 'Motor' else 50000",
+            "    biaya = min(jam * tarif, maks)"
+          ]},
+          q: "Pengendara Motor parkir selama `14 jam`. Berapa `biaya` dan status dari fungsi `hitung_parkir('Motor', 14)`?",
           opts: [
-            "Menghapus kolom biaya dari tabel",
-            "Mengubah hasil NULL dari SUM() pada tabel kosong menjadi angka 0 agar aman ditampilkan di HTML",
-            "Membulatkan biaya menjadi bilangan genap",
-            "Menjumlahkan hanya baris pertama"
+            "(28000, 'Overstay / Cek', '#DC2626')",
+            "(20000, 'Overstay / Cek', '#DC2626')",
+            "(20000, 'Parkir Lama', '#FACC15')",
+            "(50000, 'Overstay / Cek', '#DC2626')"
           ],
           ans: 1,
-          right: "Di SQL, SUM() pada tabel kosong menghasilkan NULL (None di Python). COALESCE(..., 0) memastikan hasilnya selalu integer 0.",
-          wrong: [
-            "COALESCE tidak memodifikasi struktur/isi tabel.",
-            "",
-            "Tidak melakukan pembulatan.",
-            "SUM() tetap menjumlahkan semua baris."
-          ]
+          right: "14 * 2000 = 28.000, lalu min(28000, 20000) menguncinya pada batas maksimal harian 20.000. Karena 14 > 10 -> 'Overstay / Cek'.",
+          wrong: ["Lupa efek pembatasan min(..., maks).", "", "14 > 10 masuk Overstay, bukan 5-10.", "50.000 untuk Mobil."]
         },
         {
-          q: "Pengendara Mobil parkir selama 15 jam. Menggunakan `min(15 * 5000, 50000)`, berapa biaya yang tercatat?",
+          stage: "Tahap 3 • Normalisasi String Plat Nomor",
+          code: { file: "app.py", start: 40, hl: [1], lines: [
+            "plat = request.form.get('plat', '').strip().upper()",
+            "if len(plat) < 4:"
+          ]},
+          q: "Jika kasir mengetik `'  ab 4512 xy  '` (huruf kecil + spasi di pinggir), apa yang disimpan oleh baris yang disorot?",
           opts: [
-            "75000",
-            "50000",
-            "20000",
-            "15000"
+            "'ab 4512 xy'",
+            "'AB 4512 XY'",
+            "'AB4512XY'",
+            "'ab'"
           ],
           ans: 1,
-          right: "15 * 5000 = 75.000, lalu min(75000, 50000) membatasinya ke batas maksimal 50.000.",
-          wrong: [
-            "Itu sebelum terkena batas maksimal min(..., 50000).",
-            "",
-            "20.000 adalah batas maksimal untuk Motor.",
-            "Tidak sesuai rumus jam * tarif."
-          ]
+          right: ".strip() membuang spasi di awal & akhir (spasi tengah tetap ada), lalu .upper() mengubah seluruh huruf menjadi kapital 'AB 4512 XY'.",
+          wrong: ["Sudah diubah kapital oleh .upper().", "", "Spasi di tengah tetap dipertahankan.", "Tidak memotong huruf."]
         },
         {
-          q: "Apa efek `.upper()` pada `plat = request.form.get('plat', '').strip().upper()`?",
+          stage: "Tahap 2 • Variasi Sensor Raspberry Pi (Folder 02)",
+          code: { file: "app.py (Kasus 02)", start: 1, hl: [2, 3], lines: [
+            "def evaluasi_ruangan(suhu, kelembapan, lokasi):",
+            "    if suhu >= 35.0 or kelembapan >= 85: return 'Bahaya Overheat', '#DC2626'",
+            "    elif suhu >= 28.0 or kelembapan >= 70: return 'Waspada Hangat', '#FACC15'",
+            "    else: return 'Normal Aman', '#16A34A'"
+          ]},
+          q: "Pada variasi studi kasus **Monitoring Ruangan Raspberry Pi** (Folder 02), jika `suhu = 26.5` tetapi `kelembapan = 88`, status apa yang keluar?",
           opts: [
-            "Mengubah input 'ab 1234 cd' menjadi huruf kapital semua 'AB 1234 CD'",
-            "Mengurutkan daftar plat nomor dari Z ke A",
-            "Menghapus spasi di tengah plat",
-            "Mengecek apakah plat berupa angka"
+            "'Normal Aman' (#16A34A)",
+            "'Waspada Hangat' (#FACC15)",
+            "'Bahaya Overheat' (#DC2626)",
+            "Error TypeError"
           ],
-          ans: 0,
-          right: ".strip() membuang spasi di awal/akhir, lalu .upper() menormalisasi seluruh huruf plat nomor menjadi kapital.",
-          wrong: [
-            "",
-            "Bukan fungsi sorting.",
-            "Spasi di tengah tetap ada; .strip() hanya menghapus spasi pinggir.",
-            "Itu fungsi .isdigit()."
-          ]
+          ans: 2,
+          right: "Operator `or` bernilai True bila salah satu ambang terlewati: kelembapan 88 >= 85 langsung memicu cabang 1 'Bahaya Overheat'!",
+          wrong: ["Suhu aman, tapi kelembapan tinggi.", "88 juga >= 85 sehingga tertangkap cabang pertama lebih dulu.", "", "26.5 float dan 88 int valid dibandingkan."]
         },
         {
-          q: "Di app.py tidak ada error saat running, namun ketika halaman dibuka pertama kali setelah kamu lupa memanggil `init_db()` di `if __name__ == '__main__':`, error apa yang terjadi?",
+          stage: "Tahap 3 • Validasi Panjang Minimum Plat",
+          code: { file: "app.py", start: 44, hl: [1], lines: [
+            "if len(plat) < 4 or jenis not in ('Motor', 'Mobil'):",
+            "    return render_template('add.html', error='Plat min 4 huruf!')"
+          ]},
+          q: "Apa kegunaan pengecekan `len(plat) < 4` setelah `plat.strip()` dijalankan?",
           opts: [
-            "sqlite3.OperationalError: no such table: parkir",
-            "SyntaxError di HTML",
-            "Port 5000 busy",
-            "405 Method Not Allowed"
+            "Memastikan plat nomor tidak boleh kosong maupun terlalu pendek seperti 'A' atau 'AB'",
+            "Membatasi plat nomor maksimal 4 huruf saja",
+            "Memaksa user mengetik 4 baris",
+            "Menghitung jumlah motor di parkir.db"
           ],
           ans: 0,
-          right: "File .db terbuat saat sqlite3.connect(), tetapi tabelnya belum dibuat kalau init_db() lupa dipanggil -> OperationalError: no such table.",
-          wrong: [
-            "",
-            "HTML tidak menyebabkan error tabel SQLite.",
-            "Port bentrok terjadi sebelum server berhasil listening.",
-            "405 hanya terkait mismatch HTTP GET/POST."
-          ]
+          right: "len(plat) < 4 menolak input panjang 0, 1, 2, atau 3 karakter sehingga plat minimal 4 karakter.",
+          wrong: ["", "Minimal 4 huruf, bukan maksimal 4.", "len() menghitung panjang string, bukan baris.", "Itu COUNT(*)."]
+        },
+        {
+          stage: "Tahap 4 • Pencarian Plat Case-Insensitive",
+          code: { file: "app.py", start: 31, hl: [1], lines: [
+            "q = request.args.get('q', '').strip().upper()",
+            "rows = conn.execute('SELECT * FROM parkir WHERE plat LIKE ?', (f'%{q}%',)).fetchall()"
+          ]},
+          q: "Mengapa baris 31 ikut memanggil `.upper()` pada kata pencarian `q`, padahal LIKE di SQLite umumnya tidak membedakan besar-kecil?",
+          opts: [
+            "Agar tampilan input `value='{{ q }}'` dan konsistensi dengan kolom `plat` yang disimpan kapital tetap rapi",
+            "Karena LIKE di SQLite akan crash tanpa .upper()",
+            "Supaya mencari hanya area parkir",
+            "Untuk membalik urutan huruf plat"
+          ],
+          ans: 0,
+          right: "Menjaga keseragaman format pencarian dengan nilai kapital di DB sekaligus menampilkan teks rapi di kotak search.",
+          wrong: ["", "LIKE tidak crash tanpa .upper().", "Mencari di kolom plat.", "Itu [::-1]."]
+        },
+        {
+          stage: "Tahap 4 • Query Agregat SUM",
+          code: { file: "app.py", start: 34, hl: [1], lines: [
+            "total = conn.execute('SELECT COALESCE(SUM(biaya), 0) FROM parkir').fetchone()[0]"
+          ]},
+          q: "Bagaimana cara mengubah query di atas jika penguji saat interview memintamu menghitung **hanya total pendapatan dari 'Motor'**?",
+          opts: [
+            "SELECT COALESCE(SUM(biaya), 0) FROM parkir WHERE jenis = 'Motor'",
+            "SELECT SUM(Motor) FROM parkir",
+            "SELECT COUNT(*) FROM parkir WHERE jenis = 'Motor'",
+            "UPDATE parkir SET biaya = 0"
+          ],
+          ans: 0,
+          right: "Cukup tambahkan filter `WHERE jenis = 'Motor'` di akhir query SUM(biaya)!",
+          wrong: ["", "Tidak ada kolom bernama Motor.", "COUNT(*) menghitung jumlah kendaraan, bukan nominal Rp.", "Itu perintah ubah data."]
+        },
+        {
+          stage: "Tahap 3 • Ternary Expression Python",
+          code: { file: "app.py", start: 21, hl: [1, 2], lines: [
+            "tarif = 2000 if jenis == 'Motor' else 5000",
+            "maks = 20000 if jenis == 'Motor' else 50000"
+          ]},
+          q: "Apa nama pola penulisan `2000 if jenis == 'Motor' else 5000` dan apa hasilnya jika `jenis == 'Mobil'`?",
+          opts: [
+            "Looping for -> hasil 2000",
+            "Ternary conditional expression (if-else 1 baris) -> hasil 5000",
+            "List comprehension -> hasil [2000, 5000]",
+            "Lambda function -> hasil None"
+          ],
+          ans: 1,
+          right: "Conditional expression 1 baris menyingkat 4 baris if-else biasa: jika jenis bukan 'Motor', langsung memilih nilai setelah `else` yaitu 5000.",
+          wrong: ["Bukan loop.", "", "List pakai kurung siku [...].", "Lambda memakai kata kunci lambda."]
+        },
+        {
+          stage: "Tahap 5 • Validasi Dropdown Area",
+          code: { file: "app.py", start: 44, hl: [1], lines: [
+            "if len(plat) < 4 or jenis not in ('Motor', 'Mobil') or area not in ('Barat', 'Timur', 'Basement'):",
+            "    return render_template('add.html', error='Input wajib valid!')"
+          ]},
+          q: "Mengapa jika kita menambah opsi baru `'Utara'` di `<select name='area'>` pada add.html, kita WAJIB ikut menambah `'Utara'` di tuple Python pada baris 44?",
+          opts: [
+            "Jika lupa menambahkannya di tuple Python, setiap user yang memilih 'Utara' akan ditolak validasi `area not in (...)`!",
+            "Karena HTML tidak mengizinkan 4 option",
+            "Agar SQLite menghapus kolom area",
+            "Karena browser memblokir kata Utara"
+          ],
+          ans: 0,
+          right: "Whitelist di Flask harus selalu sinkron dengan daftar <option> di HTML.",
+          wrong: ["", "HTML bebas punya banyak option.", "Tidak terkait struktur DB.", "Browser tidak memblokir teks apa pun."]
+        },
+        {
+          stage: "Tahap 1 • Cek Rentang Jam Parkir",
+          code: { file: "app.py", start: 46, hl: [2], lines: [
+            "jam = int(jam_s)",
+            "if not (1 <= jam <= 48):",
+            "    return render_template('add.html', error='Lama parkir harus 1-48 jam!')"
+          ]},
+          q: "Jika user memasukkan `lama_jam = 0`, apa yang terjadi pada kode di atas?",
+          opts: [
+            "Disimpan dengan biaya Rp 0 dan status Normal",
+            "`not (1 <= 0 <= 48)` bernilai True -> menampilkan pesan error 'Lama parkir harus 1-48 jam!' dan membatalkan INSERT",
+            "Crash DivisionByZeroError",
+            "Biaya menjadi 20000"
+          ],
+          ans: 1,
+          right: "1 <= 0 adalah False, lalu `not False` menjadi True sehingga langsung masuk blok error dan me-return sebelum INSERT.",
+          wrong: ["Ditolak validasi.", "", "Tidak ada pembagian nol.", "Tidak tersimpan ke DB."]
+        },
+        {
+          stage: "Tahap 5 • Alur Lengkap Saat Delete",
+          code: { file: "app.py", start: 55, hl: [2, 3], lines: [
+            "@app.route('/delete/<int:id>')",
+            "def delete(id):",
+            "    conn = connectdb()",
+            "    conn.execute('DELETE FROM parkir WHERE id = ?', (id,))",
+            "    conn.commit(); conn.close(); return redirect(url_for('index'))"
+          ]},
+          q: "Setelah 1 kendaraan dihapus lewat `/delete/2`, apa yang otomatis terjadi dengan angka `Total Pemasukan Parkir` di halaman utama?",
+          opts: [
+            "Tetap memakai total lama sampai server di-restart",
+            "Otomatis berkurang menyesuaikan sisa data di database karena redirect kembali memanggil index() yang menjalankan query SUM(biaya) ulang",
+            "Menjadi 0 secara permanen",
+            "Harus dihitung manual oleh admin"
+          ],
+          ans: 1,
+          right: "Karena index() selalu membaca ulang data & menghitung SUM(biaya) dari SQLite tiap kali dibuka lewat GET '/', total pemasukan langsung akurat!",
+          wrong: ["Tidak di-cache; selalu query fresh dari SQLite.", "", "Hanya berkurang sejumlah biaya kendaraan #2.", "Terhitung otomatis oleh SQL."]
         }
       ]
     }

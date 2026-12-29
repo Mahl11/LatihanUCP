@@ -4,7 +4,7 @@
   const PAGE = document.body.dataset.page || "mp-home";
   const LETTERS = ["A", "B", "C", "D"];
 
-  // Balance A/B/C/D options per case study
+  // Balance A/B/C/D options cleanly while preserving wrong[] explanations
   function balancePool(list, offset) {
     list.forEach((item, idx) => {
       const target = (idx + offset) % 4;
@@ -23,6 +23,7 @@
       item.ans = target;
     });
   }
+  balancePool(M.basicQuizzes, 0);
   M.cases.forEach((cs, i) => balancePool(cs.quizzes, i + 1));
 
   function loadState() {
@@ -58,15 +59,21 @@
         if (state.checks[it.id]) checkDone++;
       });
     });
-    let qTot = 0, qOk = 0;
+    let basicOk = 0;
+    M.basicQuizzes.forEach((q, idx) => {
+      if (state.quiz[`basic:${idx}`] === q.ans) basicOk++;
+    });
+    let caseQTot = 0, caseQOk = 0;
     M.cases.forEach(cs => {
       cs.quizzes.forEach((q, idx) => {
-        qTot++;
-        if (state.quiz[`${cs.id}:${idx}`] === q.ans) qOk++;
+        caseQTot++;
+        if (state.quiz[`${cs.id}:${idx}`] === q.ans) caseQOk++;
       });
     });
-    let intOk = M.interviews.filter((_, i) => state.intDone[i] === "ok").length;
-    return { checkTot, checkDone, qTot, qOk, intTot: M.interviews.length, intOk };
+    const qTot = M.basicQuizzes.length + caseQTot;
+    const qOk = basicOk + caseQOk;
+    const intOk = M.interviews.filter((_, i) => state.intDone[i] === "ok").length;
+    return { checkTot, checkDone, basicTot: M.basicQuizzes.length, basicOk, caseQTot, caseQOk, qTot, qOk, intTot: M.interviews.length, intOk };
   }
 
   function caseQuizStats(cs) {
@@ -90,6 +97,30 @@
   }
   window.mpSpeak = speakId;
 
+  window.mpOpenZoom = function (src, title) {
+    let lb = document.getElementById("mp-lightbox");
+    if (!lb) {
+      lb = document.createElement("div");
+      lb.id = "mp-lightbox";
+      lb.className = "lightbox";
+      document.body.appendChild(lb);
+    }
+    lb.style.display = "flex";
+    lb.innerHTML = `
+      <div class="lightbox-bar">
+        <strong style="font-size:13px;">${esc(title)} (Scroll / cubit untuk zoom)</strong>
+        <button class="btn" style="min-height:34px;padding:4px 12px;" onclick="mpCloseZoom()">✕ Tutup</button>
+      </div>
+      <div class="lightbox-scroll" onclick="if(event.target===this) mpCloseZoom()">
+        <img src="${src}" alt="${esc(title)}" />
+      </div>
+    `;
+  };
+  window.mpCloseZoom = function () {
+    const lb = document.getElementById("mp-lightbox");
+    if (lb) lb.style.display = "none";
+  };
+
   window.mpCopyCode = function (btnId, rawId) {
     const el = document.getElementById(rawId);
     const btn = document.getElementById(btnId);
@@ -107,6 +138,86 @@
     const el = document.getElementById("nav-strip");
     if (el) el.classList.toggle("open");
   };
+
+  function buildVscBlock(codeObj) {
+    if (!codeObj || !codeObj.lines) return "";
+    const start = codeObj.start || 1;
+    const hlSet = new Set(codeObj.hl || []);
+    const linesHtml = codeObj.lines.map((ln, i) => {
+      const num = i + 1;
+      const isHl = hlSet.has(num);
+      return `<div class="mp-vsc-line ${isHl ? "hl" : ""}"><span class="mp-vsc-ln">${start + i}</span><span>${esc(ln)}</span></div>`;
+    }).join("");
+    return `
+      <div class="mp-vsc-box">
+        <div class="mp-vsc-bar">
+          <span>VS Code • ${esc(codeObj.file || "app.py")}</span>
+          <span>${hlSet.size ? "★ Baris Disorot Kuning" : "Kode Real"}</span>
+        </div>
+        <div class="mp-vsc-lines">${linesHtml}</div>
+      </div>
+    `;
+  }
+
+  function buildMcqHtml(cid, idx, item, prefixTag, rerenderFn) {
+    const key = `${cid}:${idx}`;
+    const chosen = state.quiz[key];
+    const done = chosen !== undefined;
+    const ok = done && chosen === item.ans;
+
+    const mediaHtml = item.img
+      ? `
+        <div class="q-visual-wrap">
+          <div class="q-visual-bar">
+            <span>📷 Screenshot Asli VS Code / Browser (Klik gambar untuk zoom)</span>
+            <button type="button" class="btn" style="min-height:28px;padding:2px 8px;font-size:11px;" onclick="mpOpenZoom('${item.img}','${esc(prefixTag)} • Soal ${idx + 1}')">🔍 Perbesar</button>
+          </div>
+          <img class="q-visual-img" src="${item.img}" alt="Screenshot kode VS Code" onclick="mpOpenZoom('${item.img}','${esc(prefixTag)} • Soal ${idx + 1}')" />
+        </div>
+      `
+      : "";
+
+    const codeHtml = item.code ? buildVscBlock(item.code) : "";
+
+    const opts = item.opts.map((o, oi) => {
+      let cls = "opt-btn", mark = "";
+      if (done) {
+        if (oi === item.ans) { cls += " right"; mark = " ✓"; }
+        else if (oi === chosen) { cls += " wrong"; mark = " ✕"; }
+        else cls += " dim";
+      }
+      return `<button class="${cls}" ${done ? "disabled" : ""} onclick="${rerenderFn}('${cid}',${idx},${oi})"><strong>${LETTERS[oi]}.</strong> ${esc(o)}${mark}</button>`;
+    }).join("");
+
+    let fb = "";
+    if (done) {
+      const wWhy = (!ok && item.wrong && item.wrong[chosen])
+        ? `<div class="fb-detail"><b>Kenapa ${LETTERS[chosen]} salah:</b> ${esc(item.wrong[chosen])}</div>` : "";
+      fb = `
+        <div class="fb-box ${ok ? "ok" : "bad"}">
+          <div><b>${ok ? "✓ BENAR!" : `✕ SALAH (Jawaban: ${LETTERS[item.ans]})`}</b></div>
+          ${wWhy}
+          <div class="fb-detail"><b>Penjelasan:</b> ${esc(item.right)}</div>
+        </div>
+      `;
+    }
+
+    const stagePill = item.stage ? `<span style="font-size:11.5px;font-weight:700;color:var(--muted);">${esc(item.stage)}</span>` : "";
+
+    return `
+      <div class="q-card">
+        <div class="q-meta">
+          <span class="pill" style="background:${ok ? "#16a34a" : done ? "#dc2626" : "var(--accent)"};">${prefixTag} • Soal ${idx + 1}</span>
+          ${stagePill}
+        </div>
+        ${mediaHtml}
+        ${codeHtml}
+        <div class="q-text">${esc(item.q)}</div>
+        <div class="opts-grid">${opts}</div>
+        ${fb}
+      </div>
+    `;
+  }
 
   function renderHeaderFooter() {
     const st = statsAll();
@@ -146,7 +257,7 @@
         </div>
         <div class="mobile-dock">
           ${prev ? `<a class="btn" href="${prev.href}">← Back</a>` : `<a class="btn" href="multiplatform.html">🏠 Hub</a>`}
-          <a class="btn" style="background:#f59e0b;border-color:#f59e0b;color:#0f172a;" href="multiplatform-interview.html">🎤 Interview</a>
+          <a class="btn" style="background:#f59e0b;border-color:#f59e0b;color:#0f172a;" href="multiplatform-visual.html">🎨 Visual</a>
           ${next ? `<a class="btn btn-primary" href="${next.href}">Next →</a>` : `<a class="btn btn-primary" href="multiplatform.html">🏠 Hub</a>`}
         </div>
       `;
@@ -161,7 +272,7 @@
   };
 
   window.mpResetAll = function () {
-    if (!confirm("Reset semua checklist, quiz, dan status interview UCP 3?")) return;
+    if (!confirm("Reset semua checklist, 95 quiz, dan status interview UCP 3?")) return;
     state = { checks: {}, quiz: {}, intDone: {} };
     saveState(state);
     renderPage();
@@ -182,9 +293,9 @@
           </div>
           <div>
             <h3 class="tile-title">${cs.title}</h3>
-            <p class="tile-hint">Sumber: ${cs.source} • Target ${cs.targetMin} mnt</p>
+            <p class="tile-hint">${cs.source} • Target ${cs.targetMin} mnt</p>
           </div>
-          <div class="tile-cta"><span>Buka Soal &amp; Quiz</span><span>→</span></div>
+          <div class="tile-cta"><span>Tahapan + 10 Quiz Kode</span><span>→</span></div>
         </a>
       `;
     }).join("");
@@ -216,29 +327,29 @@
     app.innerHTML = `
       <div class="hero-banner">
         <div class="hero-kicker">Pemrograman Multiplatform • UCP 3 Pemrograman Web Flask Praktikum</div>
-        <h1>🚀 Program Belajar Efektif Kebut Semalam (Flask + SQLite)</h1>
-        <div class="hero-meta">Fokus 90 Menit Coding Laptop + Cheatsheet Print 1 Lembar Bolak-Balik + Sesi Interview Penguji.</div>
+        <h1>🚀 Program Kebut Semalam (Malam 21:45 + Pagi Besok)</h1>
+        <div class="hero-meta">Alur realistis anti-begadang: Refresh Dasar + Visual Kode VS Code → Coding Nyata → 95 Quiz → 20 Simulator Interview.</div>
       </div>
 
       <div class="card">
         <div class="card-title">
-          <span>⚠️ Rules Wajib UCP 3 Besok (Jangan Kena Diskualifikasi!)</span>
+          <span>⚠️ Rules Wajib UCP 3 Besok</span>
           <span class="pill" style="background:#dc2626;">Pagi 09:10 • Siang 13:30 • 90 Menit</span>
         </div>
         <div class="grid-2">
           <div class="box box-warn">
             <div class="box-label" style="color:#b45309;">Batas Cheatsheet (Rule 4 — Kritis!)</div>
             <p style="margin:2px 0 0;font-size:13.5px;">
-              • <b>Jika PRINT:</b> maksimal <b>1 LEMBAR BOLAK-BALIK</b> (2 halaman saja — file <code>CHEATSHEET_UCP3_SIAP_PRINT.pdf</code> sudah pas 2 halaman!).<br>
+              • <b>Jika PRINT:</b> maksimal <b>1 LEMBAR BOLAK-BALIK</b> (2 halaman saja — file <code>Cheatsheet UCP 3 Siap Print.pdf</code> sudah pas 2 halaman!).<br>
               • <b>Jika TULIS TANGAN Folio:</b> maksimal 2 lembar bolak-balik.<br>
-              • Lebih dari batas akan <b>diambil pengawas</b>! Di meja HANYA boleh ada <b>Laptop + Cheatsheet</b>.
+              • Di meja HANYA ada <b>Laptop + Cheatsheet</b>. Lebih dari batas diambil pengawas!
             </p>
           </div>
           <div class="box box-accent">
-            <div class="box-label">HP &amp; Interview (Rule 3 &amp; 5)</div>
+            <div class="box-label">HP &amp; Sesi Interview (Rule 3 &amp; 5)</div>
             <p style="margin:2px 0 0;font-size:13.5px;">
-              • <b>Semua HP</b> diletakkan di meja dosen/depan (ditunggu 10 menit jika jumlah tidak sesuai hadir).<br>
-              • <b>Ada Sesi Interview:</b> wajib demo CRUD + jelaskan kode (<code>row_factory</code>, <code>commit()</code>, <code>GET/POST</code>, <code>redirect(url_for())</code>, aturan <code>if-elif</code>).
+              • <b>Semua HP</b> dikumpulkan ke meja dosen/depan sebelum ujian dimulai.<br>
+              • <b>Ada Sesi Interview:</b> demo CRUD + jelaskan fungsi kode (<code>row_factory</code>, <code>commit()</code>, <code>GET/POST</code>, <code>redirect(url_for())</code>, aturan <code>if-elif</code>).
             </p>
           </div>
         </div>
@@ -246,10 +357,11 @@
 
       <div class="card">
         <div class="card-title">
-          <span>📅 Progress Kebut Semalam Kamu (${st.checkDone}/${st.checkTot} • ${pct}%)</span>
+          <span>📅 Progress Kebut Semalam (${st.checkDone}/${st.checkTot} • ${pct}%)</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a class="btn btn-primary" href="multiplatform-kasus.html">💻 Latihan Kasus + Quiz (${st.qOk}/${st.qTot})</a>
-            <a class="btn" href="multiplatform-interview.html">🎤 Simulasi Interview (${st.intOk}/${st.intTot})</a>
+            <a class="btn" style="border-color:#c2410c;color:#c2410c;" href="multiplatform-visual.html">🎨 Visual &amp; Refresh (${st.basicOk}/${st.basicTot})</a>
+            <a class="btn btn-primary" href="multiplatform-kasus.html">💻 8 Kasus + Quiz (${st.caseQOk}/${st.caseQTot})</a>
+            <a class="btn" href="multiplatform-interview.html">🎤 Interview (${st.intOk}/${st.intTot})</a>
             <button class="btn" onclick="mpResetAll()">↺ Reset</button>
           </div>
         </div>
@@ -257,27 +369,133 @@
         ${roadHtml}
       </div>
 
-      <div class="section-kicker">Peta ${M.cases.length} Studi Kasus dari Praktikum &amp; Bekas UCP (Pilih untuk Latihan &amp; Quiz)</div>
+      <div class="section-kicker">Peta ${M.cases.length} Studi Kasus (Sinkron dengan Folder Latihan VS Code)</div>
       <div class="tile-grid">${tiles}</div>
     `;
   }
 
-  // ==================== 2. STUDI KASUS & QUIZ ====================
+  // ==================== 2. VISUALISASI & REFRESH KONSEP DASAR ====================
+  let visTab = "refresh"; // 'refresh' | 'flow' | 'quiz'
+  let flowStepIdx = 0;
+
+  window.mpSetVisTab = function (t) { visTab = t; renderVisualPage(); };
+  window.mpSetFlowStep = function (i) { flowStepIdx = i; renderVisualPage(); };
+  window.mpPickBasicQuiz = function (cid, idx, oi) {
+    const key = `${cid}:${idx}`;
+    if (state.quiz[key] !== undefined) return;
+    state.quiz[key] = oi;
+    saveState(state);
+    renderHeaderFooter();
+    renderVisualPage();
+  };
+  window.mpResetBasicQuiz = function () {
+    M.basicQuizzes.forEach((_, i) => { delete state.quiz[`basic:${i}`]; });
+    saveState(state);
+    renderHeaderFooter();
+    renderVisualPage();
+  };
+
+  function renderVisualPage() {
+    const app = document.getElementById("page-mount");
+    const st = statsAll();
+    let body = "";
+
+    if (visTab === "refresh") {
+      body = `
+        <div class="grid-2">
+          ${M.refreshCards.map(rc => `
+            <div class="box" style="border-top:5px solid ${rc.color};background:#ffffff;">
+              <span class="pill" style="background:${rc.color};margin-bottom:6px;">${rc.tag}</span>
+              <h3 style="margin:4px 0 6px;font-size:16px;">${rc.title}</h3>
+              <p style="margin:0 0 8px;font-size:13.5px;color:#334155;">${rc.summary}</p>
+              <ul style="margin:0 0 10px 18px;padding:0;font-size:13px;">
+                ${rc.points.map(p => `<li style="margin-bottom:4px;">${esc(p)}</li>`).join("")}
+              </ul>
+              ${buildVscBlock({ file: rc.codeFile, start: 1, hl: rc.codeHl, lines: rc.code })}
+            </div>
+          `).join("")}
+        </div>
+      `;
+    } else if (visTab === "flow") {
+      const f = M.visualFlow[flowStepIdx] || M.visualFlow[0];
+      body = `
+        <div class="card">
+          <div class="card-title"><span>🔄 Klik 5 Tahap Alur Kerja Nyata Flask + SQLite + Jinja2</span></div>
+          <div class="mp-flow-row">
+            ${M.visualFlow.map((fl, i) => `
+              <button class="mp-flow-btn ${i === flowStepIdx ? "active" : ""}" onclick="mpSetFlowStep(${i})">
+                <div class="mp-flow-num">${fl.step}</div>
+                <div style="font-weight:800;font-size:13px;color:#0f172a;">${fl.title}</div>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${fl.who}</div>
+              </button>
+            `).join("")}
+          </div>
+          <div class="box box-accent" style="margin-bottom:10px;">
+            <div class="box-label">${f.step}: ${f.title} (${f.who})</div>
+            <p style="margin:4px 0 0;font-size:14px;">${esc(f.desc)}</p>
+          </div>
+          ${buildVscBlock({ file: "Alur Kode Aktif", start: 1, hl: f.codeHl, lines: f.code })}
+          <div class="say-box">
+            <div class="box-label">Kenapa Ini Terjadi?</div>
+            <div style="font-size:13.5px;">${esc(f.explain)}</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>📷 Galeri Screenshot Asli VS Code &amp; Browser Kamu (Klik untuk Zoom)</span></div>
+          <div class="grid-2">
+            ${M.visualGallery.map(vg => `
+              <div class="box">
+                <strong style="font-size:13.5px;display:block;margin-bottom:6px;">${esc(vg.title)}</strong>
+                <img class="q-visual-img" style="max-height:240px;margin-bottom:8px;" src="${vg.img}" alt="${esc(vg.title)}" onclick="mpOpenZoom('${vg.img}','${esc(vg.title)}')" />
+                <div style="font-size:12.5px;color:var(--muted);">${esc(vg.caption)}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    } else {
+      body = `
+        <div class="card">
+          <div class="card-title">
+            <span>🧩 15 Soal Refresh Konsep Dasar + Screenshot VS Code (${st.basicOk}/${st.basicTot} Benar)</span>
+            <button class="btn" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="mpResetBasicQuiz()">↺ Reset Quiz Dasar</button>
+          </div>
+          ${M.basicQuizzes.map((q, idx) => buildMcqHtml("basic", idx, q, "Dasar", "mpPickBasicQuiz")).join("")}
+        </div>
+      `;
+    }
+
+    app.innerHTML = `
+      <div class="hero-banner">
+        <div class="hero-kicker">Refresh Keseluruhan Materi (UCP 1 → UCP 2 → UCP 3)</div>
+        <h1>🎨 Visualisasi Konsep &amp; Quiz Dasar (${st.basicOk}/${st.basicTot})</h1>
+        <div class="hero-meta">Mulai dari sini jika butuh menyegarkan ingatan: apa itu Python, SQLite, Flask, Jinja2, serta gambar kode real di VS Code.</div>
+      </div>
+
+      <div class="seg-tabs">
+        <button class="seg-btn ${visTab === "refresh" ? "active" : ""}" onclick="mpSetVisTab('refresh')">📖 Refresh Materi UCP 1-3</button>
+        <button class="seg-btn ${visTab === "flow" ? "active" : ""}" onclick="mpSetVisTab('flow')">🔄 Visual Alur &amp; Foto VS Code</button>
+        <button class="seg-btn ${visTab === "quiz" ? "active" : ""}" onclick="mpSetVisTab('quiz')">🧩 Quiz Dasar (${st.basicOk}/${st.basicTot})</button>
+      </div>
+
+      ${body}
+    `;
+  }
+
+  // ==================== 3. 8 STUDI KASUS & 80+15 QUIZ ====================
   let curCaseId = new URLSearchParams(window.location.search).get("case") || "klinik";
   if (curCaseId !== "mix" && !M.cases.some(c => c.id === curCaseId)) curCaseId = "klinik";
-  let caseTab = "soal"; // 'soal' | 'quiz' | 'kunci'
+  let caseTab = "soal"; // 'soal' | 'tahapan' | 'quiz' | 'kunci'
 
-  // 90-Min Exam Simulator Clock
   let clock = { sec: 5400, running: false, timer: null };
   function fmtClock(s) {
     const m = Math.floor(s / 60), r = s % 60;
     return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
   }
   window.mpToggleClock = function () {
-    if (clock.running) {
-      clearInterval(clock.timer);
-      clock.running = false;
-    } else {
+    if (clock.running) { clearInterval(clock.timer); clock.running = false; }
+    else {
       clock.running = true;
       clock.timer = setInterval(() => {
         clock.sec--;
@@ -289,20 +507,11 @@
     renderKasusPage();
   };
   window.mpResetClock = function (mins) {
-    clearInterval(clock.timer);
-    clock.running = false;
-    clock.sec = (mins || 90) * 60;
+    clearInterval(clock.timer); clock.running = false; clock.sec = (mins || 90) * 60;
     renderKasusPage();
   };
-
-  window.mpSelectCase = function (id) {
-    curCaseId = id;
-    renderKasusPage();
-  };
-  window.mpSetCaseTab = function (t) {
-    caseTab = t;
-    renderKasusPage();
-  };
+  window.mpSelectCase = function (id) { curCaseId = id; renderKasusPage(); };
+  window.mpSetCaseTab = function (t) { caseTab = t; renderKasusPage(); };
   window.mpPickQuiz = function (cid, idx, oi) {
     const key = `${cid}:${idx}`;
     if (state.quiz[key] !== undefined) return;
@@ -312,9 +521,8 @@
     renderKasusPage();
   };
   window.mpResetCaseQuiz = function (cid) {
-    if (cid === "mix") {
-      state.quiz = {};
-    } else {
+    if (cid === "mix") state.quiz = {};
+    else {
       const cs = M.cases.find(c => c.id === cid);
       if (cs) cs.quizzes.forEach((_, i) => { delete state.quiz[`${cid}:${i}`]; });
     }
@@ -323,82 +531,42 @@
     renderKasusPage();
   };
 
-  function buildMcqHtml(cid, idx, item, prefixTag) {
-    const key = `${cid}:${idx}`;
-    const chosen = state.quiz[key];
-    const done = chosen !== undefined;
-    const ok = done && chosen === item.ans;
-
-    const opts = item.opts.map((o, oi) => {
-      let cls = "opt-btn", mark = "";
-      if (done) {
-        if (oi === item.ans) { cls += " right"; mark = " ✓"; }
-        else if (oi === chosen) { cls += " wrong"; mark = " ✕"; }
-        else cls += " dim";
-      }
-      return `<button class="${cls}" ${done ? "disabled" : ""} onclick="mpPickQuiz('${cid}',${idx},${oi})"><strong>${LETTERS[oi]}.</strong> ${esc(o)}${mark}</button>`;
-    }).join("");
-
-    let fb = "";
-    if (done) {
-      const wWhy = (!ok && item.wrong && item.wrong[chosen])
-        ? `<div class="fb-detail"><b>Kenapa ${LETTERS[chosen]} salah:</b> ${esc(item.wrong[chosen])}</div>` : "";
-      fb = `
-        <div class="fb-box ${ok ? "ok" : "bad"}">
-          <div><b>${ok ? "✓ BENAR!" : `✕ SALAH (Jawaban: ${LETTERS[item.ans]})`}</b></div>
-          ${wWhy}
-          <div class="fb-detail"><b>Kenapa ${LETTERS[item.ans]} benar:</b> ${esc(item.right)}</div>
-        </div>
-      `;
-    }
-
-    return `
-      <div class="q-card">
-        <div class="q-meta">
-          <span class="pill" style="background:${ok ? "#16a34a" : done ? "#dc2626" : "var(--accent)"};">${prefixTag} • Soal ${idx + 1}</span>
-        </div>
-        <div class="q-text">${esc(item.q)}</div>
-        <div class="opts-grid">${opts}</div>
-        ${fb}
-      </div>
-    `;
-  }
-
   function renderKasusPage() {
     const app = document.getElementById("page-mount");
     const st = statsAll();
 
-    const pillsHtml = M.cases.map(cs => {
+    const pillsHtml = M.cases.map((cs, num) => {
       const qs = caseQuizStats(cs);
       const act = curCaseId === cs.id;
-      return `<button class="btn ${act ? "btn-primary" : ""}" style="min-height:36px;padding:5px 11px;font-size:12px;" onclick="mpSelectCase('${cs.id}')">${cs.title.split(" ")[0]} ${cs.title.split(" ")[1] || ""} (${qs.ok}/${qs.total})</button>`;
+      return `<button class="btn ${act ? "btn-primary" : ""}" style="min-height:36px;padding:5px 10px;font-size:12px;" onclick="mpSelectCase('${cs.id}')">#${num + 1} ${cs.title.split(" ")[0]} (${qs.ok}/${qs.total})</button>`;
     }).join("") + `<button class="btn ${curCaseId === "mix" ? "btn-primary" : ""}" style="min-height:36px;padding:5px 11px;font-size:12px;border-color:#f59e0b;" onclick="mpSelectCase('mix')">🎲 Semua Quiz (${st.qOk}/${st.qTot})</button>`;
 
     let mainBlock = "";
     if (curCaseId === "mix") {
       const cards = [];
-      M.cases.forEach(cs => {
-        cs.quizzes.forEach((q, idx) => {
-          cards.push(buildMcqHtml(cs.id, idx, q, cs.title.split(" ")[0]));
-        });
+      M.basicQuizzes.forEach((q, idx) => cards.push(buildMcqHtml("basic", idx, q, "Dasar", "mpPickQuiz")));
+      M.cases.forEach((cs, n) => {
+        cs.quizzes.forEach((q, idx) => cards.push(buildMcqHtml(cs.id, idx, q, `Kasus #${n + 1}`, "mpPickQuiz")));
       });
       mainBlock = `
         <div class="card">
           <div class="card-title">
-            <span>🎲 Bank Lengkap ${st.qTot} Soal Jebakan &amp; Logika UCP 3 (${st.qOk}/${st.qTot} Benar)</span>
+            <span>🎲 Bank Lengkap ${st.qTot} Soal (15 Konsep Dasar + 80 Soal Kode Real Kasus • ${st.qOk}/${st.qTot} Benar)</span>
             <button class="btn" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="mpResetCaseQuiz('mix')">↺ Reset Semua Quiz</button>
           </div>
           ${cards.join("")}
         </div>
       `;
     } else {
-      const cs = M.cases.find(c => c.id === curCaseId) || M.cases[0];
+      const csIdx = M.cases.findIndex(c => c.id === curCaseId);
+      const cs = M.cases[csIdx >= 0 ? csIdx : 0];
       const qs = caseQuizStats(cs);
       let tabContent = "";
+
       if (caseTab === "soal") {
         tabContent = `
           <div class="box box-accent" style="margin-bottom:10px;">
-            <div class="box-label">Skenario Soal (${cs.source})</div>
+            <div class="box-label">Skenario Soal • Folder Latihan: ${esc(cs.folderHint)}</div>
             <p style="margin:4px 0 0;font-size:14px;">${esc(cs.story)}</p>
           </div>
           <div class="grid-2">
@@ -414,18 +582,33 @@
             </div>
           </div>
         `;
+      } else if (caseTab === "tahapan") {
+        tabContent = `
+          <div class="box box-warn" style="margin-bottom:10px;">
+            <b>Panduan Eksekusi Bertahap (${cs.targetMin} Menit):</b> Ikuti 5 tahap urut di bawah ini saat mengetik di VS Code agar tidak bingung harus mulai dari mana.
+          </div>
+          ${(cs.steps || []).map((stp, i) => `
+            <div class="step-item">
+              <div class="step-num">${i + 1}</div>
+              <div style="font-size:14px;">${esc(stp)}</div>
+            </div>
+          `).join("")}
+          <div style="margin-top:10px;">
+            <button class="btn btn-primary" onclick="mpSetCaseTab('quiz')">Lanjut Tes 10 Soal Quiz Kasus Ini →</button>
+          </div>
+        `;
       } else if (caseTab === "quiz") {
         tabContent = `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <strong style="font-size:13.5px;">Skor Kasus Ini: ${qs.ok}/${qs.total}</strong>
+            <strong style="font-size:13.5px;">Skor Kasus #${csIdx + 1}: ${qs.ok}/${qs.total} (Setiap soal memakai potongan kode real / screenshot VS Code!)</strong>
             <button class="btn" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="mpResetCaseQuiz('${cs.id}')">↺ Reset Kasus Ini</button>
           </div>
-          ${cs.quizzes.map((q, idx) => buildMcqHtml(cs.id, idx, q, cs.title.split(" ")[0])).join("")}
+          ${cs.quizzes.map((q, idx) => buildMcqHtml(cs.id, idx, q, `Kasus #${csIdx + 1}`, "mpPickQuiz")).join("")}
         `;
       } else {
         tabContent = `
           <div class="box box-warn" style="margin-bottom:10px;">
-            <b>Tips Belajar Efektif:</b> Usahakan coba ketik sendiri dulu 20-40 menit sambil melihat Cheatsheet cetak, baru cocokkan dengan kunci di bawah!
+            <b>Aturan Emas Latihan:</b> Usahakan ketik sendiri dulu sesuai 5 Tahapan sebelum mencocokkan dengan kunci di bawah!
           </div>
           <div class="box" style="margin-bottom:10px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -447,12 +630,13 @@
       mainBlock = `
         <div class="card">
           <div class="card-title">
-            <span>${cs.title} <span class="pill" style="background:${cs.color};margin-left:6px;">${cs.badge}</span></span>
+            <span>#${csIdx + 1}. ${cs.title} <span class="pill" style="background:${cs.color};margin-left:6px;">${cs.badge}</span></span>
             <span style="font-size:12px;color:var(--muted);">Target ketik solo: ~${cs.targetMin} menit</span>
           </div>
-          <div class="seg-tabs">
+          <div class="seg-tabs" style="grid-template-columns:repeat(4,1fr);">
             <button class="seg-btn ${caseTab === "soal" ? "active" : ""}" onclick="mpSetCaseTab('soal')">📋 Soal &amp; Skema</button>
-            <button class="seg-btn ${caseTab === "quiz" ? "active" : ""}" onclick="mpSetCaseTab('quiz')">🧩 Quiz (${qs.ok}/${qs.total})</button>
+            <button class="seg-btn ${caseTab === "tahapan" ? "active" : ""}" onclick="mpSetCaseTab('tahapan')">🪜 5 Tahapan</button>
+            <button class="seg-btn ${caseTab === "quiz" ? "active" : ""}" onclick="mpSetCaseTab('quiz')">🧩 10 Quiz (${qs.ok}/${qs.total})</button>
             <button class="seg-btn ${caseTab === "kunci" ? "active" : ""}" onclick="mpSetCaseTab('kunci')">💻 Kunci Kode</button>
           </div>
           ${tabContent}
@@ -462,9 +646,9 @@
 
     app.innerHTML = `
       <div class="hero-banner">
-        <div class="hero-kicker">Workbench Praktik • Dari Bekas UCP &amp; Modul Praktikum</div>
-        <h1>💻 ${M.cases.length} Studi Kasus Flask + SQLite &amp; Quiz Jebakan</h1>
-        <div class="hero-meta">Pilih salah satu kasus, nyalakan timer latihan, kerjakan di VS Code berbekal Cheatsheet 1 lembar, lalu uji pemahaman di Quiz.</div>
+        <div class="hero-kicker">Workbench Praktik • Dari 15 Folder Latihan &amp; Modul Praktikum</div>
+        <h1>💻 ${M.cases.length} Studi Kasus + ${st.qTot} Quiz Kode Real</h1>
+        <div class="hero-meta">Baca Soal &rarr; Ikuti 5 Tahapan Pengerjaan di VS Code &rarr; Uji 10 Quiz per Kasus &rarr; Cek Kunci Kode.</div>
       </div>
 
       <div class="card">
@@ -489,12 +673,10 @@
     `;
   }
 
-  // ==================== 3. SIMULATOR SESI INTERVIEW ====================
+  // ==================== 4. SIMULATOR SESI INTERVIEW ====================
   let intFilter = "Semua";
   let intList = M.interviews.map((_, i) => i);
-  let intPos = 0;
-  let intReveal = false;
-  let intShowAll = false;
+  let intPos = 0, intReveal = false, intShowAll = false;
   let intSec = 60, intTimer = null, intRun = false;
 
   window.mpIntFilter = function (cat) {
@@ -517,20 +699,14 @@
     intReveal = false;
     renderInterviewPage();
   };
-  window.mpIntReveal = function () {
-    intReveal = !intReveal;
-    renderInterviewPage();
-  };
+  window.mpIntReveal = function () { intReveal = !intReveal; renderInterviewPage(); };
   window.mpIntMark = function (idx, status) {
     state.intDone[idx] = status;
     saveState(state);
     renderHeaderFooter();
     renderInterviewPage();
   };
-  window.mpIntToggleAll = function () {
-    intShowAll = !intShowAll;
-    renderInterviewPage();
-  };
+  window.mpIntToggleAll = function () { intShowAll = !intShowAll; renderInterviewPage(); };
   window.mpIntTimerToggle = function () {
     if (intRun) { clearInterval(intTimer); intRun = false; }
     else {
@@ -544,10 +720,7 @@
     }
     renderInterviewPage();
   };
-  window.mpIntTimerReset = function () {
-    clearInterval(intTimer); intRun = false; intSec = 60;
-    renderInterviewPage();
-  };
+  window.mpIntTimerReset = function () { clearInterval(intTimer); intRun = false; intSec = 60; renderInterviewPage(); };
 
   function renderInterviewPage() {
     const app = document.getElementById("page-mount");
@@ -640,6 +813,7 @@
   function renderPage() {
     renderHeaderFooter();
     if (PAGE === "mp-home") renderHome();
+    else if (PAGE === "mp-visual") renderVisualPage();
     else if (PAGE === "mp-kasus") renderKasusPage();
     else if (PAGE === "mp-interview") renderInterviewPage();
   }

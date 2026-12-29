@@ -99,23 +99,42 @@
   }
 
   function renderHeaderFooter() {
+    const topEl = document.getElementById("topbar-mount");
+    if (PAGE === "portal") {
+      if (topEl) {
+        topEl.innerHTML = `
+          <header class="topbar">
+            <div class="topbar-inner">
+              <a class="brand" href="index.html">
+                <span>🎓 LATIHAN UCP • ILHAM SAPUTRA</span>
+                <span class="brand-badge">PORTAL UJIAN</span>
+              </a>
+              <div class="topbar-right">
+                <div class="progress-pill">2 Mata Kuliah Aktif</div>
+              </div>
+            </div>
+          </header>
+        `;
+      }
+      return;
+    }
+
     const stats = totalQuizStats();
     const navHtml = D.nav.map(n =>
       `<a class="nav-link ${n.id === PAGE ? "active" : ""}" href="${n.href}">${n.label}</a>`
     ).join("");
 
-    const topEl = document.getElementById("topbar-mount");
     if (topEl) {
       topEl.innerHTML = `
         <header class="topbar">
           <div class="topbar-inner">
-            <a class="brand" href="index.html">
+            <a class="brand" href="reading.html">
               <span>🎓 UCP2 HUB</span>
               <span class="brand-badge">GROUP 4 • 08:15 WIB</span>
             </a>
             <div class="topbar-right">
               <div class="progress-pill">Score: ${stats.correct}/${stats.total}</div>
-              <a class="nav-link" style="background:#2563eb;border-color:#93c5fd;color:#ffffff;" href="multiplatform.html">💻 UCP 3 Flask</a>
+              <a class="nav-link" style="background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.35);color:#ffffff;" href="index.html">⇄ Pilih Matkul</a>
               <button type="button" class="menu-toggle" onclick="toggleMobileNav()">☰ Menu</button>
             </div>
           </div>
@@ -132,13 +151,13 @@
       pagerEl.innerHTML = `
         <div class="pager">
           ${prev ? `<a class="btn" href="${prev.href}">← ${prev.label}</a>` : `<span></span>`}
-          <a class="btn" href="index.html">🏠 Home</a>
+          <a class="btn" href="reading.html">🏠 Home</a>
           ${next ? `<a class="btn btn-primary" href="${next.href}">${next.label} →</a>` : `<span></span>`}
         </div>
         <div class="mobile-dock">
-          ${prev ? `<a class="btn" href="${prev.href}">← Back</a>` : `<a class="btn" href="index.html">🏠 Home</a>`}
+          ${prev ? `<a class="btn" href="${prev.href}">← Back</a>` : `<a class="btn" href="reading.html">🏠 Home</a>`}
           <a class="btn" style="background:#f59e0b;border-color:#f59e0b;color:#0f172a;" href="wawancara-penguji.html">🎲 All Quiz</a>
-          ${next ? `<a class="btn btn-primary" href="${next.href}">Next →</a>` : `<a class="btn btn-primary" href="index.html">🏠 Home</a>`}
+          ${next ? `<a class="btn btn-primary" href="${next.href}">Next →</a>` : `<a class="btn btn-primary" href="reading.html">🏠 Home</a>`}
         </div>
       `;
     }
@@ -375,15 +394,6 @@
     `;
 
     app.innerHTML = `
-      <div class="mp-switch-card">
-        <div>
-          <span class="pill" style="background:#f59e0b;color:#0f172a;">BARU • BESOK UJIAN UCP 3</span>
-          <h2 style="margin:6px 0 3px;font-size:18px;color:#ffffff;">💻 Pemrograman Multiplatform: Kebut Semalam Flask + SQLite</h2>
-          <div style="font-size:13px;color:#dbeafe;">Jadwal kebut semalam, 8 studi kasus ex-UCP + 32 quiz jebakan, &amp; simulator 20 soal sesi interview!</div>
-        </div>
-        <a class="btn" href="multiplatform.html">Buka Hub UCP 3 →</a>
-      </div>
-
       <section class="home-welcome">
         <span class="home-eyebrow">UCP2 • Group 4 • Tue 08:15 WIB</span>
         <h1>What do you want to study now?</h1>
@@ -850,9 +860,65 @@
     `;
   }
 
+  function renderPortal() {
+    const app = document.getElementById("page-mount");
+    const enSt = totalQuizStats();
+    let mpDoneChecks = 0, mpAnsweredQuiz = 0, mpIntOk = 0;
+    try {
+      const rawMp = JSON.parse(localStorage.getItem("ucp3_mp_v1") || "{}");
+      mpDoneChecks = Object.values(rawMp.checks || {}).filter(Boolean).length;
+      mpAnsweredQuiz = Object.keys(rawMp.quiz || {}).length;
+      mpIntOk = Object.values(rawMp.intDone || {}).filter(v => v === "ok").length;
+    } catch (_) {}
+
+    app.innerHTML = `
+      <section class="home-welcome">
+        <span class="home-eyebrow">LatihanUCP • Shortcut Akses Cepat</span>
+        <h1>Pilih Mata Kuliah UCP yang Mau Dipelajari</h1>
+        <p class="home-sub">Halaman depan ringkas tanpa ribet—tinggal pilih langsung fokus mata kuliah UCP aktif (otomatis siap ditambah ke 3+ opsi ke depannya).</p>
+      </section>
+
+      <div class="portal-grid">
+        <a class="portal-card" style="--tile-c:#0f766e;" href="reading.html">
+          <div>
+            <div class="tile-top" style="margin-bottom:10px;">
+              <span class="tile-badge" style="background:#0f766e;">UCP 2 • TI507</span>
+              <span class="tile-score" style="color:#0f766e;">Quiz ${enSt.correct}/${enSt.total}</span>
+            </div>
+            <h2 style="margin:0 0 6px;font-size:20px;color:#0f172a;">📚 English for Academic Reading</h2>
+            <p class="tile-hint" style="font-size:13.5px;line-height:1.5;">Briefing Group 4, Methods &amp; Facts vs Opinions, 5 Articles, 25 real paper images, &amp; Mr. Harris Oral Quiz Simulator.</p>
+          </div>
+          <div class="portal-meta">
+            <span class="stat-chip">📄 5 Articles + 25 Images</span>
+            <span class="stat-chip">🎲 ${enSt.total} Soal</span>
+          </div>
+          <div class="tile-cta" style="color:#0f766e;font-size:14px;"><span>Masuk Belajar Bahasa Inggris</span><span>→</span></div>
+        </a>
+
+        <a class="portal-card" style="--tile-c:#1d4ed8;" href="multiplatform.html">
+          <div>
+            <div class="tile-top" style="margin-bottom:10px;">
+              <span class="tile-badge" style="background:#1d4ed8;">UCP 3 • BESOK UJIAN</span>
+              <span class="tile-score" style="color:#1d4ed8;">Checklist ${mpDoneChecks} • Quiz ${mpAnsweredQuiz} • Interview ${mpIntOk}/20</span>
+            </div>
+            <h2 style="margin:0 0 6px;font-size:20px;color:#0f172a;">💻 Pemrograman Multiplatform</h2>
+            <p class="tile-hint" style="font-size:13.5px;line-height:1.5;">Kebut Semalam Flask + SQLite + Jinja2: Refresh Dasar UCP 1–3, Visualisasi Alur Kode VS Code, 8 Studi Kasus (10 Soal/Kasus), &amp; 20 Simulator Interview.</p>
+          </div>
+          <div class="portal-meta">
+            <span class="stat-chip">🎨 Visual Alur &amp; Refresh</span>
+            <span class="stat-chip">🧩 95 Soal Kode Real</span>
+            <span class="stat-chip">🎤 20 Interview</span>
+          </div>
+          <div class="tile-cta" style="color:#1d4ed8;font-size:14px;"><span>Masuk Belajar Multiplatform UCP 3</span><span>→</span></div>
+        </a>
+      </div>
+    `;
+  }
+
   function renderPage() {
     renderHeaderFooter();
-    if (PAGE === "home") renderHome();
+    if (PAGE === "portal") renderPortal();
+    else if (PAGE === "home") renderHome();
     else if (PAGE === "brief") renderBriefingPage();
     else if (PAGE === "meth") renderMethodsPage();
     else if (PAGE === "interview") renderAllQuizDeck();
