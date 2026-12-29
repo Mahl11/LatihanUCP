@@ -356,8 +356,9 @@ tr:nth-child(even) td { background: #f8fafc; }
 }
 .q-visual-img {
   display: block;
-  width: 100%;
-  max-width: 760px;
+  width: auto;
+  max-width: 100%;
+  height: auto;
   max-height: 430px;
   object-fit: contain;
   margin: 0 auto;

@@ -248,22 +248,22 @@ window.MP_UCP3_DATA = {
   visualGallery: [
     {
       title: "1. VS Code: Flask Full CRUD + Terminal Running (FlaskSQLite_118)",
-      img: "assets/mp/vscode_flask_crud.jpg",
+      img: "assets/mp/gallery_flask_crud.png",
       caption: "Sidebar kiri menunjukkan struktur project Flask (static/, templates/, app.py, books.db). Terminal bawah menampilkan server aktif di port 6001 dan log HTTP GET / 200."
     },
     {
       title: "2. Browser: Hasil Render Daftar Buku + CSS (FlaskSQLite_118)",
-      img: "assets/mp/browser_daftar_buku.jpg",
+      img: "assets/mp/gallery_browser_buku.png",
       caption: "Halaman '/' hasil render_template('index.html', books=books) dengan looping card dan tombol Edit serta Hapus yang memakai url_for()."
     },
     {
       title: "3. VS Code: Flask Routing + Preview Login (FlaskRouting_118)",
-      img: "assets/mp/vscode_flask_routing.jpg",
+      img: "assets/mp/gallery_flask_routing.png",
       caption: "Menumpuk @app.route('/') & @app.route('/login', methods=['GET', 'POST']), lalu redirect(url_for('success', name=username))."
     },
     {
       title: "4. VS Code: Lapisan SQLite connect, init_db, commit, fetchall (UCP 2)",
-      img: "assets/mp/vscode_sqlite_layer.jpg",
+      img: "assets/mp/gallery_sqlite_layer.png",
       caption: "Pola SQLite yang sama persis dipakai di Flask: CREATE TABLE IF NOT EXISTS, conn.commit(), conn.close(), dan SELECT ... fetchall()."
     }
   ],
@@ -294,8 +294,8 @@ window.MP_UCP3_DATA = {
     },
     {
       stage: "Konsep Dasar • Apa Itu SQLite",
-      img: "assets/mp/vscode_sqlite_layer.jpg",
-      q: "Perhatikan screenshot asli VS Code di atas (`LAYER 1`, baris 38-64). Apa itu SQLite dalam aplikasi Python ini?",
+      img: "assets/mp/crop_sqlite_koneksi.png",
+      q: "Perhatikan sorotan kode VS Code di atas (baris 38-64). Apa itu SQLite dalam aplikasi Python ini?",
       opts: [
         "Server cloud berbayar di internet yang wajib Wi-Fi",
         "Basis data relasional lokal berbasis 1 file (.db) yang langsung terpasang di Python tanpa perlu menjalankan server DB terpisah",
@@ -313,8 +313,8 @@ window.MP_UCP3_DATA = {
     },
     {
       stage: "Visual Kode Asli • Fungsi Flask CRUD",
-      img: "assets/mp/vscode_flask_crud.jpg",
-      q: "Perhatikan screenshot asli VS Code (`FlaskSQLite_118/app.py`, baris 7-10). Apa kegunaan `conn.row_factory = sqlite3.Row` pada baris ke-9?",
+      img: "assets/mp/crop_flask_connectdb.png",
+      q: "Perhatikan sorotan kode VS Code (`FlaskSQLite_118/app.py`, baris 7-10) di atas. Apa kegunaan `conn.row_factory = sqlite3.Row` pada baris ke-9?",
       opts: [
         "Menghapus baris kosong di tabel books otomatis",
         "Membuat baris hasil query bisa diakses memakai nama kolom (book['judul'] atau book.judul), bukan index angka (book[1])",
@@ -332,8 +332,8 @@ window.MP_UCP3_DATA = {
     },
     {
       stage: "Visual Kode Asli • Fungsi Primary Key",
-      img: "assets/mp/vscode_sqlite_layer.jpg",
-      q: "Lihat baris 52 pada screenshot VS Code di atas: `id INTEGER PRIMARY KEY AUTOINCREMENT`. Apa fungsi kata kunci ini?",
+      img: "assets/mp/crop_sqlite_initdb.png",
+      q: "Lihat baris 52 pada sorotan kode VS Code di atas: `id INTEGER PRIMARY KEY AUTOINCREMENT`. Apa fungsi kata kunci ini?",
       opts: [
         "User wajib mengetik ID unik sendiri di form tambah",
         "Menjadikan kolom id sebagai pengenal unik setiap baris yang nilainya terisi otomatis bertambah 1 saat INSERT",
@@ -351,8 +351,8 @@ window.MP_UCP3_DATA = {
     },
     {
       stage: "Visual Kode Asli • Terminal Server Flask",
-      img: "assets/mp/vscode_flask_crud.jpg",
-      q: "Lihat terminal bawah screenshot VS Code di atas: `192.168.1.12 - - \"GET / HTTP/1.1\" 200 -`. Apa artinya?",
+      img: "assets/mp/crop_flask_terminal.png",
+      q: "Lihat log Terminal VS Code di atas: `192.168.1.12 - - \"GET / HTTP/1.1\" 200 -`. Apa artinya?",
       opts: [
         "Server crash karena kode error 200",
         "Browser berhasil membuka halaman utama '/' menggunakan method GET dan menerima respons sukses (HTTP 200 OK)",
@@ -370,8 +370,23 @@ window.MP_UCP3_DATA = {
     },
     {
       stage: "Visual Kode Asli • Flask Routing & Redirect",
-      img: "assets/mp/vscode_flask_routing.jpg",
-      q: "Perhatikan screenshot `FlaskRouting_118` di atas (baris 8-19). Apa yang terjadi saat user mengisi username 'ilham' & password '123' lalu klik Login?",
+      code: { file: "FlaskRouting_118/app.py", start: 6, hl: [9, 14, 15], lines: [
+        "@app.route('/', methods=['GET', 'POST'])",
+        "@app.route('/login', methods=['GET', 'POST'])",
+        "def login():",
+        "    if request.method == 'POST':",
+        "        username = request.form.get('username', '').strip()",
+        "        password = request.form.get('password', '').strip()",
+        "        if not username or not password:",
+        "            return render_template('login.html', error='Username dan password wajib diisi.')",
+        "        return redirect(url_for('success', name=username))",
+        "    return render_template('login.html')",
+        "",
+        "@app.route('/success/<name>')",
+        "def success(name):",
+        "    return render_template('login.html', message=f'Selamat datang, {name}!')"
+      ]},
+      q: "Perhatikan kode asli `FlaskRouting_118/app.py` di atas. Apa yang terjadi saat user mengisi username 'ilham' & password '123' lalu klik Login?",
       opts: [
         "Browser berhenti di halaman error 404",
         "Flask mengeksekusi redirect(url_for('success', name='ilham')) lalu membuka /success/ilham dan mencetak 'Selamat datang, ilham!'",
@@ -414,8 +429,8 @@ window.MP_UCP3_DATA = {
     },
     {
       stage: "Visual Kode Asli • Fungsi Bisnis & Return 2 Nilai",
-      img: "assets/mp/vscode_logic.jpg",
-      q: "Perhatikan screenshot asli fungsi logika UCP 2 (`BUSINES LOGIC.png`) di atas. Jika di UCP 3 kita membuat `def prediksi(tidur, stres, cemas): return 'Risiko Tinggi', '#DC2626'`, bagaimana cara menerima kedua nilai itu di Flask?",
+      img: "assets/mp/crop_logic_rules.png",
+      q: "Perhatikan sorotan kode logika UCP 2 (`hitung_prediksi_risiko`) di atas. Jika di UCP 3 kita membuat `def prediksi(tidur, stres, cemas): return 'Risiko Tinggi', '#DC2626'`, bagaimana cara menerima kedua nilai itu di Flask?",
       opts: [
         "hasil = prediksi(tidur, stres, cemas)  # otomatis jadi string gabungan",
         "hasil, warna = prediksi(tidur, stres, cemas)",
@@ -457,8 +472,8 @@ window.MP_UCP3_DATA = {
     },
     {
       stage: "Konsep Dasar • Struktur Folder Wajib Flask",
-      img: "assets/mp/vscode_flask_crud.jpg",
-      q: "Lihat panel kiri VS Code (`FlaskSQLite_118`). Mengapa file HTML harus ditaruh di folder `templates/` dan file CSS di `static/`?",
+      img: "assets/mp/crop_flask_folders.png",
+      q: "Lihat sorotan struktur folder VS Code (`FlaskSQLite_118`) di atas. Mengapa file HTML harus ditaruh di folder `templates/` dan file CSS di `static/`?",
       opts: [
         "Hanya gaya kerapian pribadi mahasiswa, bebas dinamai 'halaman/' atau 'css/' tanpa ubah setting",
         "Aturan bawaan Flask: render_template() otomatis mencari folder 'templates/' dan url_for('static', ...) mencari folder 'static/'",
@@ -527,8 +542,8 @@ window.MP_UCP3_DATA = {
     },
     {
       stage: "Visual Kode Asli • Dynamic Browser UI",
-      img: "assets/mp/browser_daftar_buku.jpg",
-      q: "Lihat tombol merah 'Hapus' pada kartu buku 'AKSI MASSA' di screenshot browser di atas. Route Flask mana yang dipanggil ketika tombol itu diklik?",
+      img: "assets/mp/crop_browser_card.png",
+      q: "Lihat tombol merah 'Hapus' pada kartu buku 'AKSI MASSA' di atas. Route Flask mana yang dipanggil ketika tombol itu diklik?",
       opts: [
         "@app.route('/delete', methods=['POST'])",
         "@app.route('/delete/<int:id>')",
@@ -746,8 +761,8 @@ window.MP_UCP3_DATA = {
       quizzes: [
         {
           stage: "Tahap 1 • Konsep & SQLite",
-          img: "assets/mp/vscode_sqlite_layer.jpg",
-          q: "Perhatikan screenshot asli VS Code di atas (baris 46-64 `init_db()`). Kenapa kita menggunakan `CREATE TABLE IF NOT EXISTS konseling` dan bukan hanya `CREATE TABLE konseling`?",
+          img: "assets/mp/crop_sqlite_initdb.png",
+          q: "Perhatikan sorotan kode VS Code di atas (baris 43-64 `init_db()`). Kenapa kita menggunakan `CREATE TABLE IF NOT EXISTS ...` dan bukan hanya `CREATE TABLE ...`?",
           opts: [
             "Supaya tidak terjadi error OperationalError: table already exists ketika app.py dijalankan untuk kedua kalinya",
             "Agar tabel otomatis menghapus semua isi lama setiap kali server dinyalakan",
@@ -1161,8 +1176,8 @@ window.MP_UCP3_DATA = {
         },
         {
           stage: "Tahap 4 • Lupa commit() di /selesai",
-          img: "assets/mp/vscode_flask_crud.jpg",
-          q: "Lihat alur `conn.commit()` + `conn.close()` pada screenshot kode Flask di atas. Jika di `/selesai/<int:id>` kamu lupa memanggil `conn.commit()`, apa gejalanya?",
+          img: "assets/mp/crop_flask_initdb.png",
+          q: "Lihat baris 19-20 `conn.commit()` dan `conn.close()` pada sorotan kode Flask di atas. Jika di `/selesai/<int:id>` kamu lupa memanggil `conn.commit()`, apa gejalanya?",
           opts: [
             "Muncul layar error 500 merah di browser",
             "Halaman kembali ke '/' tanpa error, tetapi badge status di tabel tetap tertulis 'Diproses'",
@@ -1358,8 +1373,12 @@ window.MP_UCP3_DATA = {
       quizzes: [
         {
           stage: "Tahap 1 • Host & Port Flask",
-          img: "assets/mp/vscode_flask_crud.jpg",
-          q: "Lihat baris 70 pada screenshot `FlaskSQLite_118` di atas: `app.run(host='0.0.0.0', port=6001, debug=True)`. Apa fungsi parameter `debug=True` saat kamu mengerjakan ujian 90 menit?",
+          code: { file: "FlaskSQLite_118/app.py", start: 68, hl: [3], lines: [
+            "if __name__ == '__main__':",
+            "    init_db()",
+            "    app.run(host='0.0.0.0', port=6001, debug=True)"
+          ]},
+          q: "Lihat baris 70 pada kode asli `FlaskSQLite_118/app.py` di atas: `app.run(host='0.0.0.0', port=6001, debug=True)`. Apa fungsi parameter `debug=True` saat kamu mengerjakan ujian 90 menit?",
           opts: [
             "Menghapus database setiap 5 menit",
             "Server otomatis restart saat kamu Save kode di VS Code & menampilkan pesan detail error jika terjadi kesalahan Python",
@@ -1485,8 +1504,8 @@ window.MP_UCP3_DATA = {
         },
         {
           stage: "Tahap 5 • Tampilan Browser Card",
-          img: "assets/mp/browser_daftar_buku.jpg",
-          q: "Pada screenshot aplikasi Daftar Buku (`FlaskSQLite_118`) di atas, ketika tombol '+ Tambah Buku' ditekan, apa method HTTP yang dikirim browser dan fungsi apa yang merespons?",
+          img: "assets/mp/crop_browser_card.png",
+          q: "Pada tampilan kartu Daftar Buku (`FlaskSQLite_118`) di atas, ketika tombol '+ Tambah Buku' ditekan, apa method HTTP yang dikirim browser dan fungsi apa yang merespons?",
           opts: [
             "HTTP POST -> delete()",
             "HTTP GET -> add() mengembalikan render_template('add.html')",
@@ -1807,8 +1826,8 @@ window.MP_UCP3_DATA = {
         },
         {
           stage: "Tahap 5 • Visual Kode Real Validasi",
-          img: "assets/mp/vscode_logic.jpg",
-          q: "Mirip screenshot kode UCP 2 (`BUSINES LOGIC.png`) di atas yang memakai banyak kondisi bertingkat: jika pendaftar Beasiswa menginput IPK `2.50` dan gaji `1000000`, mana cabang yang dieksekusi di `cek_kelayakan`?",
+          img: "assets/mp/crop_logic_rules.png",
+          q: "Mirip sorotan fungsi bertingkat `hitung_prediksi_risiko` di atas: jika pendaftar Beasiswa menginput IPK `2.50` dan gaji `1000000`, mana cabang yang dieksekusi di `cek_kelayakan`?",
           opts: [
             "Prioritas Layak (#16A34A)",
             "Perlu Verifikasi (#FACC15)",
@@ -2091,8 +2110,8 @@ window.MP_UCP3_DATA = {
         },
         {
           stage: "Tahap 1 • Konsep Dasar SQLite INSERT vs UPDATE",
-          img: "assets/mp/vscode_sqlite_layer.jpg",
-          q: "Perhatikan perbedaan tugas: menambah temuan barang baru di `/add` memakai perintah SQL ______, sedangkan mencatat nama pengambil di `/ambil/<id>` memakai ______.",
+          img: "assets/mp/crop_flask_initdb.png",
+          q: "Berdasarkan skema tabel seperti sorotan kode di atas: menambah barang baru di `/add` memakai perintah SQL ______, sedangkan mencatat pengambil di `/ambil/<id>` memakai ______.",
           opts: [
             "SELECT ... ; DELETE ...",
             "INSERT INTO ... ; UPDATE ... SET ... WHERE id=?",
@@ -2313,8 +2332,8 @@ window.MP_UCP3_DATA = {
         },
         {
           stage: "Tahap 4 • Edit Menghitung Ulang",
-          img: "assets/mp/vscode_logic.jpg",
-          q: "Dalam pola logika seperti screenshot `BUSINES LOGIC` di atas, apa kesalahan fatal yang sering dibuat saat menulis route `/edit/<int:id>` pada kasus Nilai atau Klinik?",
+          img: "assets/mp/crop_logic_rules.png",
+          q: "Dalam fungsi aturan bertingkat seperti sorotan kode di atas, apa kesalahan fatal yang sering dibuat saat menulis route `/edit/<int:id>` pada kasus Nilai atau Klinik?",
           opts: [
             "Lupa memanggil ulang fungsi tentukan_grade() / prediksi() sebelum UPDATE sehingga skor/grade di database jadi tidak cocok dengan nilai barunya",
             "Memakai method POST pada form edit",
@@ -2472,8 +2491,16 @@ window.MP_UCP3_DATA = {
         },
         {
           stage: "Tahap 2 • Single-Page GET & POST",
-          img: "assets/mp/vscode_flask_routing.jpg",
-          q: "Lihat screenshot `FlaskRouting_118` di atas (baris 6-16). Mengapa 2 decorator `@app.route('/')` dan `@app.route('/login', methods=['GET', 'POST'])` bisa ditaruh di atas 1 fungsi `def login():`?",
+          code: { file: "FlaskRouting_118/app.py", start: 6, hl: [1, 2, 3], lines: [
+            "@app.route('/', methods=['GET', 'POST'])",
+            "@app.route('/login', methods=['GET', 'POST'])",
+            "def login():",
+            "    if request.method == 'POST':",
+            "        username = request.form.get('username', '').strip()",
+            "        password = request.form.get('password', '').strip()",
+            "        return redirect(url_for('success', name=username))"
+          ]},
+          q: "Lihat kode asli `FlaskRouting_118/app.py` (baris 6-14) di atas. Mengapa 2 decorator `@app.route('/')` dan `@app.route('/login', methods=['GET', 'POST'])` bisa ditaruh di atas 1 fungsi `def login():`?",
           opts: [
             "Supaya pengunjung yang membuka root '/' maupun '/login' diarahkan ke halaman login yang sama tanpa duplikasi kode",
             "Karena Flask wajib punya minimal 2 route per fungsi",
@@ -2486,8 +2513,12 @@ window.MP_UCP3_DATA = {
         },
         {
           stage: "Tahap 3 • Parameter String di URL",
-          img: "assets/mp/vscode_flask_routing.jpg",
-          q: "Masih pada screenshot `FlaskRouting_118` (baris 19-20): `@app.route('/success/<name>')` dan `def success(name):`. Apa syarat penamaan parameter `<name>` agar tidak error `TypeError`?",
+          code: { file: "FlaskRouting_118/app.py", start: 19, hl: [1, 2, 3], lines: [
+            "@app.route('/success/<name>')",
+            "def success(name):",
+            "    return render_template('login.html', message=f'Selamat datang, {name}!')"
+          ]},
+          q: "Masih pada kode asli `FlaskRouting_118/app.py` (baris 19-21): `@app.route('/success/<name>')` dan `def success(name):`. Apa syarat penamaan parameter `<name>` agar tidak error `TypeError`?",
           opts: [
             "Nama di dalam `<...>` pada route harus SAMA PERSIS dengan nama parameter di dalam `def fungsi(...)` dan argumen di `url_for('success', name=...)`",
             "Harus selalu diberi awalan huruf p_",
@@ -2554,8 +2585,8 @@ window.MP_UCP3_DATA = {
         },
         {
           stage: "Tahap 5 • Koneksi CSS di FlaskRouting",
-          img: "assets/mp/vscode_flask_routing.jpg",
-          q: "Lihat sidebar kiri pada screenshot `FlaskRouting_118`: folder `static/style.css` dan `templates/login.html`. Jika tag `<link>` ditulis tanpa `url_for`, masalah apa yang muncul saat browser berada di URL `/success/ilham`?",
+          img: "assets/mp/crop_routing_folders.png",
+          q: "Lihat sorotan struktur folder `FlaskRouting_118` di atas (`static/style.css` dan `templates/login.html`). Jika tag `<link>` ditulis tanpa `url_for`, masalah apa yang muncul saat browser berada di URL `/success/ilham`?",
           opts: [
             "CSS hilang (404) pada halaman /success/ilham karena browser mencarinya di /success/static/style.css",
             "Python memunculkan IndentationError",

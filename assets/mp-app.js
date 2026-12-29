@@ -169,10 +169,9 @@
       ? `
         <div class="q-visual-wrap">
           <div class="q-visual-bar">
-            <span>📷 Screenshot Asli VS Code / Browser (Klik gambar untuk zoom)</span>
-            <button type="button" class="btn" style="min-height:28px;padding:2px 8px;font-size:11px;" onclick="mpOpenZoom('${item.img}','${esc(prefixTag)} • Soal ${idx + 1}')">🔍 Perbesar</button>
+            <span>🔍 Sorotan Bagian Asli VS Code / Browser</span>
           </div>
-          <img class="q-visual-img" src="${item.img}" alt="Screenshot kode VS Code" onclick="mpOpenZoom('${item.img}','${esc(prefixTag)} • Soal ${idx + 1}')" />
+          <img class="q-visual-img" src="${item.img}" alt="Sorotan kode VS Code" />
         </div>
       `
       : "";
