@@ -2,7 +2,7 @@ window.MP_UCP3_DATA = {
   "nav": [
     {
       "id": "mp-home",
-      "label": "🏠 Hub 15 Kasus",
+      "label": "🏠 Hub 25 Kasus",
       "href": "multiplatform.html"
     },
     {
@@ -12,7 +12,7 @@ window.MP_UCP3_DATA = {
     },
     {
       "id": "mp-kasus",
-      "label": "💻 15 Kasus + Quiz",
+      "label": "💻 25 Kasus + Quiz",
       "href": "multiplatform-kasus.html"
     },
     {
@@ -112,7 +112,7 @@ window.MP_UCP3_DATA = {
       "items": [
         {
           "id": "c11",
-          "text": "Kejar target `>= 130/165` Quiz Kode + `>= 22/25` Quiz Wawancara VS Code."
+          "text": "Kejar target `>= 210/265` Quiz Kode + `>= 22/25` Quiz Wawancara VS Code."
         },
         {
           "id": "c12",
@@ -785,7 +785,7 @@ window.MP_UCP3_DATA = {
         "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, lalu uji input salah & benar di browser."
       ],
       "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"klinik_kampus.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS konseling (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            nama TEXT NOT NULL,\n            nim TEXT NOT NULL,\n            semester INTEGER NOT NULL,\n            jam_tidur REAL NOT NULL,\n            tingkat_stres INTEGER NOT NULL,\n            kecemasan TEXT NOT NULL,\n            hasil TEXT NOT NULL,\n            warna TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef prediksi_risiko(jam_tidur, tingkat_stres, kecemasan):\n    if tingkat_stres >= 8:\n        return \"Risiko Tinggi\", \"#DC2626\"\n    elif 5 <= tingkat_stres <= 7:\n        return \"Risiko Sedang\", \"#FACC15\"\n    else:\n        return \"Risiko Rendah\", \"#16A34A\"\n\n\ndef proses_input(existing=None):\n        nama = request.form.get(\"nama\", \"\").strip()\n        nim = request.form.get(\"nim\", \"\").strip()\n        sem_s = request.form.get(\"semester\", \"\").strip()\n        tidur_s = request.form.get(\"jam_tidur\", \"\").strip().replace(\",\", \".\")\n        stres_s = request.form.get(\"tingkat_stres\", \"\").strip()\n        kecemasan = request.form.get(\"kecemasan\", \"\").strip()\n\n        if not nama or any(c.isdigit() for c in nama):\n            return None, \"Nama tidak boleh kosong atau berisi angka!\"\n        if not nim.isdigit() or not (5 <= len(nim) <= 15):\n            return None, \"NIM wajib berupa angka 5 - 15 digit!\"\n        try:\n            semester = int(sem_s)\n            if not (1 <= semester <= 14):\n                return None, \"Semester harus bilangan bulat 1 - 14!\"\n        except ValueError:\n            return None, \"Semester harus bilangan bulat 1 - 14!\"\n        try:\n            jam_tidur = float(tidur_s)\n            if not (1 <= jam_tidur <= 24):\n                return None, \"Jam tidur harus angka 1 - 24!\"\n        except ValueError:\n            return None, \"Jam tidur harus angka 1 - 24!\"\n        try:\n            tingkat_stres = int(stres_s)\n            if not (1 <= tingkat_stres <= 10):\n                return None, \"Tingkat stres harus bilangan bulat 1 - 10!\"\n        except ValueError:\n            return None, \"Tingkat stres harus bilangan bulat 1 - 10!\"\n        if kecemasan not in (\"Rendah\", \"Sedang\", \"Tinggi\"):\n            return None, \"Status kecemasan wajib dipilih!\"\n\n        hasil, warna = prediksi_risiko(jam_tidur, tingkat_stres, kecemasan)\n        return (nama, nim, semester, jam_tidur, tingkat_stres, kecemasan, hasil, warna), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    if q:\n        rows = conn.execute(\"SELECT * FROM konseling WHERE nama LIKE ? OR nim LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM konseling ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COUNT(*) FROM konseling WHERE hasil = 'Risiko Tinggi'\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO konseling (nama, nim, semester, jam_tidur, tingkat_stres, kecemasan, hasil, warna) VALUES (?, ?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM konseling WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE konseling SET nama = ?, nim = ?, semester = ?, jam_tidur = ?, tingkat_stres = ?, kecemasan = ?, hasil = ?, warna = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM konseling WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
-      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.nama }}</td><td>{{ r.nim }}</td><td>{{ r.semester }}</td><td>{{ r.jam_tidur }}</td><td>{{ r.tingkat_stres }}</td><td>{{ r.kecemasan }}</td><td><span class='badge' style='background:{{ r.warna }};color:{% if r.warna == \"#FACC15\" %}#000{% else %}#fff{% endif %};'>{{ r.hasil }}</span></td><td><div style='display:flex;gap:5px;flex-wrap:wrap;align-items:center;'><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" style=\"text-align:center;\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Mahasiswa:</label>\n        <input type=\"text\" name=\"nama\" value=\"{{ form.get('nama', '') }}\" placeholder=\"Contoh: Budi Santoso\" required>\n        <label>NIM:</label>\n        <input type=\"text\" name=\"nim\" value=\"{{ form.get('nim', '') }}\" placeholder=\"5-15 digit angka\" required>\n        <label>Semester (1-14):</label>\n        <input type=\"number\" name=\"semester\" value=\"{{ form.get('semester', '') }}\" min=\"1\" max=\"14\" required>\n        <label>Jam Tidur / Hari (1-24):</label>\n        <input type=\"text\" name=\"jam_tidur\" value=\"{{ form.get('jam_tidur', '') }}\" placeholder=\"Contoh: 6.5\" required>\n        <label>Tingkat Stres (1-10):</label>\n        <input type=\"number\" name=\"tingkat_stres\" value=\"{{ form.get('tingkat_stres', '') }}\" min=\"1\" max=\"10\" required>\n        <label>Status Kecemasan:</label>\n        <select name=\"kecemasan\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Rendah\" {% if (form.get(\"kecemasan\")) == 'Rendah' %}selected{% endif %}>Rendah</option>\n            <option value=\"Sedang\" {% if (form.get(\"kecemasan\")) == 'Sedang' %}selected{% endif %}>Sedang</option>\n            <option value=\"Tinggi\" {% if (form.get(\"kecemasan\")) == 'Tinggi' %}selected{% endif %}>Tinggi</option>\n        </select>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"kecemasan\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Rendah\" {% if (row.kecemasan) == 'Rendah' %}selected{% endif %}>Rendah</option>\n            <option value=\"Sedang\" {% if (row.kecemasan) == 'Sedang' %}selected{% endif %}>Sedang</option>\n            <option value=\"Tinggi\" {% if (row.kecemasan) == 'Tinggi' %}selected{% endif %}>Tinggi</option>\n        </select>",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.nama }}</td><td>{{ r.nim }}</td><td>{{ r.semester }}</td><td>{{ r.jam_tidur }}</td><td>{{ r.tingkat_stres }}</td><td>{{ r.kecemasan }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.hasil }}</span></td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Mahasiswa:</label>\n        <input type=\"text\" name=\"nama\" value=\"{{ form.get('nama', '') }}\" placeholder=\"Contoh: Budi Santoso\" required>\n        <label>NIM:</label>\n        <input type=\"text\" name=\"nim\" value=\"{{ form.get('nim', '') }}\" placeholder=\"5-15 digit angka\" required>\n        <label>Semester (1-14):</label>\n        <input type=\"number\" name=\"semester\" value=\"{{ form.get('semester', '') }}\" min=\"1\" max=\"14\" required>\n        <label>Jam Tidur / Hari (1-24):</label>\n        <input type=\"text\" name=\"jam_tidur\" value=\"{{ form.get('jam_tidur', '') }}\" placeholder=\"Contoh: 6.5\" required>\n        <label>Tingkat Stres (1-10):</label>\n        <input type=\"number\" name=\"tingkat_stres\" value=\"{{ form.get('tingkat_stres', '') }}\" min=\"1\" max=\"10\" required>\n        <label>Status Kecemasan:</label>\n        <select name=\"kecemasan\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Rendah\" {% if (form.get(\"kecemasan\")) == 'Rendah' %}selected{% endif %}>Rendah</option>\n            <option value=\"Sedang\" {% if (form.get(\"kecemasan\")) == 'Sedang' %}selected{% endif %}>Sedang</option>\n            <option value=\"Tinggi\" {% if (form.get(\"kecemasan\")) == 'Tinggi' %}selected{% endif %}>Tinggi</option>\n        </select>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"kecemasan\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Rendah\" {% if (row.kecemasan) == 'Rendah' %}selected{% endif %}>Rendah</option>\n            <option value=\"Sedang\" {% if (row.kecemasan) == 'Sedang' %}selected{% endif %}>Sedang</option>\n            <option value=\"Tinggi\" {% if (row.kecemasan) == 'Tinggi' %}selected{% endif %}>Tinggi</option>\n        </select>",
       "quizzes": [
         {
           "stage": "Tahap 1 • Tabel SQLite",
@@ -1027,20 +1027,20 @@ window.MP_UCP3_DATA = {
         },
         {
           "stage": "Tahap 5 • Kontras Warna Kuning",
-          "q": "Lihat kode Jinja2 pada `templates/index.html` di atas. Mengapa badge dengan warna `#FACC15` (kuning) diberi pengecualian `color: #000`?",
+          "q": "Lihat kode Jinja2 + CSS pada `templates/index.html` & `style.css` di atas. Mengapa badge warna `#FACC15` (`.badge-yellow`) memakai `color: #000`?",
           "opts": [
-            "Agar tulisan di atas background kuning tetap tajam hitam (#000), bukan putih (#fff) yang susah dibaca!",
+            "Agar tulisan di atas background kuning tetap tajam hitam (#000), sekaligus memindahkan CSS ke class `.badge-*` biar HTML bebas garis merah VS Code!",
             "Supaya baris kuning disembunyikan",
             "Agar warna kuning berubah jadi merah",
             "Karena browser melarang teks putih"
           ],
           "ans": 0,
-          "right": "Teks putih di atas background kuning terang nyaris tak terlihat; kondisi Jinja2 `{% if r.warna == \"#FACC15\" %}#000{% else %}#fff{% endif %}` menjaga kontras tetap jelas.",
+          "right": "Teks putih di atas background kuning terang nyaris tak terlihat; class `.badge-yellow` di `style.css` memberi background `#FACC15` + teks `#000` tanpa menaruh Jinja `{{ }}` di atribut `style=`.",
           "wrong": [
             "",
             "Tetap tampil penuh.",
             "Background tetap #FACC15.",
-            "Merah & hijau justru memakai teks putih (#fff)."
+            "Merah (`.badge-red`) & hijau (`.badge-green`) justru memakai teks putih (`#fff`)."
           ],
           "code": {
             "file": "templates/index.html",
@@ -1049,7 +1049,7 @@ window.MP_UCP3_DATA = {
               1
             ],
             "lines": [
-              "<td><span class='badge' style='background:{{ r.warna }};color:{% if r.warna == \"#FACC15\" %}#000{% else %}#fff{% endif %};'>{{ r.hasil }}</span></td>"
+              "<td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.hasil }}</span></td>"
             ]
           }
         },
@@ -1124,7 +1124,7 @@ window.MP_UCP3_DATA = {
         "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, lalu uji input salah & benar di browser."
       ],
       "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"monitoring_ruangan.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS sensor_log (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            petugas TEXT NOT NULL,\n            lokasi TEXT NOT NULL,\n            suhu REAL NOT NULL,\n            kelembapan INTEGER NOT NULL,\n            catatan TEXT NOT NULL,\n            status TEXT NOT NULL,\n            warna TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef evaluasi_ruangan(suhu, kelembapan, lokasi):\n    if suhu >= 35.0 or kelembapan >= 85:\n        return \"Bahaya Overheat\", \"#DC2626\"\n    elif suhu >= 28.0 or kelembapan >= 70:\n        return \"Waspada Hangat\", \"#FACC15\"\n    else:\n        return \"Normal Aman\", \"#16A34A\"\n\n\ndef proses_input(existing=None):\n        petugas = request.form.get(\"petugas\", \"\").strip()\n        lokasi = request.form.get(\"lokasi\", \"\").strip()\n        suhu_s = request.form.get(\"suhu\", \"\").strip().replace(\",\", \".\")\n        lembap_s = request.form.get(\"kelembapan\", \"\").strip()\n        catatan = request.form.get(\"catatan\", \"\").strip() or \"-\"\n\n        if not petugas:\n            return None, \"Nama petugas tidak boleh kosong!\"\n        if lokasi not in (\"Ruang Server\", \"Lab Komputer\", \"Ruang Kelas\", \"Gudang Alat\"):\n            return None, \"Lokasi ruangan wajib dipilih!\"\n        try:\n            suhu = float(suhu_s)\n            if not (10.0 <= suhu <= 60.0):\n                return None, \"Suhu harus angka 10.0 - 60.0 °C!\"\n        except ValueError:\n            return None, \"Suhu harus berupa angka 10.0 - 60.0!\"\n        try:\n            kelembapan = int(lembap_s)\n            if not (10 <= kelembapan <= 100):\n                return None, \"Kelembapan harus bilangan bulat 10 - 100%!\"\n        except ValueError:\n            return None, \"Kelembapan harus bilangan bulat 10 - 100%!\"\n\n        status, warna = evaluasi_ruangan(suhu, kelembapan, lokasi)\n        return (petugas, lokasi, suhu, kelembapan, catatan, status, warna), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    flt = request.args.get(\"filter\", \"\").strip()\n    if flt in ('Ruang Server', 'Lab Komputer', 'Ruang Kelas', 'Gudang Alat'):\n        rows = conn.execute(\"SELECT * FROM sensor_log WHERE lokasi = ? ORDER BY id DESC\", (flt,)).fetchall()\n    elif q:\n        rows = conn.execute(\"SELECT * FROM sensor_log WHERE petugas LIKE ? OR lokasi LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM sensor_log ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COUNT(*) FROM sensor_log WHERE status = 'Bahaya Overheat'\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan, flt=flt)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO sensor_log (petugas, lokasi, suhu, kelembapan, catatan, status, warna) VALUES (?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM sensor_log WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE sensor_log SET petugas = ?, lokasi = ?, suhu = ?, kelembapan = ?, catatan = ?, status = ?, warna = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM sensor_log WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
-      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.petugas }}</td><td>{{ r.lokasi }}</td><td>{{ r.suhu }}</td><td>{{ r.kelembapan }}</td><td>{{ r.catatan }}</td><td><span class='badge' style='background:{{ r.warna }};color:{% if r.warna == \"#FACC15\" %}#000{% else %}#fff{% endif %};'>{{ r.status }}</span></td><td><div style='display:flex;gap:5px;flex-wrap:wrap;align-items:center;'><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"8\" style=\"text-align:center;\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Petugas:</label>\n        <input type=\"text\" name=\"petugas\" value=\"{{ form.get('petugas', '') }}\" placeholder=\"Nama petugas\" required>\n        <label>Lokasi Ruangan:</label>\n        <select name=\"lokasi\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Ruang Server\" {% if (form.get(\"lokasi\")) == 'Ruang Server' %}selected{% endif %}>Ruang Server</option>\n            <option value=\"Lab Komputer\" {% if (form.get(\"lokasi\")) == 'Lab Komputer' %}selected{% endif %}>Lab Komputer</option>\n            <option value=\"Ruang Kelas\" {% if (form.get(\"lokasi\")) == 'Ruang Kelas' %}selected{% endif %}>Ruang Kelas</option>\n            <option value=\"Gudang Alat\" {% if (form.get(\"lokasi\")) == 'Gudang Alat' %}selected{% endif %}>Gudang Alat</option>\n        </select>\n        <label>Suhu (°C, 10-60):</label>\n        <input type=\"text\" name=\"suhu\" value=\"{{ form.get('suhu', '') }}\" placeholder=\"Contoh: 31.5\" required>\n        <label>Kelembapan (%, 10-100):</label>\n        <input type=\"number\" name=\"kelembapan\" value=\"{{ form.get('kelembapan', '') }}\" min=\"10\" max=\"100\" required>\n        <label>Catatan Sensor:</label>\n        <input type=\"text\" name=\"catatan\" value=\"{{ form.get('catatan', '') }}\" placeholder=\"Opsional (isi '-' jika kosong)\">\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"lokasi\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Ruang Server\" {% if (row.lokasi) == 'Ruang Server' %}selected{% endif %}>Ruang Server</option>\n            <option value=\"Lab Komputer\" {% if (row.lokasi) == 'Lab Komputer' %}selected{% endif %}>Lab Komputer</option>\n            <option value=\"Ruang Kelas\" {% if (row.lokasi) == 'Ruang Kelas' %}selected{% endif %}>Ruang Kelas</option>\n            <option value=\"Gudang Alat\" {% if (row.lokasi) == 'Gudang Alat' %}selected{% endif %}>Gudang Alat</option>\n        </select>",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.petugas }}</td><td>{{ r.lokasi }}</td><td>{{ r.suhu }}</td><td>{{ r.kelembapan }}</td><td>{{ r.catatan }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.status }}</span></td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"8\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Petugas:</label>\n        <input type=\"text\" name=\"petugas\" value=\"{{ form.get('petugas', '') }}\" placeholder=\"Nama petugas\" required>\n        <label>Lokasi Ruangan:</label>\n        <select name=\"lokasi\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Ruang Server\" {% if (form.get(\"lokasi\")) == 'Ruang Server' %}selected{% endif %}>Ruang Server</option>\n            <option value=\"Lab Komputer\" {% if (form.get(\"lokasi\")) == 'Lab Komputer' %}selected{% endif %}>Lab Komputer</option>\n            <option value=\"Ruang Kelas\" {% if (form.get(\"lokasi\")) == 'Ruang Kelas' %}selected{% endif %}>Ruang Kelas</option>\n            <option value=\"Gudang Alat\" {% if (form.get(\"lokasi\")) == 'Gudang Alat' %}selected{% endif %}>Gudang Alat</option>\n        </select>\n        <label>Suhu (°C, 10-60):</label>\n        <input type=\"text\" name=\"suhu\" value=\"{{ form.get('suhu', '') }}\" placeholder=\"Contoh: 31.5\" required>\n        <label>Kelembapan (%, 10-100):</label>\n        <input type=\"number\" name=\"kelembapan\" value=\"{{ form.get('kelembapan', '') }}\" min=\"10\" max=\"100\" required>\n        <label>Catatan Sensor:</label>\n        <input type=\"text\" name=\"catatan\" value=\"{{ form.get('catatan', '') }}\" placeholder=\"Opsional (isi '-' jika kosong)\">\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"lokasi\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Ruang Server\" {% if (row.lokasi) == 'Ruang Server' %}selected{% endif %}>Ruang Server</option>\n            <option value=\"Lab Komputer\" {% if (row.lokasi) == 'Lab Komputer' %}selected{% endif %}>Lab Komputer</option>\n            <option value=\"Ruang Kelas\" {% if (row.lokasi) == 'Ruang Kelas' %}selected{% endif %}>Ruang Kelas</option>\n            <option value=\"Gudang Alat\" {% if (row.lokasi) == 'Gudang Alat' %}selected{% endif %}>Gudang Alat</option>\n        </select>",
       "quizzes": [
         {
           "stage": "Tahap 1 • Tipe Kolom Sensor",
@@ -1469,7 +1469,7 @@ window.MP_UCP3_DATA = {
         "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, lalu uji input salah & benar di browser."
       ],
       "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"beasiswa.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS pendaftar (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            nama TEXT NOT NULL,\n            nim TEXT NOT NULL,\n            ipk REAL NOT NULL,\n            penghasilan INTEGER NOT NULL,\n            tanggungan INTEGER NOT NULL,\n            jalur TEXT NOT NULL,\n            hasil TEXT NOT NULL,\n            warna TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef cek_kelayakan(ipk, penghasilan, tanggungan):\n    if ipk >= 3.25 and penghasilan <= 3000000 and tanggungan >= 2:\n        return \"Prioritas Layak\", \"#16A34A\"\n    elif ipk >= 2.75 and penghasilan <= 5000000:\n        return \"Perlu Verifikasi\", \"#FACC15\"\n    else:\n        return \"Tidak Memenuhi\", \"#DC2626\"\n\n\ndef proses_input(existing=None):\n        nama = request.form.get(\"nama\", \"\").strip()\n        nim = request.form.get(\"nim\", \"\").strip()\n        ipk_s = request.form.get(\"ipk\", \"\").strip().replace(\",\", \".\")\n        gaji_s = request.form.get(\"penghasilan\", \"\").strip()\n        tgg_s = request.form.get(\"tanggungan\", \"\").strip()\n        jalur = request.form.get(\"jalur\", \"\").strip()\n\n        if not nama or any(c.isdigit() for c in nama):\n            return None, \"Nama tidak boleh kosong atau berisi angka!\"\n        if not nim.isdigit() or not (5 <= len(nim) <= 15):\n            return None, \"NIM wajib angka 5 - 15 digit!\"\n        try:\n            ipk = float(ipk_s)\n            if not (0.0 <= ipk <= 4.0):\n                return None, \"IPK harus antara 0.0 - 4.0!\"\n        except ValueError:\n            return None, \"IPK harus berupa angka desimal!\"\n        if not gaji_s.isdigit():\n            return None, \"Penghasilan harus bilangan bulat >= 0!\"\n        penghasilan = int(gaji_s)\n        try:\n            tanggungan = int(tgg_s)\n            if not (1 <= tanggungan <= 15):\n                return None, \"Tanggungan harus bulat 1 - 15!\"\n        except ValueError:\n            return None, \"Tanggungan harus bulat 1 - 15!\"\n        if jalur not in (\"KIP-Kuliah\", \"Prestasi\", \"Bantuan UKT\"):\n            return None, \"Jalur pendaftaran wajib dipilih!\"\n\n        hasil, warna = cek_kelayakan(ipk, penghasilan, tanggungan)\n        return (nama, nim, ipk, penghasilan, tanggungan, jalur, hasil, warna), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    flt = request.args.get(\"filter\", \"\").strip()\n    if flt in ('Prioritas Layak', 'Perlu Verifikasi', 'Tidak Memenuhi'):\n        rows = conn.execute(\"SELECT * FROM pendaftar WHERE hasil = ? ORDER BY id DESC\", (flt,)).fetchall()\n    elif q:\n        rows = conn.execute(\"SELECT * FROM pendaftar WHERE nama LIKE ? OR nim LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM pendaftar ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COUNT(*) FROM pendaftar WHERE hasil = 'Prioritas Layak'\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan, flt=flt)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO pendaftar (nama, nim, ipk, penghasilan, tanggungan, jalur, hasil, warna) VALUES (?, ?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM pendaftar WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE pendaftar SET nama = ?, nim = ?, ipk = ?, penghasilan = ?, tanggungan = ?, jalur = ?, hasil = ?, warna = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM pendaftar WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
-      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.nama }}</td><td>{{ r.nim }}</td><td>{{ r.ipk }}</td><td>{{ r.penghasilan }}</td><td>{{ r.tanggungan }}</td><td>{{ r.jalur }}</td><td><span class='badge' style='background:{{ r.warna }};color:{% if r.warna == \"#FACC15\" %}#000{% else %}#fff{% endif %};'>{{ r.hasil }}</span></td><td><div style='display:flex;gap:5px;flex-wrap:wrap;align-items:center;'><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" style=\"text-align:center;\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Mahasiswa:</label>\n        <input type=\"text\" name=\"nama\" value=\"{{ form.get('nama', '') }}\" placeholder=\"Nama lengkap\" required>\n        <label>NIM:</label>\n        <input type=\"text\" name=\"nim\" value=\"{{ form.get('nim', '') }}\" placeholder=\"5-15 digit angka\" required>\n        <label>IPK (0.00-4.00):</label>\n        <input type=\"text\" name=\"ipk\" value=\"{{ form.get('ipk', '') }}\" placeholder=\"Contoh: 3.65\" required>\n        <label>Penghasilan Ortu (Rp):</label>\n        <input type=\"number\" name=\"penghasilan\" value=\"{{ form.get('penghasilan', '') }}\" min=\"0\" required>\n        <label>Tanggungan (1-15):</label>\n        <input type=\"number\" name=\"tanggungan\" value=\"{{ form.get('tanggungan', '') }}\" min=\"1\" max=\"15\" required>\n        <label>Jalur Beasiswa:</label>\n        <select name=\"jalur\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"KIP-Kuliah\" {% if (form.get(\"jalur\")) == 'KIP-Kuliah' %}selected{% endif %}>KIP-Kuliah</option>\n            <option value=\"Prestasi\" {% if (form.get(\"jalur\")) == 'Prestasi' %}selected{% endif %}>Prestasi</option>\n            <option value=\"Bantuan UKT\" {% if (form.get(\"jalur\")) == 'Bantuan UKT' %}selected{% endif %}>Bantuan UKT</option>\n        </select>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"jalur\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"KIP-Kuliah\" {% if (row.jalur) == 'KIP-Kuliah' %}selected{% endif %}>KIP-Kuliah</option>\n            <option value=\"Prestasi\" {% if (row.jalur) == 'Prestasi' %}selected{% endif %}>Prestasi</option>\n            <option value=\"Bantuan UKT\" {% if (row.jalur) == 'Bantuan UKT' %}selected{% endif %}>Bantuan UKT</option>\n        </select>",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.nama }}</td><td>{{ r.nim }}</td><td>{{ r.ipk }}</td><td>{{ r.penghasilan }}</td><td>{{ r.tanggungan }}</td><td>{{ r.jalur }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.hasil }}</span></td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Mahasiswa:</label>\n        <input type=\"text\" name=\"nama\" value=\"{{ form.get('nama', '') }}\" placeholder=\"Nama lengkap\" required>\n        <label>NIM:</label>\n        <input type=\"text\" name=\"nim\" value=\"{{ form.get('nim', '') }}\" placeholder=\"5-15 digit angka\" required>\n        <label>IPK (0.00-4.00):</label>\n        <input type=\"text\" name=\"ipk\" value=\"{{ form.get('ipk', '') }}\" placeholder=\"Contoh: 3.65\" required>\n        <label>Penghasilan Ortu (Rp):</label>\n        <input type=\"number\" name=\"penghasilan\" value=\"{{ form.get('penghasilan', '') }}\" min=\"0\" required>\n        <label>Tanggungan (1-15):</label>\n        <input type=\"number\" name=\"tanggungan\" value=\"{{ form.get('tanggungan', '') }}\" min=\"1\" max=\"15\" required>\n        <label>Jalur Beasiswa:</label>\n        <select name=\"jalur\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"KIP-Kuliah\" {% if (form.get(\"jalur\")) == 'KIP-Kuliah' %}selected{% endif %}>KIP-Kuliah</option>\n            <option value=\"Prestasi\" {% if (form.get(\"jalur\")) == 'Prestasi' %}selected{% endif %}>Prestasi</option>\n            <option value=\"Bantuan UKT\" {% if (form.get(\"jalur\")) == 'Bantuan UKT' %}selected{% endif %}>Bantuan UKT</option>\n        </select>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"jalur\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"KIP-Kuliah\" {% if (row.jalur) == 'KIP-Kuliah' %}selected{% endif %}>KIP-Kuliah</option>\n            <option value=\"Prestasi\" {% if (row.jalur) == 'Prestasi' %}selected{% endif %}>Prestasi</option>\n            <option value=\"Bantuan UKT\" {% if (row.jalur) == 'Bantuan UKT' %}selected{% endif %}>Bantuan UKT</option>\n        </select>",
       "quizzes": [
         {
           "stage": "Tahap 2 • Evaluasi Multi-Syarat AND",
@@ -1803,7 +1803,7 @@ window.MP_UCP3_DATA = {
         "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, dan tombol 1-klik `/selesai/<int:id>` (ubah status -> 'Selesai'), lalu uji input salah & benar di browser."
       ],
       "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"laundry.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS transaksi_laundry (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            pelanggan TEXT NOT NULL,\n            hp TEXT NOT NULL,\n            paket TEXT NOT NULL,\n            berat REAL NOT NULL,\n            total INTEGER NOT NULL,\n            kategori TEXT NOT NULL,\n            warna TEXT NOT NULL,\n            status TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\nTARIF = {\"Reguler\": 6000, \"Kilat\": 10000, \"Dry Clean\": 15000}\n\ndef hitung_pesanan(paket, berat):\n    subtotal = berat * TARIF[paket]\n    if berat >= 5:\n        subtotal *= 0.9\n    if paket == \"Kilat\" or berat >= 10:\n        kat, warna = \"Prioritas Tinggi\", \"#DC2626\"\n    elif berat >= 5:\n        kat, warna = \"Antrean Sedang\", \"#FACC15\"\n    else:\n        kat, warna = \"Antrean Reguler\", \"#16A34A\"\n    return int(round(subtotal)), kat, warna\n\n\ndef proses_input(existing=None):\n        pelanggan = request.form.get(\"pelanggan\", \"\").strip()\n        hp = request.form.get(\"hp\", \"\").strip()\n        paket = request.form.get(\"paket\", \"\").strip()\n        berat_s = request.form.get(\"berat\", \"\").strip().replace(\",\", \".\")\n\n        if not pelanggan:\n            return None, \"Nama pelanggan tidak boleh kosong!\"\n        if not hp.isdigit() or not (10 <= len(hp) <= 15):\n            return None, \"Nomor HP wajib berupa angka 10 - 15 digit!\"\n        if paket not in TARIF:\n            return None, \"Jenis paket wajib dipilih!\"\n        try:\n            berat = float(berat_s)\n            if not (0.5 <= berat <= 50.0):\n                return None, \"Berat cucian harus antara 0.5 - 50.0 kg!\"\n        except ValueError:\n            return None, \"Berat cucian harus berupa angka 0.5 - 50.0!\"\n\n        total, kategori, warna = hitung_pesanan(paket, berat)\n        status = existing[\"status\"] if existing else \"Diproses\"\n        return (pelanggan, hp, paket, berat, total, kategori, warna, status), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    if q:\n        rows = conn.execute(\"SELECT * FROM transaksi_laundry WHERE pelanggan LIKE ? OR hp LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM transaksi_laundry ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COALESCE(SUM(total), 0) FROM transaksi_laundry\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO transaksi_laundry (pelanggan, hp, paket, berat, total, kategori, warna, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM transaksi_laundry WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE transaksi_laundry SET pelanggan = ?, hp = ?, paket = ?, berat = ?, total = ?, kategori = ?, warna = ?, status = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n@app.route(\"/selesai/<int:id>\")\ndef selesai(id):\n    conn = connectdb()\n    conn.execute(\"UPDATE transaksi_laundry SET status = 'Selesai' WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM transaksi_laundry WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
-      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.pelanggan }}</td><td>{{ r.hp }}</td><td>{{ r.paket }}</td><td>{{ r.berat }}</td><td>{{ r.total }}</td><td><span class='badge' style='background:{{ r.warna }};color:{% if r.warna == \"#FACC15\" %}#000{% else %}#fff{% endif %};'>{{ r.kategori }}</span></td><td>{{ r.status }}</td><td><div style='display:flex;gap:5px;flex-wrap:wrap;align-items:center;'><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> {% if r.status != 'Selesai' %}<a href=\"{{ url_for('selesai', id=r.id) }}\" class='btn ok'>Selesai</a>{% endif %} <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" style=\"text-align:center;\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Pelanggan:</label>\n        <input type=\"text\" name=\"pelanggan\" value=\"{{ form.get('pelanggan', '') }}\" placeholder=\"Nama pelanggan\" required>\n        <label>No WhatsApp / HP:</label>\n        <input type=\"text\" name=\"hp\" value=\"{{ form.get('hp', '') }}\" placeholder=\"10-15 digit angka\" required>\n        <label>Jenis Paket:</label>\n        <select name=\"paket\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Reguler\" {% if (form.get(\"paket\")) == 'Reguler' %}selected{% endif %}>Reguler</option>\n            <option value=\"Kilat\" {% if (form.get(\"paket\")) == 'Kilat' %}selected{% endif %}>Kilat</option>\n            <option value=\"Dry Clean\" {% if (form.get(\"paket\")) == 'Dry Clean' %}selected{% endif %}>Dry Clean</option>\n        </select>\n        <label>Berat Cucian (kg, 0.5-50):</label>\n        <input type=\"text\" name=\"berat\" value=\"{{ form.get('berat', '') }}\" placeholder=\"Contoh: 5.5\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"paket\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Reguler\" {% if (row.paket) == 'Reguler' %}selected{% endif %}>Reguler</option>\n            <option value=\"Kilat\" {% if (row.paket) == 'Kilat' %}selected{% endif %}>Kilat</option>\n            <option value=\"Dry Clean\" {% if (row.paket) == 'Dry Clean' %}selected{% endif %}>Dry Clean</option>\n        </select>",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.pelanggan }}</td><td>{{ r.hp }}</td><td>{{ r.paket }}</td><td>{{ r.berat }}</td><td>{{ r.total }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.kategori }}</span></td><td>{{ r.status }}</td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> {% if r.status != 'Selesai' %}<a href=\"{{ url_for('selesai', id=r.id) }}\" class='btn ok'>Selesai</a>{% endif %} <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Pelanggan:</label>\n        <input type=\"text\" name=\"pelanggan\" value=\"{{ form.get('pelanggan', '') }}\" placeholder=\"Nama pelanggan\" required>\n        <label>No WhatsApp / HP:</label>\n        <input type=\"text\" name=\"hp\" value=\"{{ form.get('hp', '') }}\" placeholder=\"10-15 digit angka\" required>\n        <label>Jenis Paket:</label>\n        <select name=\"paket\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Reguler\" {% if (form.get(\"paket\")) == 'Reguler' %}selected{% endif %}>Reguler</option>\n            <option value=\"Kilat\" {% if (form.get(\"paket\")) == 'Kilat' %}selected{% endif %}>Kilat</option>\n            <option value=\"Dry Clean\" {% if (form.get(\"paket\")) == 'Dry Clean' %}selected{% endif %}>Dry Clean</option>\n        </select>\n        <label>Berat Cucian (kg, 0.5-50):</label>\n        <input type=\"text\" name=\"berat\" value=\"{{ form.get('berat', '') }}\" placeholder=\"Contoh: 5.5\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"paket\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Reguler\" {% if (row.paket) == 'Reguler' %}selected{% endif %}>Reguler</option>\n            <option value=\"Kilat\" {% if (row.paket) == 'Kilat' %}selected{% endif %}>Kilat</option>\n            <option value=\"Dry Clean\" {% if (row.paket) == 'Dry Clean' %}selected{% endif %}>Dry Clean</option>\n        </select>",
       "quizzes": [
         {
           "stage": "Tahap 1 • Dictionary Tarif Python",
@@ -2137,7 +2137,7 @@ window.MP_UCP3_DATA = {
         "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, dan tombol 1-klik `/tangani/<int:id>` (ubah status -> 'Sudah Ditangani'), lalu uji input salah & benar di browser."
       ],
       "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"igd_klinik.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS pasien_igd (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            nama TEXT NOT NULL,\n            umur INTEGER NOT NULL,\n            suhu REAL NOT NULL,\n            nyeri INTEGER NOT NULL,\n            kesadaran TEXT NOT NULL,\n            zona TEXT NOT NULL,\n            warna TEXT NOT NULL,\n            status TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef analisis_triase(suhu, nyeri, kesadaran):\n    if kesadaran == \"Pingsan\" or nyeri >= 8 or suhu >= 39.5:\n        return \"Zona Merah (Darurat)\", \"#DC2626\"\n    elif kesadaran == \"Lemas/Pusing\" or 5 <= nyeri <= 7 or suhu >= 38.0:\n        return \"Zona Kuning (Segera)\", \"#FACC15\"\n    else:\n        return \"Zona Hijau (Stabil)\", \"#16A34A\"\n\n\ndef proses_input(existing=None):\n        nama = request.form.get(\"nama\", \"\").strip()\n        umur_s = request.form.get(\"umur\", \"\").strip()\n        suhu_s = request.form.get(\"suhu\", \"\").strip().replace(\",\", \".\")\n        nyeri_s = request.form.get(\"nyeri\", \"\").strip()\n        kesadaran = request.form.get(\"kesadaran\", \"\").strip()\n\n        if not nama or any(c.isdigit() for c in nama):\n            return None, \"Nama pasien wajib diisi dan tanpa angka!\"\n        try:\n            umur = int(umur_s)\n            if not (0 <= umur <= 120):\n                return None, \"Umur harus bilangan bulat 0 - 120!\"\n        except ValueError:\n            return None, \"Umur harus bilangan bulat 0 - 120!\"\n        try:\n            suhu = float(suhu_s)\n            if not (34.0 <= suhu <= 43.0):\n                return None, \"Suhu tubuh harus angka 34.0 - 43.0 °C!\"\n        except ValueError:\n            return None, \"Suhu tubuh harus angka 34.0 - 43.0!\"\n        try:\n            nyeri = int(nyeri_s)\n            if not (1 <= nyeri <= 10):\n                return None, \"Skala nyeri harus bilangan bulat 1 - 10!\"\n        except ValueError:\n            return None, \"Skala nyeri harus bilangan bulat 1 - 10!\"\n        if kesadaran not in (\"Sadar Penuh\", \"Lemas/Pusing\", \"Pingsan\"):\n            return None, \"Tingkat kesadaran wajib dipilih!\"\n\n        zona, warna = analisis_triase(suhu, nyeri, kesadaran)\n        status = existing[\"status\"] if existing else \"Menunggu Dokter\"\n        return (nama, umur, suhu, nyeri, kesadaran, zona, warna, status), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    if q:\n        rows = conn.execute(\"SELECT * FROM pasien_igd WHERE nama LIKE ? OR zona LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM pasien_igd ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COUNT(*) FROM pasien_igd WHERE status = 'Menunggu Dokter'\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO pasien_igd (nama, umur, suhu, nyeri, kesadaran, zona, warna, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM pasien_igd WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE pasien_igd SET nama = ?, umur = ?, suhu = ?, nyeri = ?, kesadaran = ?, zona = ?, warna = ?, status = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n@app.route(\"/tangani/<int:id>\")\ndef tangani(id):\n    conn = connectdb()\n    conn.execute(\"UPDATE pasien_igd SET status = 'Sudah Ditangani' WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM pasien_igd WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
-      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.nama }}</td><td>{{ r.umur }}</td><td>{{ r.suhu }}</td><td>{{ r.nyeri }}</td><td>{{ r.kesadaran }}</td><td><span class='badge' style='background:{{ r.warna }};color:{% if r.warna == \"#FACC15\" %}#000{% else %}#fff{% endif %};'>{{ r.zona }}</span></td><td>{{ r.status }}</td><td><div style='display:flex;gap:5px;flex-wrap:wrap;align-items:center;'><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> {% if r.status != 'Sudah Ditangani' %}<a href=\"{{ url_for('tangani', id=r.id) }}\" class='btn ok'>Sudah Ditangani</a>{% endif %} <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" style=\"text-align:center;\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Pasien:</label>\n        <input type=\"text\" name=\"nama\" value=\"{{ form.get('nama', '') }}\" placeholder=\"Nama pasien\" required>\n        <label>Umur (0-120):</label>\n        <input type=\"number\" name=\"umur\" value=\"{{ form.get('umur', '') }}\" min=\"0\" max=\"120\" required>\n        <label>Suhu Tubuh (°C, 34-43):</label>\n        <input type=\"text\" name=\"suhu\" value=\"{{ form.get('suhu', '') }}\" placeholder=\"Contoh: 38.5\" required>\n        <label>Skala Nyeri (1-10):</label>\n        <input type=\"number\" name=\"nyeri\" value=\"{{ form.get('nyeri', '') }}\" min=\"1\" max=\"10\" required>\n        <label>Tingkat Kesadaran:</label>\n        <select name=\"kesadaran\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Sadar Penuh\" {% if (form.get(\"kesadaran\")) == 'Sadar Penuh' %}selected{% endif %}>Sadar Penuh</option>\n            <option value=\"Lemas/Pusing\" {% if (form.get(\"kesadaran\")) == 'Lemas/Pusing' %}selected{% endif %}>Lemas/Pusing</option>\n            <option value=\"Pingsan\" {% if (form.get(\"kesadaran\")) == 'Pingsan' %}selected{% endif %}>Pingsan</option>\n        </select>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"kesadaran\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Sadar Penuh\" {% if (row.kesadaran) == 'Sadar Penuh' %}selected{% endif %}>Sadar Penuh</option>\n            <option value=\"Lemas/Pusing\" {% if (row.kesadaran) == 'Lemas/Pusing' %}selected{% endif %}>Lemas/Pusing</option>\n            <option value=\"Pingsan\" {% if (row.kesadaran) == 'Pingsan' %}selected{% endif %}>Pingsan</option>\n        </select>",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.nama }}</td><td>{{ r.umur }}</td><td>{{ r.suhu }}</td><td>{{ r.nyeri }}</td><td>{{ r.kesadaran }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.zona }}</span></td><td>{{ r.status }}</td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> {% if r.status != 'Sudah Ditangani' %}<a href=\"{{ url_for('tangani', id=r.id) }}\" class='btn ok'>Sudah Ditangani</a>{% endif %} <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Pasien:</label>\n        <input type=\"text\" name=\"nama\" value=\"{{ form.get('nama', '') }}\" placeholder=\"Nama pasien\" required>\n        <label>Umur (0-120):</label>\n        <input type=\"number\" name=\"umur\" value=\"{{ form.get('umur', '') }}\" min=\"0\" max=\"120\" required>\n        <label>Suhu Tubuh (°C, 34-43):</label>\n        <input type=\"text\" name=\"suhu\" value=\"{{ form.get('suhu', '') }}\" placeholder=\"Contoh: 38.5\" required>\n        <label>Skala Nyeri (1-10):</label>\n        <input type=\"number\" name=\"nyeri\" value=\"{{ form.get('nyeri', '') }}\" min=\"1\" max=\"10\" required>\n        <label>Tingkat Kesadaran:</label>\n        <select name=\"kesadaran\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Sadar Penuh\" {% if (form.get(\"kesadaran\")) == 'Sadar Penuh' %}selected{% endif %}>Sadar Penuh</option>\n            <option value=\"Lemas/Pusing\" {% if (form.get(\"kesadaran\")) == 'Lemas/Pusing' %}selected{% endif %}>Lemas/Pusing</option>\n            <option value=\"Pingsan\" {% if (form.get(\"kesadaran\")) == 'Pingsan' %}selected{% endif %}>Pingsan</option>\n        </select>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"kesadaran\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Sadar Penuh\" {% if (row.kesadaran) == 'Sadar Penuh' %}selected{% endif %}>Sadar Penuh</option>\n            <option value=\"Lemas/Pusing\" {% if (row.kesadaran) == 'Lemas/Pusing' %}selected{% endif %}>Lemas/Pusing</option>\n            <option value=\"Pingsan\" {% if (row.kesadaran) == 'Pingsan' %}selected{% endif %}>Pingsan</option>\n        </select>",
       "quizzes": [
         {
           "stage": "Tahap 2 • Kondisi Triase Darurat",
@@ -2477,7 +2477,7 @@ window.MP_UCP3_DATA = {
         "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, dan tombol 1-klik `/kembali/<int:id>` (ubah status -> 'Dikembalikan'), lalu uji input salah & benar di browser."
       ],
       "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"perpustakaan.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS peminjaman (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            judul TEXT NOT NULL,\n            peminjam TEXT NOT NULL,\n            nim TEXT NOT NULL,\n            durasi INTEGER NOT NULL,\n            kondisi TEXT NOT NULL,\n            prioritas TEXT NOT NULL,\n            warna TEXT NOT NULL,\n            status TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef evaluasi_peminjaman(durasi, kondisi):\n    if durasi >= 14 or kondisi == \"Koleksi Langka\":\n        return \"Prioritas Tinggi\", \"#DC2626\"\n    elif 7 <= durasi <= 13:\n        return \"Prioritas Sedang\", \"#FACC15\"\n    else:\n        return \"Prioritas Rendah\", \"#16A34A\"\n\n\ndef proses_input(existing=None):\n        judul = request.form.get(\"judul\", \"\").strip()\n        peminjam = request.form.get(\"peminjam\", \"\").strip()\n        nim = request.form.get(\"nim\", \"\").strip()\n        dur_s = request.form.get(\"durasi\", \"\").strip()\n        kondisi = request.form.get(\"kondisi\", \"\").strip()\n\n        if not judul or not peminjam:\n            return None, \"Judul buku dan nama peminjam tidak boleh kosong!\"\n        if not nim.isdigit() or not (5 <= len(nim) <= 15):\n            return None, \"NIM wajib berupa angka 5 - 15 digit!\"\n        try:\n            durasi = int(dur_s)\n            if not (1 <= durasi <= 30):\n                return None, \"Durasi pinjam harus bilangan bulat 1 - 30 hari!\"\n        except ValueError:\n            return None, \"Durasi pinjam harus bilangan bulat 1 - 30!\"\n        if kondisi not in (\"Baik\", \"Sedikit Rusak\", \"Koleksi Langka\"):\n            return None, \"Kondisi buku wajib dipilih!\"\n\n        prioritas, warna = evaluasi_peminjaman(durasi, kondisi)\n        status = existing[\"status\"] if existing else \"Dipinjam\"\n        return (judul, peminjam, nim, durasi, kondisi, prioritas, warna, status), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    if q:\n        rows = conn.execute(\"SELECT * FROM peminjaman WHERE judul LIKE ? OR peminjam LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM peminjaman ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COUNT(*) FROM peminjaman WHERE status = 'Dipinjam'\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO peminjaman (judul, peminjam, nim, durasi, kondisi, prioritas, warna, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM peminjaman WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE peminjaman SET judul = ?, peminjam = ?, nim = ?, durasi = ?, kondisi = ?, prioritas = ?, warna = ?, status = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n@app.route(\"/kembali/<int:id>\")\ndef kembali(id):\n    conn = connectdb()\n    conn.execute(\"UPDATE peminjaman SET status = 'Dikembalikan' WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM peminjaman WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
-      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.judul }}</td><td>{{ r.peminjam }}</td><td>{{ r.nim }}</td><td>{{ r.durasi }}</td><td>{{ r.kondisi }}</td><td><span class='badge' style='background:{{ r.warna }};color:{% if r.warna == \"#FACC15\" %}#000{% else %}#fff{% endif %};'>{{ r.prioritas }}</span></td><td>{{ r.status }}</td><td><div style='display:flex;gap:5px;flex-wrap:wrap;align-items:center;'><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> {% if r.status != 'Dikembalikan' %}<a href=\"{{ url_for('kembali', id=r.id) }}\" class='btn ok'>Dikembalikan</a>{% endif %} <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" style=\"text-align:center;\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Judul Buku:</label>\n        <input type=\"text\" name=\"judul\" value=\"{{ form.get('judul', '') }}\" placeholder=\"Judul buku\" required>\n        <label>Nama Peminjam:</label>\n        <input type=\"text\" name=\"peminjam\" value=\"{{ form.get('peminjam', '') }}\" placeholder=\"Nama peminjam\" required>\n        <label>NIM Peminjam:</label>\n        <input type=\"text\" name=\"nim\" value=\"{{ form.get('nim', '') }}\" placeholder=\"5-15 digit angka\" required>\n        <label>Durasi Pinjam (1-30 hari):</label>\n        <input type=\"number\" name=\"durasi\" value=\"{{ form.get('durasi', '') }}\" min=\"1\" max=\"30\" required>\n        <label>Kondisi Buku:</label>\n        <select name=\"kondisi\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Baik\" {% if (form.get(\"kondisi\")) == 'Baik' %}selected{% endif %}>Baik</option>\n            <option value=\"Sedikit Rusak\" {% if (form.get(\"kondisi\")) == 'Sedikit Rusak' %}selected{% endif %}>Sedikit Rusak</option>\n            <option value=\"Koleksi Langka\" {% if (form.get(\"kondisi\")) == 'Koleksi Langka' %}selected{% endif %}>Koleksi Langka</option>\n        </select>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"kondisi\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Baik\" {% if (row.kondisi) == 'Baik' %}selected{% endif %}>Baik</option>\n            <option value=\"Sedikit Rusak\" {% if (row.kondisi) == 'Sedikit Rusak' %}selected{% endif %}>Sedikit Rusak</option>\n            <option value=\"Koleksi Langka\" {% if (row.kondisi) == 'Koleksi Langka' %}selected{% endif %}>Koleksi Langka</option>\n        </select>",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.judul }}</td><td>{{ r.peminjam }}</td><td>{{ r.nim }}</td><td>{{ r.durasi }}</td><td>{{ r.kondisi }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.prioritas }}</span></td><td>{{ r.status }}</td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> {% if r.status != 'Dikembalikan' %}<a href=\"{{ url_for('kembali', id=r.id) }}\" class='btn ok'>Dikembalikan</a>{% endif %} <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Judul Buku:</label>\n        <input type=\"text\" name=\"judul\" value=\"{{ form.get('judul', '') }}\" placeholder=\"Judul buku\" required>\n        <label>Nama Peminjam:</label>\n        <input type=\"text\" name=\"peminjam\" value=\"{{ form.get('peminjam', '') }}\" placeholder=\"Nama peminjam\" required>\n        <label>NIM Peminjam:</label>\n        <input type=\"text\" name=\"nim\" value=\"{{ form.get('nim', '') }}\" placeholder=\"5-15 digit angka\" required>\n        <label>Durasi Pinjam (1-30 hari):</label>\n        <input type=\"number\" name=\"durasi\" value=\"{{ form.get('durasi', '') }}\" min=\"1\" max=\"30\" required>\n        <label>Kondisi Buku:</label>\n        <select name=\"kondisi\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Baik\" {% if (form.get(\"kondisi\")) == 'Baik' %}selected{% endif %}>Baik</option>\n            <option value=\"Sedikit Rusak\" {% if (form.get(\"kondisi\")) == 'Sedikit Rusak' %}selected{% endif %}>Sedikit Rusak</option>\n            <option value=\"Koleksi Langka\" {% if (form.get(\"kondisi\")) == 'Koleksi Langka' %}selected{% endif %}>Koleksi Langka</option>\n        </select>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"kondisi\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Baik\" {% if (row.kondisi) == 'Baik' %}selected{% endif %}>Baik</option>\n            <option value=\"Sedikit Rusak\" {% if (row.kondisi) == 'Sedikit Rusak' %}selected{% endif %}>Sedikit Rusak</option>\n            <option value=\"Koleksi Langka\" {% if (row.kondisi) == 'Koleksi Langka' %}selected{% endif %}>Koleksi Langka</option>\n        </select>",
       "quizzes": [
         {
           "stage": "Tahap 1 • Host & Port Flask",
@@ -2808,7 +2808,7 @@ window.MP_UCP3_DATA = {
         "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, dan tombol 1-klik `/selesai/<int:id>` (ubah status -> 'Selesai'), lalu uji input salah & benar di browser."
       ],
       "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"bengkel.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS servis (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            plat TEXT NOT NULL,\n            pemilik TEXT NOT NULL,\n            jenis TEXT NOT NULL,\n            kerusakan INTEGER NOT NULL,\n            biaya INTEGER NOT NULL,\n            kategori TEXT NOT NULL,\n            warna TEXT NOT NULL,\n            status TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef cek_urgensi_servis(kerusakan, jenis):\n    if kerusakan >= 8 or jenis == \"Turun Mesin\":\n        return \"Servis Berat\", \"#DC2626\"\n    elif 5 <= kerusakan <= 7 or jenis == \"Tune Up\":\n        return \"Servis Sedang\", \"#FACC15\"\n    else:\n        return \"Servis Ringan\", \"#16A34A\"\n\n\ndef proses_input(existing=None):\n        plat = request.form.get(\"plat\", \"\").strip().upper()\n        pemilik = request.form.get(\"pemilik\", \"\").strip()\n        jenis = request.form.get(\"jenis\", \"\").strip()\n        rusak_s = request.form.get(\"kerusakan\", \"\").strip()\n        biaya_s = request.form.get(\"biaya\", \"\").strip()\n\n        if len(plat) < 4 or not pemilik:\n            return None, \"Plat nomor (min 4 karakter) & nama pemilik wajib diisi!\"\n        if jenis not in (\"Ganti Oli\", \"Servis Ringan\", \"Tune Up\", \"Turun Mesin\"):\n            return None, \"Jenis servis wajib dipilih!\"\n        try:\n            kerusakan = int(rusak_s)\n            if not (1 <= kerusakan <= 10):\n                return None, \"Tingkat kerusakan harus bulat 1 - 10!\"\n        except ValueError:\n            return None, \"Tingkat kerusakan harus bulat 1 - 10!\"\n        if not biaya_s.isdigit() or int(biaya_s) < 10000:\n            return None, \"Estimasi biaya wajib angka bulat minimal Rp 10.000!\"\n        biaya = int(biaya_s)\n\n        kategori, warna = cek_urgensi_servis(kerusakan, jenis)\n        status = existing[\"status\"] if existing else \"Dikerjakan\"\n        return (plat, pemilik, jenis, kerusakan, biaya, kategori, warna, status), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    if q:\n        rows = conn.execute(\"SELECT * FROM servis WHERE plat LIKE ? OR pemilik LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM servis ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COUNT(*) FROM servis WHERE status = 'Dikerjakan'\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO servis (plat, pemilik, jenis, kerusakan, biaya, kategori, warna, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM servis WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE servis SET plat = ?, pemilik = ?, jenis = ?, kerusakan = ?, biaya = ?, kategori = ?, warna = ?, status = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n@app.route(\"/selesai/<int:id>\")\ndef selesai(id):\n    conn = connectdb()\n    conn.execute(\"UPDATE servis SET status = 'Selesai' WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM servis WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
-      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.plat }}</td><td>{{ r.pemilik }}</td><td>{{ r.jenis }}</td><td>{{ r.kerusakan }}</td><td>{{ r.biaya }}</td><td><span class='badge' style='background:{{ r.warna }};color:{% if r.warna == \"#FACC15\" %}#000{% else %}#fff{% endif %};'>{{ r.kategori }}</span></td><td>{{ r.status }}</td><td><div style='display:flex;gap:5px;flex-wrap:wrap;align-items:center;'><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> {% if r.status != 'Selesai' %}<a href=\"{{ url_for('selesai', id=r.id) }}\" class='btn ok'>Selesai</a>{% endif %} <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" style=\"text-align:center;\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Plat Nomor:</label>\n        <input type=\"text\" name=\"plat\" value=\"{{ form.get('plat', '') }}\" placeholder=\"Minimal 4 karakter\" required>\n        <label>Nama Pemilik:</label>\n        <input type=\"text\" name=\"pemilik\" value=\"{{ form.get('pemilik', '') }}\" placeholder=\"Nama pemilik\" required>\n        <label>Jenis Servis:</label>\n        <select name=\"jenis\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Ganti Oli\" {% if (form.get(\"jenis\")) == 'Ganti Oli' %}selected{% endif %}>Ganti Oli</option>\n            <option value=\"Servis Ringan\" {% if (form.get(\"jenis\")) == 'Servis Ringan' %}selected{% endif %}>Servis Ringan</option>\n            <option value=\"Tune Up\" {% if (form.get(\"jenis\")) == 'Tune Up' %}selected{% endif %}>Tune Up</option>\n            <option value=\"Turun Mesin\" {% if (form.get(\"jenis\")) == 'Turun Mesin' %}selected{% endif %}>Turun Mesin</option>\n        </select>\n        <label>Tingkat Kerusakan (1-10):</label>\n        <input type=\"number\" name=\"kerusakan\" value=\"{{ form.get('kerusakan', '') }}\" min=\"1\" max=\"10\" required>\n        <label>Estimasi Biaya (Rp >=10000):</label>\n        <input type=\"number\" name=\"biaya\" value=\"{{ form.get('biaya', '') }}\" min=\"10000\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"jenis\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Ganti Oli\" {% if (row.jenis) == 'Ganti Oli' %}selected{% endif %}>Ganti Oli</option>\n            <option value=\"Servis Ringan\" {% if (row.jenis) == 'Servis Ringan' %}selected{% endif %}>Servis Ringan</option>\n            <option value=\"Tune Up\" {% if (row.jenis) == 'Tune Up' %}selected{% endif %}>Tune Up</option>\n            <option value=\"Turun Mesin\" {% if (row.jenis) == 'Turun Mesin' %}selected{% endif %}>Turun Mesin</option>\n        </select>",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.plat }}</td><td>{{ r.pemilik }}</td><td>{{ r.jenis }}</td><td>{{ r.kerusakan }}</td><td>{{ r.biaya }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.kategori }}</span></td><td>{{ r.status }}</td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> {% if r.status != 'Selesai' %}<a href=\"{{ url_for('selesai', id=r.id) }}\" class='btn ok'>Selesai</a>{% endif %} <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Plat Nomor:</label>\n        <input type=\"text\" name=\"plat\" value=\"{{ form.get('plat', '') }}\" placeholder=\"Minimal 4 karakter\" required>\n        <label>Nama Pemilik:</label>\n        <input type=\"text\" name=\"pemilik\" value=\"{{ form.get('pemilik', '') }}\" placeholder=\"Nama pemilik\" required>\n        <label>Jenis Servis:</label>\n        <select name=\"jenis\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Ganti Oli\" {% if (form.get(\"jenis\")) == 'Ganti Oli' %}selected{% endif %}>Ganti Oli</option>\n            <option value=\"Servis Ringan\" {% if (form.get(\"jenis\")) == 'Servis Ringan' %}selected{% endif %}>Servis Ringan</option>\n            <option value=\"Tune Up\" {% if (form.get(\"jenis\")) == 'Tune Up' %}selected{% endif %}>Tune Up</option>\n            <option value=\"Turun Mesin\" {% if (form.get(\"jenis\")) == 'Turun Mesin' %}selected{% endif %}>Turun Mesin</option>\n        </select>\n        <label>Tingkat Kerusakan (1-10):</label>\n        <input type=\"number\" name=\"kerusakan\" value=\"{{ form.get('kerusakan', '') }}\" min=\"1\" max=\"10\" required>\n        <label>Estimasi Biaya (Rp >=10000):</label>\n        <input type=\"number\" name=\"biaya\" value=\"{{ form.get('biaya', '') }}\" min=\"10000\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"jenis\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Ganti Oli\" {% if (row.jenis) == 'Ganti Oli' %}selected{% endif %}>Ganti Oli</option>\n            <option value=\"Servis Ringan\" {% if (row.jenis) == 'Servis Ringan' %}selected{% endif %}>Servis Ringan</option>\n            <option value=\"Tune Up\" {% if (row.jenis) == 'Tune Up' %}selected{% endif %}>Tune Up</option>\n            <option value=\"Turun Mesin\" {% if (row.jenis) == 'Turun Mesin' %}selected{% endif %}>Turun Mesin</option>\n        </select>",
       "quizzes": [
         {
           "stage": "Tahap 1 • Normalisasi Plat Kapital",
@@ -3147,7 +3147,7 @@ window.MP_UCP3_DATA = {
         "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, lalu uji input salah & benar di browser."
       ],
       "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"nilai_kuliah.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS nilai (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            nama TEXT NOT NULL,\n            nim TEXT NOT NULL,\n            matkul TEXT NOT NULL,\n            tugas REAL NOT NULL,\n            uts REAL NOT NULL,\n            uas REAL NOT NULL,\n            akhir REAL NOT NULL,\n            grade TEXT NOT NULL,\n            warna TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef tentukan_grade(akhir):\n    if akhir >= 80:\n        return \"A - Lulus Memuaskan\", \"#16A34A\"\n    elif akhir >= 65:\n        return \"B/C - Lulus Cukup\", \"#FACC15\"\n    else:\n        return \"D/E - Tidak Lulus\", \"#DC2626\"\n\n\ndef proses_input(existing=None):\n        nama = request.form.get(\"nama\", \"\").strip()\n        nim = request.form.get(\"nim\", \"\").strip()\n        matkul = request.form.get(\"matkul\", \"\").strip()\n        t_s = request.form.get(\"tugas\", \"\").strip().replace(\",\", \".\")\n        m_s = request.form.get(\"uts\", \"\").strip().replace(\",\", \".\")\n        f_s = request.form.get(\"uas\", \"\").strip().replace(\",\", \".\")\n\n        if not nama or any(c.isdigit() for c in nama):\n            return None, \"Nama wajib diisi dan tanpa angka!\"\n        if not nim.isdigit() or not (5 <= len(nim) <= 15):\n            return None, \"NIM wajib angka 5 - 15 digit!\"\n        if matkul not in (\"Pemrograman Multiplatform\", \"Pengembangan Aplikasi Mobile\", \"Basis Data\"):\n            return None, \"Mata kuliah wajib dipilih!\"\n        try:\n            tugas = float(t_s); uts = float(m_s); uas = float(f_s)\n            if not all(0.0 <= x <= 100.0 for x in (tugas, uts, uas)):\n                return None, \"Nilai Tugas, UTS, dan UAS wajib 0 - 100!\"\n        except ValueError:\n            return None, \"Nilai Tugas, UTS, dan UAS harus berupa angka!\"\n\n        akhir = round(0.30 * tugas + 0.30 * uts + 0.40 * uas, 2)\n        grade, warna = tentukan_grade(akhir)\n        return (nama, nim, matkul, tugas, uts, uas, akhir, grade, warna), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    if q:\n        rows = conn.execute(\"SELECT * FROM nilai WHERE nama LIKE ? OR nim LIKE ? OR matkul LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM nilai ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COUNT(*) FROM nilai WHERE akhir >= 65\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO nilai (nama, nim, matkul, tugas, uts, uas, akhir, grade, warna) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM nilai WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE nilai SET nama = ?, nim = ?, matkul = ?, tugas = ?, uts = ?, uas = ?, akhir = ?, grade = ?, warna = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM nilai WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
-      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.nama }}</td><td>{{ r.nim }}</td><td>{{ r.matkul }}</td><td>{{ r.tugas }}</td><td>{{ r.uts }}</td><td>{{ r.uas }}</td><td>{{ r.akhir }}</td><td><span class='badge' style='background:{{ r.warna }};color:{% if r.warna == \"#FACC15\" %}#000{% else %}#fff{% endif %};'>{{ r.grade }}</span></td><td><div style='display:flex;gap:5px;flex-wrap:wrap;align-items:center;'><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"10\" style=\"text-align:center;\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Mahasiswa:</label>\n        <input type=\"text\" name=\"nama\" value=\"{{ form.get('nama', '') }}\" placeholder=\"Nama lengkap\" required>\n        <label>NIM:</label>\n        <input type=\"text\" name=\"nim\" value=\"{{ form.get('nim', '') }}\" placeholder=\"5-15 digit angka\" required>\n        <label>Mata Kuliah:</label>\n        <select name=\"matkul\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Pemrograman Multiplatform\" {% if (form.get(\"matkul\")) == 'Pemrograman Multiplatform' %}selected{% endif %}>Pemrograman Multiplatform</option>\n            <option value=\"Pengembangan Aplikasi Mobile\" {% if (form.get(\"matkul\")) == 'Pengembangan Aplikasi Mobile' %}selected{% endif %}>Pengembangan Aplikasi Mobile</option>\n            <option value=\"Basis Data\" {% if (form.get(\"matkul\")) == 'Basis Data' %}selected{% endif %}>Basis Data</option>\n        </select>\n        <label>Nilai Tugas (0-100):</label>\n        <input type=\"text\" name=\"tugas\" value=\"{{ form.get('tugas', '') }}\" placeholder=\"0-100\" required>\n        <label>Nilai UTS (0-100):</label>\n        <input type=\"text\" name=\"uts\" value=\"{{ form.get('uts', '') }}\" placeholder=\"0-100\" required>\n        <label>Nilai UAS (0-100):</label>\n        <input type=\"text\" name=\"uas\" value=\"{{ form.get('uas', '') }}\" placeholder=\"0-100\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"matkul\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Pemrograman Multiplatform\" {% if (row.matkul) == 'Pemrograman Multiplatform' %}selected{% endif %}>Pemrograman Multiplatform</option>\n            <option value=\"Pengembangan Aplikasi Mobile\" {% if (row.matkul) == 'Pengembangan Aplikasi Mobile' %}selected{% endif %}>Pengembangan Aplikasi Mobile</option>\n            <option value=\"Basis Data\" {% if (row.matkul) == 'Basis Data' %}selected{% endif %}>Basis Data</option>\n        </select>",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.nama }}</td><td>{{ r.nim }}</td><td>{{ r.matkul }}</td><td>{{ r.tugas }}</td><td>{{ r.uts }}</td><td>{{ r.uas }}</td><td>{{ r.akhir }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.grade }}</span></td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"10\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Mahasiswa:</label>\n        <input type=\"text\" name=\"nama\" value=\"{{ form.get('nama', '') }}\" placeholder=\"Nama lengkap\" required>\n        <label>NIM:</label>\n        <input type=\"text\" name=\"nim\" value=\"{{ form.get('nim', '') }}\" placeholder=\"5-15 digit angka\" required>\n        <label>Mata Kuliah:</label>\n        <select name=\"matkul\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Pemrograman Multiplatform\" {% if (form.get(\"matkul\")) == 'Pemrograman Multiplatform' %}selected{% endif %}>Pemrograman Multiplatform</option>\n            <option value=\"Pengembangan Aplikasi Mobile\" {% if (form.get(\"matkul\")) == 'Pengembangan Aplikasi Mobile' %}selected{% endif %}>Pengembangan Aplikasi Mobile</option>\n            <option value=\"Basis Data\" {% if (form.get(\"matkul\")) == 'Basis Data' %}selected{% endif %}>Basis Data</option>\n        </select>\n        <label>Nilai Tugas (0-100):</label>\n        <input type=\"text\" name=\"tugas\" value=\"{{ form.get('tugas', '') }}\" placeholder=\"0-100\" required>\n        <label>Nilai UTS (0-100):</label>\n        <input type=\"text\" name=\"uts\" value=\"{{ form.get('uts', '') }}\" placeholder=\"0-100\" required>\n        <label>Nilai UAS (0-100):</label>\n        <input type=\"text\" name=\"uas\" value=\"{{ form.get('uas', '') }}\" placeholder=\"0-100\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"matkul\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Pemrograman Multiplatform\" {% if (row.matkul) == 'Pemrograman Multiplatform' %}selected{% endif %}>Pemrograman Multiplatform</option>\n            <option value=\"Pengembangan Aplikasi Mobile\" {% if (row.matkul) == 'Pengembangan Aplikasi Mobile' %}selected{% endif %}>Pengembangan Aplikasi Mobile</option>\n            <option value=\"Basis Data\" {% if (row.matkul) == 'Basis Data' %}selected{% endif %}>Basis Data</option>\n        </select>",
       "quizzes": [
         {
           "stage": "Tahap 2 • Urutan Kondisi if-elif",
@@ -3454,7 +3454,7 @@ window.MP_UCP3_DATA = {
         "2) Usia dalam Tahun (input angka desimal/bulat 1 - 100)",
         "3) Berat Badan dalam kg (input angka 5.0 - 250.0)",
         "4) Tinggi Badan dalam cm (input angka 50.0 - 230.0)",
-        "5) Pola Makan Harian (dropdown <select>: 'Teratur', 'Kurang Teratur', 'Tidak Teratur') Hitung bmi = round(berat / ((tinggi / 100) ** 2), 1), lalu buat fungsi status_gizi(bmi, pola_makan) yang mengembalikan 2 nilai sekaligus (kategori_gizi, kode_warna):",
+        "5) Pola Makan Harian (dropdown <select>: 'Teratur', 'Kurang Teratur', 'Tidak Teratur') Hitung bmi = `round(berat / ((tinggi / 100) ** 2), 1)`, lalu buat fungsi status_gizi(bmi, pola_makan) yang mengembalikan 2 nilai sekaligus (kategori_gizi, kode_warna):",
         "**Aturan:** 1. Jika bmi < 18.5 or bmi >= 30.0 -> ('Risiko Gizi / Obesitas', '#DC2626')  [Merah]",
         "**Aturan:** 2. Jika 25.0 <= bmi < 30.0 -> ('Berlebih / Perlu Pantau', '#FACC15')       [Kuning]",
         "**Aturan:** 3. Jika 18.5 <= bmi < 25.0 -> ('Gizi Ideal / Normal', '#16A34A')           [Hijau]",
@@ -3474,16 +3474,16 @@ window.MP_UCP3_DATA = {
         "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, lalu uji input salah & benar di browser."
       ],
       "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"posyandu.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS pemeriksaan (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            nama TEXT NOT NULL,\n            usia REAL NOT NULL,\n            berat REAL NOT NULL,\n            tinggi REAL NOT NULL,\n            pola_makan TEXT NOT NULL,\n            bmi REAL NOT NULL,\n            kategori TEXT NOT NULL,\n            warna TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef status_gizi(bmi, pola_makan):\n    if bmi < 18.5 or bmi >= 30.0:\n        return \"Risiko Gizi / Obesitas\", \"#DC2626\"\n    elif 25.0 <= bmi < 30.0:\n        return \"Berlebih / Perlu Pantau\", \"#FACC15\"\n    else:\n        return \"Gizi Ideal / Normal\", \"#16A34A\"\n\n\ndef proses_input(existing=None):\n        nama = request.form.get(\"nama\", \"\").strip()\n        usia_s = request.form.get(\"usia\", \"\").strip().replace(\",\", \".\")\n        berat_s = request.form.get(\"berat\", \"\").strip().replace(\",\", \".\")\n        tinggi_s = request.form.get(\"tinggi\", \"\").strip().replace(\",\", \".\")\n        pola_makan = request.form.get(\"pola_makan\", \"\").strip()\n\n        if not nama or any(c.isdigit() for c in nama):\n            return None, \"Nama pasien wajib diisi dan tanpa angka!\"\n        try:\n            usia = float(usia_s); berat = float(berat_s); tinggi = float(tinggi_s)\n            if not (1 <= usia <= 100 and 5.0 <= berat <= 250.0 and 50.0 <= tinggi <= 230.0):\n                return None, \"Usia (1-100), Berat (5-250kg), Tinggi (50-230cm) harus valid!\"\n        except ValueError:\n            return None, \"Usia, Berat, dan Tinggi harus berupa angka!\"\n        if pola_makan not in (\"Teratur\", \"Kurang Teratur\", \"Tidak Teratur\"):\n            return None, \"Pola makan wajib dipilih!\"\n\n        bmi = round(berat / ((tinggi / 100) ** 2), 1)\n        kategori, warna = status_gizi(bmi, pola_makan)\n        return (nama, usia, berat, tinggi, pola_makan, bmi, kategori, warna), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    if q:\n        rows = conn.execute(\"SELECT * FROM pemeriksaan WHERE nama LIKE ? OR kategori LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM pemeriksaan ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COUNT(*) FROM pemeriksaan WHERE kategori = 'Risiko Gizi / Obesitas'\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO pemeriksaan (nama, usia, berat, tinggi, pola_makan, bmi, kategori, warna) VALUES (?, ?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM pemeriksaan WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE pemeriksaan SET nama = ?, usia = ?, berat = ?, tinggi = ?, pola_makan = ?, bmi = ?, kategori = ?, warna = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM pemeriksaan WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
-      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.nama }}</td><td>{{ r.usia }}</td><td>{{ r.berat }}</td><td>{{ r.tinggi }}</td><td>{{ r.pola_makan }}</td><td>{{ r.bmi }}</td><td><span class='badge' style='background:{{ r.warna }};color:{% if r.warna == \"#FACC15\" %}#000{% else %}#fff{% endif %};'>{{ r.kategori }}</span></td><td><div style='display:flex;gap:5px;flex-wrap:wrap;align-items:center;'><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" style=\"text-align:center;\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Pasien:</label>\n        <input type=\"text\" name=\"nama\" value=\"{{ form.get('nama', '') }}\" placeholder=\"Nama pasien\" required>\n        <label>Usia (1-100 tahun):</label>\n        <input type=\"text\" name=\"usia\" value=\"{{ form.get('usia', '') }}\" placeholder=\"Contoh: 24\" required>\n        <label>Berat Badan (kg, 5-250):</label>\n        <input type=\"text\" name=\"berat\" value=\"{{ form.get('berat', '') }}\" placeholder=\"Contoh: 62.5\" required>\n        <label>Tinggi Badan (cm, 50-230):</label>\n        <input type=\"text\" name=\"tinggi\" value=\"{{ form.get('tinggi', '') }}\" placeholder=\"Contoh: 170\" required>\n        <label>Pola Makan:</label>\n        <select name=\"pola_makan\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Teratur\" {% if (form.get(\"pola_makan\")) == 'Teratur' %}selected{% endif %}>Teratur</option>\n            <option value=\"Kurang Teratur\" {% if (form.get(\"pola_makan\")) == 'Kurang Teratur' %}selected{% endif %}>Kurang Teratur</option>\n            <option value=\"Tidak Teratur\" {% if (form.get(\"pola_makan\")) == 'Tidak Teratur' %}selected{% endif %}>Tidak Teratur</option>\n        </select>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"pola_makan\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Teratur\" {% if (row.pola_makan) == 'Teratur' %}selected{% endif %}>Teratur</option>\n            <option value=\"Kurang Teratur\" {% if (row.pola_makan) == 'Kurang Teratur' %}selected{% endif %}>Kurang Teratur</option>\n            <option value=\"Tidak Teratur\" {% if (row.pola_makan) == 'Tidak Teratur' %}selected{% endif %}>Tidak Teratur</option>\n        </select>",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.nama }}</td><td>{{ r.usia }}</td><td>{{ r.berat }}</td><td>{{ r.tinggi }}</td><td>{{ r.pola_makan }}</td><td>{{ r.bmi }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.kategori }}</span></td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Pasien:</label>\n        <input type=\"text\" name=\"nama\" value=\"{{ form.get('nama', '') }}\" placeholder=\"Nama pasien\" required>\n        <label>Usia (1-100 tahun):</label>\n        <input type=\"text\" name=\"usia\" value=\"{{ form.get('usia', '') }}\" placeholder=\"Contoh: 24\" required>\n        <label>Berat Badan (kg, 5-250):</label>\n        <input type=\"text\" name=\"berat\" value=\"{{ form.get('berat', '') }}\" placeholder=\"Contoh: 62.5\" required>\n        <label>Tinggi Badan (cm, 50-230):</label>\n        <input type=\"text\" name=\"tinggi\" value=\"{{ form.get('tinggi', '') }}\" placeholder=\"Contoh: 170\" required>\n        <label>Pola Makan:</label>\n        <select name=\"pola_makan\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Teratur\" {% if (form.get(\"pola_makan\")) == 'Teratur' %}selected{% endif %}>Teratur</option>\n            <option value=\"Kurang Teratur\" {% if (form.get(\"pola_makan\")) == 'Kurang Teratur' %}selected{% endif %}>Kurang Teratur</option>\n            <option value=\"Tidak Teratur\" {% if (form.get(\"pola_makan\")) == 'Tidak Teratur' %}selected{% endif %}>Tidak Teratur</option>\n        </select>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"pola_makan\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Teratur\" {% if (row.pola_makan) == 'Teratur' %}selected{% endif %}>Teratur</option>\n            <option value=\"Kurang Teratur\" {% if (row.pola_makan) == 'Kurang Teratur' %}selected{% endif %}>Kurang Teratur</option>\n            <option value=\"Tidak Teratur\" {% if (row.pola_makan) == 'Tidak Teratur' %}selected{% endif %}>Tidak Teratur</option>\n        </select>",
       "quizzes": [
         {
           "stage": "Tahap 2 • Rumus Matematika BMI",
-          "q": "Di kasus Posyandu, tinggi badan diinput dalam satuan **sentimeter** (misal `160`), sementara rumus BMI pakai **meter** ($kg / m^2$). Bagaimana cara Python mengubahnya di kode di atas?",
+          "q": "Di kasus Posyandu, tinggi badan diinput dalam satuan **sentimeter** (misal `160`), sementara rumus BMI pakai **meter** (kg/m²). Bagaimana cara Python mengubahnya di kode di atas?",
           "opts": [
-            "tinggi_m = tinggi / 100.0; bmi = round(berat / (tinggi_m ** 2), 2)",
-            "bmi = berat / tinggi",
-            "bmi = berat * tinggi / 100",
-            "bmi = tinggi - berat"
+            "`tinggi_m = tinggi / 100.0; bmi = round(berat / (tinggi_m ** 2), 2)`",
+            "`bmi = berat / tinggi`",
+            "`bmi = berat * tinggi / 100`",
+            "`bmi = tinggi - berat`"
           ],
           "ans": 0,
           "right": "Konversi cm ke meter dibagi `100.0`, dikuadratkan dengan `** 2`, lalu dibulatkan 2 desimal dengan `round(..., 2)`.",
@@ -3811,7 +3811,7 @@ window.MP_UCP3_DATA = {
         "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, dan form mini `POST /ambil/<int:id>`, lalu uji input salah & benar di browser."
       ],
       "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"lost_found.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS barang_temuan (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            nama_barang TEXT NOT NULL,\n            lokasi TEXT NOT NULL,\n            tanggal TEXT NOT NULL,\n            urgensi INTEGER NOT NULL,\n            prioritas TEXT NOT NULL,\n            warna TEXT NOT NULL,\n            status TEXT NOT NULL,\n            pengambil TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef prioritas_temuan(urgensi, lokasi):\n    if urgensi >= 8:\n        return \"Sangat Penting (Siarkan)\", \"#DC2626\"\n    elif 5 <= urgensi <= 7:\n        return \"Prioritas Sedang\", \"#FACC15\"\n    else:\n        return \"Umum / Reguler\", \"#16A34A\"\n\n\ndef proses_input(existing=None):\n        nama_barang = request.form.get(\"nama_barang\", \"\").strip()\n        lokasi = request.form.get(\"lokasi\", \"\").strip()\n        tanggal = request.form.get(\"tanggal\", \"\").strip()\n        urg_s = request.form.get(\"urgensi\", \"\").strip()\n\n        if not nama_barang:\n            return None, \"Nama barang tidak boleh kosong!\"\n        if lokasi not in (\"Gedung Kuliah\", \"Perpustakaan\", \"Masjid Kampus\", \"Kantin\", \"Area Parkir\"):\n            return None, \"Lokasi ditemukan wajib dipilih!\"\n        if not tanggal:\n            return None, \"Tanggal ditemukan wajib diisi!\"\n        try:\n            urgensi = int(urg_s)\n            if not (1 <= urgensi <= 10):\n                return None, \"Tingkat urgensi harus bilangan bulat 1 - 10!\"\n        except ValueError:\n            return None, \"Tingkat urgensi harus bilangan bulat 1 - 10!\"\n\n        prioritas, warna = prioritas_temuan(urgensi, lokasi)\n        status = existing[\"status\"] if existing else \"Belum Diambil\"\n        pengambil = existing[\"pengambil\"] if existing else \"-\"\n        return (nama_barang, lokasi, tanggal, urgensi, prioritas, warna, status, pengambil), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    if q:\n        rows = conn.execute(\"SELECT * FROM barang_temuan WHERE nama_barang LIKE ? OR lokasi LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM barang_temuan ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COUNT(*) FROM barang_temuan WHERE status = 'Belum Diambil'\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO barang_temuan (nama_barang, lokasi, tanggal, urgensi, prioritas, warna, status, pengambil) VALUES (?, ?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM barang_temuan WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE barang_temuan SET nama_barang = ?, lokasi = ?, tanggal = ?, urgensi = ?, prioritas = ?, warna = ?, status = ?, pengambil = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n@app.route(\"/ambil/<int:id>\", methods=[\"POST\"])\ndef ambil(id):\n    pengambil = request.form.get(\"pengambil\", \"\").strip()\n    if pengambil:\n        conn = connectdb()\n        conn.execute(\"UPDATE barang_temuan SET status = 'Sudah Diambil', pengambil = ? WHERE id = ?\", (pengambil, id))\n        conn.commit()\n        conn.close()\n    return redirect(url_for(\"index\"))\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM barang_temuan WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
-      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.nama_barang }}</td><td>{{ r.lokasi }}</td><td>{{ r.tanggal }}</td><td>{{ r.urgensi }}</td><td><span class='badge' style='background:{{ r.warna }};color:{% if r.warna == \"#FACC15\" %}#000{% else %}#fff{% endif %};'>{{ r.prioritas }}</span></td><td>{{ r.status }}</td><td>{{ r.pengambil }}</td><td><div style='display:flex;gap:5px;flex-wrap:wrap;align-items:center;'><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> {% if r.status == 'Belum Diambil' %}<form method='post' action=\"{{ url_for('ambil', id=r.id) }}\" class='inline-form'><input type='text' name='pengambil' placeholder='Pengambil' required><button type='submit' class='btn ok'>Ambil</button></form>{% endif %} <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" style=\"text-align:center;\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Barang:</label>\n        <input type=\"text\" name=\"nama_barang\" value=\"{{ form.get('nama_barang', '') }}\" placeholder=\"Contoh: Dompet Hitam\" required>\n        <label>Lokasi Ditemukan:</label>\n        <select name=\"lokasi\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Gedung Kuliah\" {% if (form.get(\"lokasi\")) == 'Gedung Kuliah' %}selected{% endif %}>Gedung Kuliah</option>\n            <option value=\"Perpustakaan\" {% if (form.get(\"lokasi\")) == 'Perpustakaan' %}selected{% endif %}>Perpustakaan</option>\n            <option value=\"Masjid Kampus\" {% if (form.get(\"lokasi\")) == 'Masjid Kampus' %}selected{% endif %}>Masjid Kampus</option>\n            <option value=\"Kantin\" {% if (form.get(\"lokasi\")) == 'Kantin' %}selected{% endif %}>Kantin</option>\n            <option value=\"Area Parkir\" {% if (form.get(\"lokasi\")) == 'Area Parkir' %}selected{% endif %}>Area Parkir</option>\n        </select>\n        <label>Tanggal Ditemukan:</label>\n        <input type=\"date\" name=\"tanggal\" value=\"{{ form.get('tanggal', '') }}\" required>\n        <label>Tingkat Urgensi (1-10):</label>\n        <input type=\"number\" name=\"urgensi\" value=\"{{ form.get('urgensi', '') }}\" min=\"1\" max=\"10\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"lokasi\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Gedung Kuliah\" {% if (row.lokasi) == 'Gedung Kuliah' %}selected{% endif %}>Gedung Kuliah</option>\n            <option value=\"Perpustakaan\" {% if (row.lokasi) == 'Perpustakaan' %}selected{% endif %}>Perpustakaan</option>\n            <option value=\"Masjid Kampus\" {% if (row.lokasi) == 'Masjid Kampus' %}selected{% endif %}>Masjid Kampus</option>\n            <option value=\"Kantin\" {% if (row.lokasi) == 'Kantin' %}selected{% endif %}>Kantin</option>\n            <option value=\"Area Parkir\" {% if (row.lokasi) == 'Area Parkir' %}selected{% endif %}>Area Parkir</option>\n        </select>",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.nama_barang }}</td><td>{{ r.lokasi }}</td><td>{{ r.tanggal }}</td><td>{{ r.urgensi }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.prioritas }}</span></td><td>{{ r.status }}</td><td>{{ r.pengambil }}</td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> {% if r.status == 'Belum Diambil' %}<form method='post' action=\"{{ url_for('ambil', id=r.id) }}\" class='inline-form'><input type='text' name='pengambil' placeholder='Pengambil' required><button type='submit' class='btn ok'>Ambil</button></form>{% endif %} <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Barang:</label>\n        <input type=\"text\" name=\"nama_barang\" value=\"{{ form.get('nama_barang', '') }}\" placeholder=\"Contoh: Dompet Hitam\" required>\n        <label>Lokasi Ditemukan:</label>\n        <select name=\"lokasi\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Gedung Kuliah\" {% if (form.get(\"lokasi\")) == 'Gedung Kuliah' %}selected{% endif %}>Gedung Kuliah</option>\n            <option value=\"Perpustakaan\" {% if (form.get(\"lokasi\")) == 'Perpustakaan' %}selected{% endif %}>Perpustakaan</option>\n            <option value=\"Masjid Kampus\" {% if (form.get(\"lokasi\")) == 'Masjid Kampus' %}selected{% endif %}>Masjid Kampus</option>\n            <option value=\"Kantin\" {% if (form.get(\"lokasi\")) == 'Kantin' %}selected{% endif %}>Kantin</option>\n            <option value=\"Area Parkir\" {% if (form.get(\"lokasi\")) == 'Area Parkir' %}selected{% endif %}>Area Parkir</option>\n        </select>\n        <label>Tanggal Ditemukan:</label>\n        <input type=\"date\" name=\"tanggal\" value=\"{{ form.get('tanggal', '') }}\" required>\n        <label>Tingkat Urgensi (1-10):</label>\n        <input type=\"number\" name=\"urgensi\" value=\"{{ form.get('urgensi', '') }}\" min=\"1\" max=\"10\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"lokasi\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Gedung Kuliah\" {% if (row.lokasi) == 'Gedung Kuliah' %}selected{% endif %}>Gedung Kuliah</option>\n            <option value=\"Perpustakaan\" {% if (row.lokasi) == 'Perpustakaan' %}selected{% endif %}>Perpustakaan</option>\n            <option value=\"Masjid Kampus\" {% if (row.lokasi) == 'Masjid Kampus' %}selected{% endif %}>Masjid Kampus</option>\n            <option value=\"Kantin\" {% if (row.lokasi) == 'Kantin' %}selected{% endif %}>Kantin</option>\n            <option value=\"Area Parkir\" {% if (row.lokasi) == 'Area Parkir' %}selected{% endif %}>Area Parkir</option>\n        </select>",
       "quizzes": [
         {
           "stage": "Tahap 3 • Nilai Default Server Saat INSERT",
@@ -4141,7 +4141,7 @@ window.MP_UCP3_DATA = {
         "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, lalu uji input salah & benar di browser."
       ],
       "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"parkir.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS parkir (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            plat TEXT NOT NULL,\n            jenis TEXT NOT NULL,\n            area TEXT NOT NULL,\n            lama_jam INTEGER NOT NULL,\n            biaya INTEGER NOT NULL,\n            status TEXT NOT NULL,\n            warna TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef status_parkir(jenis, lama):\n    tarif = 2000 if jenis == \"Motor\" else 5000\n    maks = 20000 if jenis == \"Motor\" else 50000\n    biaya = min(lama * tarif, maks)\n    if lama > 10:\n        st, warna = \"Overstay / Cek Keamanan\", \"#DC2626\"\n    elif 5 <= lama <= 10:\n        st, warna = \"Parkir Lama\", \"#FACC15\"\n    else:\n        st, warna = \"Parkir Normal\", \"#16A34A\"\n    return biaya, st, warna\n\n\ndef proses_input(existing=None):\n        plat = request.form.get(\"plat\", \"\").strip().upper()\n        jenis = request.form.get(\"jenis\", \"\").strip()\n        area = request.form.get(\"area\", \"\").strip()\n        jam_s = request.form.get(\"lama_jam\", \"\").strip()\n\n        if len(plat) < 4:\n            return None, \"Plat nomor wajib diisi minimal 4 karakter!\"\n        if jenis not in (\"Motor\", \"Mobil\"):\n            return None, \"Jenis kendaraan wajib dipilih!\"\n        if area not in (\"Gerbang Barat\", \"Gerbang Timur\", \"Basement\"):\n            return None, \"Area parkir wajib dipilih!\"\n        try:\n            lama_jam = int(jam_s)\n            if not (1 <= lama_jam <= 48):\n                return None, \"Lama parkir harus bulat 1 - 48 jam!\"\n        except ValueError:\n            return None, \"Lama parkir harus bulat 1 - 48 jam!\"\n\n        biaya, status, warna = status_parkir(jenis, lama_jam)\n        return (plat, jenis, area, lama_jam, biaya, status, warna), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    if q:\n        rows = conn.execute(\"SELECT * FROM parkir WHERE plat LIKE ? OR area LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM parkir ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COALESCE(SUM(biaya), 0) FROM parkir\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO parkir (plat, jenis, area, lama_jam, biaya, status, warna) VALUES (?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM parkir WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE parkir SET plat = ?, jenis = ?, area = ?, lama_jam = ?, biaya = ?, status = ?, warna = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM parkir WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
-      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.plat }}</td><td>{{ r.jenis }}</td><td>{{ r.area }}</td><td>{{ r.lama_jam }}</td><td>{{ r.biaya }}</td><td><span class='badge' style='background:{{ r.warna }};color:{% if r.warna == \"#FACC15\" %}#000{% else %}#fff{% endif %};'>{{ r.status }}</span></td><td><div style='display:flex;gap:5px;flex-wrap:wrap;align-items:center;'><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"8\" style=\"text-align:center;\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Plat Nomor:</label>\n        <input type=\"text\" name=\"plat\" value=\"{{ form.get('plat', '') }}\" placeholder=\"Minimal 4 karakter\" required>\n        <label>Jenis Kendaraan:</label>\n        <select name=\"jenis\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Motor\" {% if (form.get(\"jenis\")) == 'Motor' %}selected{% endif %}>Motor</option>\n            <option value=\"Mobil\" {% if (form.get(\"jenis\")) == 'Mobil' %}selected{% endif %}>Mobil</option>\n        </select>\n        <label>Area Parkir:</label>\n        <select name=\"area\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Gerbang Barat\" {% if (form.get(\"area\")) == 'Gerbang Barat' %}selected{% endif %}>Gerbang Barat</option>\n            <option value=\"Gerbang Timur\" {% if (form.get(\"area\")) == 'Gerbang Timur' %}selected{% endif %}>Gerbang Timur</option>\n            <option value=\"Basement\" {% if (form.get(\"area\")) == 'Basement' %}selected{% endif %}>Basement</option>\n        </select>\n        <label>Lama Parkir (1-48 jam):</label>\n        <input type=\"number\" name=\"lama_jam\" value=\"{{ form.get('lama_jam', '') }}\" min=\"1\" max=\"48\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"jenis\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Motor\" {% if (row.jenis) == 'Motor' %}selected{% endif %}>Motor</option>\n            <option value=\"Mobil\" {% if (row.jenis) == 'Mobil' %}selected{% endif %}>Mobil</option>\n        </select>",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.plat }}</td><td>{{ r.jenis }}</td><td>{{ r.area }}</td><td>{{ r.lama_jam }}</td><td>{{ r.biaya }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.status }}</span></td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"8\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Plat Nomor:</label>\n        <input type=\"text\" name=\"plat\" value=\"{{ form.get('plat', '') }}\" placeholder=\"Minimal 4 karakter\" required>\n        <label>Jenis Kendaraan:</label>\n        <select name=\"jenis\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Motor\" {% if (form.get(\"jenis\")) == 'Motor' %}selected{% endif %}>Motor</option>\n            <option value=\"Mobil\" {% if (form.get(\"jenis\")) == 'Mobil' %}selected{% endif %}>Mobil</option>\n        </select>\n        <label>Area Parkir:</label>\n        <select name=\"area\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Gerbang Barat\" {% if (form.get(\"area\")) == 'Gerbang Barat' %}selected{% endif %}>Gerbang Barat</option>\n            <option value=\"Gerbang Timur\" {% if (form.get(\"area\")) == 'Gerbang Timur' %}selected{% endif %}>Gerbang Timur</option>\n            <option value=\"Basement\" {% if (form.get(\"area\")) == 'Basement' %}selected{% endif %}>Basement</option>\n        </select>\n        <label>Lama Parkir (1-48 jam):</label>\n        <input type=\"number\" name=\"lama_jam\" value=\"{{ form.get('lama_jam', '') }}\" min=\"1\" max=\"48\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"jenis\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Motor\" {% if (row.jenis) == 'Motor' %}selected{% endif %}>Motor</option>\n            <option value=\"Mobil\" {% if (row.jenis) == 'Mobil' %}selected{% endif %}>Mobil</option>\n        </select>",
       "quizzes": [
         {
           "stage": "Tahap 2 • Fungsi min() untuk Batas Tarif",
@@ -4481,7 +4481,7 @@ window.MP_UCP3_DATA = {
         "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, lalu uji input salah & benar di browser."
       ],
       "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"kredit_umkm.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS pengajuan (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            pemohon TEXT NOT NULL,\n            usaha TEXT NOT NULL,\n            omzet INTEGER NOT NULL,\n            pinjaman INTEGER NOT NULL,\n            tenor TEXT NOT NULL,\n            skor INTEGER NOT NULL,\n            keputusan TEXT NOT NULL,\n            warna TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef evaluasi_kredit(omzet, pinjaman, skor):\n    if skor < 5 or pinjaman > (omzet * 6):\n        return \"Risiko Tinggi (Ditolak)\", \"#DC2626\"\n    elif 5 <= skor <= 7 or pinjaman > (omzet * 3):\n        return \"Perlu Survei\", \"#FACC15\"\n    else:\n        return \"Layak Disetujui\", \"#16A34A\"\n\n\ndef proses_input(existing=None):\n        pemohon = request.form.get(\"pemohon\", \"\").strip()\n        usaha = request.form.get(\"usaha\", \"\").strip()\n        omzet_s = request.form.get(\"omzet\", \"\").strip()\n        pinj_s = request.form.get(\"pinjaman\", \"\").strip()\n        tenor = request.form.get(\"tenor\", \"\").strip()\n        skor_s = request.form.get(\"skor\", \"\").strip()\n\n        if not pemohon or any(c.isdigit() for c in pemohon) or not usaha:\n            return None, \"Nama pemohon (tanpa angka) dan nama usaha wajib diisi!\"\n        if not omzet_s.isdigit() or int(omzet_s) < 500000 or not pinj_s.isdigit() or int(pinj_s) < 500000:\n            return None, \"Omzet & nominal pinjaman wajib angka >= Rp 500.000!\"\n        omzet = int(omzet_s); pinjaman = int(pinj_s)\n        if tenor not in (\"6 Bulan\", \"12 Bulan\", \"24 Bulan\"):\n            return None, \"Tenor pinjaman wajib dipilih!\"\n        try:\n            skor = int(skor_s)\n            if not (1 <= skor <= 10):\n                return None, \"Skor riwayat wajib bulat 1 - 10!\"\n        except ValueError:\n            return None, \"Skor riwayat wajib bulat 1 - 10!\"\n\n        keputusan, warna = evaluasi_kredit(omzet, pinjaman, skor)\n        return (pemohon, usaha, omzet, pinjaman, tenor, skor, keputusan, warna), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    flt = request.args.get(\"filter\", \"\").strip()\n    if flt in ('Layak Disetujui', 'Perlu Survei', 'Risiko Tinggi (Ditolak)'):\n        rows = conn.execute(\"SELECT * FROM pengajuan WHERE keputusan = ? ORDER BY id DESC\", (flt,)).fetchall()\n    elif q:\n        rows = conn.execute(\"SELECT * FROM pengajuan WHERE pemohon LIKE ? OR usaha LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM pengajuan ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COUNT(*) FROM pengajuan WHERE keputusan = 'Layak Disetujui'\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan, flt=flt)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO pengajuan (pemohon, usaha, omzet, pinjaman, tenor, skor, keputusan, warna) VALUES (?, ?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM pengajuan WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE pengajuan SET pemohon = ?, usaha = ?, omzet = ?, pinjaman = ?, tenor = ?, skor = ?, keputusan = ?, warna = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM pengajuan WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
-      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.pemohon }}</td><td>{{ r.usaha }}</td><td>{{ r.omzet }}</td><td>{{ r.pinjaman }}</td><td>{{ r.tenor }}</td><td>{{ r.skor }}</td><td><span class='badge' style='background:{{ r.warna }};color:{% if r.warna == \"#FACC15\" %}#000{% else %}#fff{% endif %};'>{{ r.keputusan }}</span></td><td><div style='display:flex;gap:5px;flex-wrap:wrap;align-items:center;'><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" style=\"text-align:center;\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Pemohon:</label>\n        <input type=\"text\" name=\"pemohon\" value=\"{{ form.get('pemohon', '') }}\" placeholder=\"Nama pemohon\" required>\n        <label>Nama Usaha:</label>\n        <input type=\"text\" name=\"usaha\" value=\"{{ form.get('usaha', '') }}\" placeholder=\"Nama usaha UMKM\" required>\n        <label>Omzet / Bulan (Rp >=500rb):</label>\n        <input type=\"number\" name=\"omzet\" value=\"{{ form.get('omzet', '') }}\" min=\"500000\" required>\n        <label>Nominal Pinjaman (>=500rb):</label>\n        <input type=\"number\" name=\"pinjaman\" value=\"{{ form.get('pinjaman', '') }}\" min=\"500000\" required>\n        <label>Tenor Pinjaman:</label>\n        <select name=\"tenor\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"6 Bulan\" {% if (form.get(\"tenor\")) == '6 Bulan' %}selected{% endif %}>6 Bulan</option>\n            <option value=\"12 Bulan\" {% if (form.get(\"tenor\")) == '12 Bulan' %}selected{% endif %}>12 Bulan</option>\n            <option value=\"24 Bulan\" {% if (form.get(\"tenor\")) == '24 Bulan' %}selected{% endif %}>24 Bulan</option>\n        </select>\n        <label>Skor Riwayat Kredit (1-10):</label>\n        <input type=\"number\" name=\"skor\" value=\"{{ form.get('skor', '') }}\" min=\"1\" max=\"10\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"tenor\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"6 Bulan\" {% if (row.tenor) == '6 Bulan' %}selected{% endif %}>6 Bulan</option>\n            <option value=\"12 Bulan\" {% if (row.tenor) == '12 Bulan' %}selected{% endif %}>12 Bulan</option>\n            <option value=\"24 Bulan\" {% if (row.tenor) == '24 Bulan' %}selected{% endif %}>24 Bulan</option>\n        </select>",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.pemohon }}</td><td>{{ r.usaha }}</td><td>{{ r.omzet }}</td><td>{{ r.pinjaman }}</td><td>{{ r.tenor }}</td><td>{{ r.skor }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.keputusan }}</span></td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Pemohon:</label>\n        <input type=\"text\" name=\"pemohon\" value=\"{{ form.get('pemohon', '') }}\" placeholder=\"Nama pemohon\" required>\n        <label>Nama Usaha:</label>\n        <input type=\"text\" name=\"usaha\" value=\"{{ form.get('usaha', '') }}\" placeholder=\"Nama usaha UMKM\" required>\n        <label>Omzet / Bulan (Rp >=500rb):</label>\n        <input type=\"number\" name=\"omzet\" value=\"{{ form.get('omzet', '') }}\" min=\"500000\" required>\n        <label>Nominal Pinjaman (>=500rb):</label>\n        <input type=\"number\" name=\"pinjaman\" value=\"{{ form.get('pinjaman', '') }}\" min=\"500000\" required>\n        <label>Tenor Pinjaman:</label>\n        <select name=\"tenor\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"6 Bulan\" {% if (form.get(\"tenor\")) == '6 Bulan' %}selected{% endif %}>6 Bulan</option>\n            <option value=\"12 Bulan\" {% if (form.get(\"tenor\")) == '12 Bulan' %}selected{% endif %}>12 Bulan</option>\n            <option value=\"24 Bulan\" {% if (form.get(\"tenor\")) == '24 Bulan' %}selected{% endif %}>24 Bulan</option>\n        </select>\n        <label>Skor Riwayat Kredit (1-10):</label>\n        <input type=\"number\" name=\"skor\" value=\"{{ form.get('skor', '') }}\" min=\"1\" max=\"10\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"tenor\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"6 Bulan\" {% if (row.tenor) == '6 Bulan' %}selected{% endif %}>6 Bulan</option>\n            <option value=\"12 Bulan\" {% if (row.tenor) == '12 Bulan' %}selected{% endif %}>12 Bulan</option>\n            <option value=\"24 Bulan\" {% if (row.tenor) == '24 Bulan' %}selected{% endif %}>24 Bulan</option>\n        </select>",
       "quizzes": [
         {
           "stage": "Tahap 2 • Rasio Pinjaman terhadap Omzet",
@@ -4825,7 +4825,7 @@ window.MP_UCP3_DATA = {
         "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, lalu uji input salah & benar di browser."
       ],
       "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"inventaris_lab.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS perangkat (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            kode TEXT NOT NULL,\n            nama TEXT NOT NULL,\n            kategori TEXT NOT NULL,\n            tahun INTEGER NOT NULL,\n            unit INTEGER NOT NULL,\n            kondisi TEXT NOT NULL,\n            status_aset TEXT NOT NULL,\n            warna TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef status_kelayakan(tahun, kondisi):\n    if kondisi == \"Rusak Berat\" or tahun < 2018:\n        return \"Perlu Penggantian\", \"#DC2626\"\n    elif kondisi == \"Perlu Servis\" or tahun <= 2021:\n        return \"Perlu Maintenance\", \"#FACC15\"\n    else:\n        return \"Siap Pakai\", \"#16A34A\"\n\n\ndef proses_input(existing=None):\n        kode = request.form.get(\"kode\", \"\").strip().upper()\n        nama = request.form.get(\"nama\", \"\").strip()\n        kategori = request.form.get(\"kategori\", \"\").strip()\n        tahun_s = request.form.get(\"tahun\", \"\").strip()\n        unit_s = request.form.get(\"unit\", \"\").strip()\n        kondisi = request.form.get(\"kondisi\", \"\").strip()\n\n        if not kode or not nama:\n            return None, \"Kode alat dan nama perangkat wajib diisi!\"\n        if kategori not in (\"PC Desktop\", \"Jaringan/Router\", \"Proyektor\", \"IoT/Raspberry Pi\"):\n            return None, \"Kategori perangkat wajib dipilih!\"\n        try:\n            tahun = int(tahun_s); unit = int(unit_s)\n            if not (2010 <= tahun <= 2026) or not (1 <= unit <= 100):\n                return None, \"Tahun beli (2010-2026) dan jumlah unit (1-100) harus valid!\"\n        except ValueError:\n            return None, \"Tahun beli dan jumlah unit harus bilangan bulat!\"\n        if kondisi not in (\"Baik\", \"Perlu Servis\", \"Rusak Berat\"):\n            return None, \"Kondisi fisik wajib dipilih!\"\n\n        status_aset, warna = status_kelayakan(tahun, kondisi)\n        return (kode, nama, kategori, tahun, unit, kondisi, status_aset, warna), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    if q:\n        rows = conn.execute(\"SELECT * FROM perangkat WHERE kode LIKE ? OR nama LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM perangkat ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COALESCE(SUM(unit), 0) FROM perangkat\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO perangkat (kode, nama, kategori, tahun, unit, kondisi, status_aset, warna) VALUES (?, ?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM perangkat WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE perangkat SET kode = ?, nama = ?, kategori = ?, tahun = ?, unit = ?, kondisi = ?, status_aset = ?, warna = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM perangkat WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
-      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.kode }}</td><td>{{ r.nama }}</td><td>{{ r.kategori }}</td><td>{{ r.tahun }}</td><td>{{ r.unit }}</td><td>{{ r.kondisi }}</td><td><span class='badge' style='background:{{ r.warna }};color:{% if r.warna == \"#FACC15\" %}#000{% else %}#fff{% endif %};'>{{ r.status_aset }}</span></td><td><div style='display:flex;gap:5px;flex-wrap:wrap;align-items:center;'><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" style=\"text-align:center;\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Kode Alat:</label>\n        <input type=\"text\" name=\"kode\" value=\"{{ form.get('kode', '') }}\" placeholder=\"Contoh: LAB-01\" required>\n        <label>Nama Perangkat:</label>\n        <input type=\"text\" name=\"nama\" value=\"{{ form.get('nama', '') }}\" placeholder=\"Contoh: Raspberry Pi 4\" required>\n        <label>Kategori:</label>\n        <select name=\"kategori\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"PC Desktop\" {% if (form.get(\"kategori\")) == 'PC Desktop' %}selected{% endif %}>PC Desktop</option>\n            <option value=\"Jaringan/Router\" {% if (form.get(\"kategori\")) == 'Jaringan/Router' %}selected{% endif %}>Jaringan/Router</option>\n            <option value=\"Proyektor\" {% if (form.get(\"kategori\")) == 'Proyektor' %}selected{% endif %}>Proyektor</option>\n            <option value=\"IoT/Raspberry Pi\" {% if (form.get(\"kategori\")) == 'IoT/Raspberry Pi' %}selected{% endif %}>IoT/Raspberry Pi</option>\n        </select>\n        <label>Tahun Beli (2010-2026):</label>\n        <input type=\"number\" name=\"tahun\" value=\"{{ form.get('tahun', '') }}\" min=\"2010\" max=\"2026\" required>\n        <label>Jumlah Unit (1-100):</label>\n        <input type=\"number\" name=\"unit\" value=\"{{ form.get('unit', '') }}\" min=\"1\" max=\"100\" required>\n        <label>Kondisi Fisik:</label>\n        <select name=\"kondisi\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Baik\" {% if (form.get(\"kondisi\")) == 'Baik' %}selected{% endif %}>Baik</option>\n            <option value=\"Perlu Servis\" {% if (form.get(\"kondisi\")) == 'Perlu Servis' %}selected{% endif %}>Perlu Servis</option>\n            <option value=\"Rusak Berat\" {% if (form.get(\"kondisi\")) == 'Rusak Berat' %}selected{% endif %}>Rusak Berat</option>\n        </select>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"kategori\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"PC Desktop\" {% if (row.kategori) == 'PC Desktop' %}selected{% endif %}>PC Desktop</option>\n            <option value=\"Jaringan/Router\" {% if (row.kategori) == 'Jaringan/Router' %}selected{% endif %}>Jaringan/Router</option>\n            <option value=\"Proyektor\" {% if (row.kategori) == 'Proyektor' %}selected{% endif %}>Proyektor</option>\n            <option value=\"IoT/Raspberry Pi\" {% if (row.kategori) == 'IoT/Raspberry Pi' %}selected{% endif %}>IoT/Raspberry Pi</option>\n        </select>",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.kode }}</td><td>{{ r.nama }}</td><td>{{ r.kategori }}</td><td>{{ r.tahun }}</td><td>{{ r.unit }}</td><td>{{ r.kondisi }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.status_aset }}</span></td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Kode Alat:</label>\n        <input type=\"text\" name=\"kode\" value=\"{{ form.get('kode', '') }}\" placeholder=\"Contoh: LAB-01\" required>\n        <label>Nama Perangkat:</label>\n        <input type=\"text\" name=\"nama\" value=\"{{ form.get('nama', '') }}\" placeholder=\"Contoh: Raspberry Pi 4\" required>\n        <label>Kategori:</label>\n        <select name=\"kategori\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"PC Desktop\" {% if (form.get(\"kategori\")) == 'PC Desktop' %}selected{% endif %}>PC Desktop</option>\n            <option value=\"Jaringan/Router\" {% if (form.get(\"kategori\")) == 'Jaringan/Router' %}selected{% endif %}>Jaringan/Router</option>\n            <option value=\"Proyektor\" {% if (form.get(\"kategori\")) == 'Proyektor' %}selected{% endif %}>Proyektor</option>\n            <option value=\"IoT/Raspberry Pi\" {% if (form.get(\"kategori\")) == 'IoT/Raspberry Pi' %}selected{% endif %}>IoT/Raspberry Pi</option>\n        </select>\n        <label>Tahun Beli (2010-2026):</label>\n        <input type=\"number\" name=\"tahun\" value=\"{{ form.get('tahun', '') }}\" min=\"2010\" max=\"2026\" required>\n        <label>Jumlah Unit (1-100):</label>\n        <input type=\"number\" name=\"unit\" value=\"{{ form.get('unit', '') }}\" min=\"1\" max=\"100\" required>\n        <label>Kondisi Fisik:</label>\n        <select name=\"kondisi\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Baik\" {% if (form.get(\"kondisi\")) == 'Baik' %}selected{% endif %}>Baik</option>\n            <option value=\"Perlu Servis\" {% if (form.get(\"kondisi\")) == 'Perlu Servis' %}selected{% endif %}>Perlu Servis</option>\n            <option value=\"Rusak Berat\" {% if (form.get(\"kondisi\")) == 'Rusak Berat' %}selected{% endif %}>Rusak Berat</option>\n        </select>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"kategori\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"PC Desktop\" {% if (row.kategori) == 'PC Desktop' %}selected{% endif %}>PC Desktop</option>\n            <option value=\"Jaringan/Router\" {% if (row.kategori) == 'Jaringan/Router' %}selected{% endif %}>Jaringan/Router</option>\n            <option value=\"Proyektor\" {% if (row.kategori) == 'Proyektor' %}selected{% endif %}>Proyektor</option>\n            <option value=\"IoT/Raspberry Pi\" {% if (row.kategori) == 'IoT/Raspberry Pi' %}selected{% endif %}>IoT/Raspberry Pi</option>\n        </select>",
       "quizzes": [
         {
           "stage": "Tahap 2 • Kondisi Pengadaan Lama",
@@ -5167,7 +5167,7 @@ window.MP_UCP3_DATA = {
         "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, dan tombol 1-klik `/tangani/<int:id>` (ubah status -> 'Resolved'), lalu uji input salah & benar di browser."
       ],
       "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"jaringan.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS log_jaringan (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            host TEXT NOT NULL,\n            gedung TEXT NOT NULL,\n            packet_loss REAL NOT NULL,\n            latency INTEGER NOT NULL,\n            diagnosa TEXT NOT NULL,\n            warna TEXT NOT NULL,\n            status TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef diagnosa_jaringan(packet_loss, latency):\n    if packet_loss >= 15.0 or latency >= 250:\n        return \"Gangguan Berat\", \"#DC2626\"\n    elif packet_loss >= 5.0 or latency >= 100:\n        return \"Koneksi Melambat\", \"#FACC15\"\n    else:\n        return \"Jaringan Stabil\", \"#16A34A\"\n\n\ndef proses_input(existing=None):\n        host = request.form.get(\"host\", \"\").strip()\n        gedung = request.form.get(\"gedung\", \"\").strip()\n        loss_s = request.form.get(\"packet_loss\", \"\").strip().replace(\",\", \".\")\n        lat_s = request.form.get(\"latency\", \"\").strip()\n\n        if not host:\n            return None, \"Host / IP target tidak boleh kosong!\"\n        if gedung not in (\"Gedung A\", \"Gedung B\", \"Perpustakaan\", \"Asrama\"):\n            return None, \"Lokasi gedung wajib dipilih!\"\n        try:\n            packet_loss = float(loss_s)\n            if not (0.0 <= packet_loss <= 100.0):\n                return None, \"Packet loss harus 0.0 - 100.0%!\"\n        except ValueError:\n            return None, \"Packet loss harus berupa angka!\"\n        try:\n            latency = int(lat_s)\n            if not (1 <= latency <= 5000):\n                return None, \"Latency harus bulat 1 - 5000 ms!\"\n        except ValueError:\n            return None, \"Latency harus bulat 1 - 5000 ms!\"\n\n        diagnosa, warna = diagnosa_jaringan(packet_loss, latency)\n        status = existing[\"status\"] if existing else \"Open\"\n        return (host, gedung, packet_loss, latency, diagnosa, warna, status), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    if q:\n        rows = conn.execute(\"SELECT * FROM log_jaringan WHERE host LIKE ? OR gedung LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM log_jaringan ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COUNT(*) FROM log_jaringan WHERE status = 'Open'\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO log_jaringan (host, gedung, packet_loss, latency, diagnosa, warna, status) VALUES (?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM log_jaringan WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE log_jaringan SET host = ?, gedung = ?, packet_loss = ?, latency = ?, diagnosa = ?, warna = ?, status = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n@app.route(\"/tangani/<int:id>\")\ndef tangani(id):\n    conn = connectdb()\n    conn.execute(\"UPDATE log_jaringan SET status = 'Resolved' WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM log_jaringan WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
-      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.host }}</td><td>{{ r.gedung }}</td><td>{{ r.packet_loss }}</td><td>{{ r.latency }}</td><td><span class='badge' style='background:{{ r.warna }};color:{% if r.warna == \"#FACC15\" %}#000{% else %}#fff{% endif %};'>{{ r.diagnosa }}</span></td><td>{{ r.status }}</td><td><div style='display:flex;gap:5px;flex-wrap:wrap;align-items:center;'><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> {% if r.status != 'Resolved' %}<a href=\"{{ url_for('tangani', id=r.id) }}\" class='btn ok'>Resolved</a>{% endif %} <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"8\" style=\"text-align:center;\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Host / IP Target:</label>\n        <input type=\"text\" name=\"host\" value=\"{{ form.get('host', '') }}\" placeholder=\"Contoh: 192.168.1.1\" required>\n        <label>Lokasi Gedung:</label>\n        <select name=\"gedung\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Gedung A\" {% if (form.get(\"gedung\")) == 'Gedung A' %}selected{% endif %}>Gedung A</option>\n            <option value=\"Gedung B\" {% if (form.get(\"gedung\")) == 'Gedung B' %}selected{% endif %}>Gedung B</option>\n            <option value=\"Perpustakaan\" {% if (form.get(\"gedung\")) == 'Perpustakaan' %}selected{% endif %}>Perpustakaan</option>\n            <option value=\"Asrama\" {% if (form.get(\"gedung\")) == 'Asrama' %}selected{% endif %}>Asrama</option>\n        </select>\n        <label>Packet Loss (%, 0-100):</label>\n        <input type=\"text\" name=\"packet_loss\" value=\"{{ form.get('packet_loss', '') }}\" placeholder=\"Contoh: 2.5\" required>\n        <label>Latency (ms, 1-5000):</label>\n        <input type=\"number\" name=\"latency\" value=\"{{ form.get('latency', '') }}\" min=\"1\" max=\"5000\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"gedung\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Gedung A\" {% if (row.gedung) == 'Gedung A' %}selected{% endif %}>Gedung A</option>\n            <option value=\"Gedung B\" {% if (row.gedung) == 'Gedung B' %}selected{% endif %}>Gedung B</option>\n            <option value=\"Perpustakaan\" {% if (row.gedung) == 'Perpustakaan' %}selected{% endif %}>Perpustakaan</option>\n            <option value=\"Asrama\" {% if (row.gedung) == 'Asrama' %}selected{% endif %}>Asrama</option>\n        </select>",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.host }}</td><td>{{ r.gedung }}</td><td>{{ r.packet_loss }}</td><td>{{ r.latency }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.diagnosa }}</span></td><td>{{ r.status }}</td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> {% if r.status != 'Resolved' %}<a href=\"{{ url_for('tangani', id=r.id) }}\" class='btn ok'>Resolved</a>{% endif %} <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"8\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Host / IP Target:</label>\n        <input type=\"text\" name=\"host\" value=\"{{ form.get('host', '') }}\" placeholder=\"Contoh: 192.168.1.1\" required>\n        <label>Lokasi Gedung:</label>\n        <select name=\"gedung\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Gedung A\" {% if (form.get(\"gedung\")) == 'Gedung A' %}selected{% endif %}>Gedung A</option>\n            <option value=\"Gedung B\" {% if (form.get(\"gedung\")) == 'Gedung B' %}selected{% endif %}>Gedung B</option>\n            <option value=\"Perpustakaan\" {% if (form.get(\"gedung\")) == 'Perpustakaan' %}selected{% endif %}>Perpustakaan</option>\n            <option value=\"Asrama\" {% if (form.get(\"gedung\")) == 'Asrama' %}selected{% endif %}>Asrama</option>\n        </select>\n        <label>Packet Loss (%, 0-100):</label>\n        <input type=\"text\" name=\"packet_loss\" value=\"{{ form.get('packet_loss', '') }}\" placeholder=\"Contoh: 2.5\" required>\n        <label>Latency (ms, 1-5000):</label>\n        <input type=\"number\" name=\"latency\" value=\"{{ form.get('latency', '') }}\" min=\"1\" max=\"5000\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"gedung\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Gedung A\" {% if (row.gedung) == 'Gedung A' %}selected{% endif %}>Gedung A</option>\n            <option value=\"Gedung B\" {% if (row.gedung) == 'Gedung B' %}selected{% endif %}>Gedung B</option>\n            <option value=\"Perpustakaan\" {% if (row.gedung) == 'Perpustakaan' %}selected{% endif %}>Perpustakaan</option>\n            <option value=\"Asrama\" {% if (row.gedung) == 'Asrama' %}selected{% endif %}>Asrama</option>\n        </select>",
       "quizzes": [
         {
           "stage": "Tahap 2 • Diagnosa Packet Loss vs Latency",
@@ -5506,7 +5506,7 @@ window.MP_UCP3_DATA = {
         "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, dan tombol 1-klik `/selesai/<int:id>` (ubah status -> 'Selesai'), lalu uji input salah & benar di browser."
       ],
       "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"tugas_kuliah.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS tugas (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            matkul TEXT NOT NULL,\n            judul_tugas TEXT NOT NULL,\n            sisa_hari INTEGER NOT NULL,\n            bobot INTEGER NOT NULL,\n            kesulitan TEXT NOT NULL,\n            prioritas TEXT NOT NULL,\n            warna TEXT NOT NULL,\n            status TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef hitung_urgensi(sisa_hari, kesulitan):\n    if sisa_hari <= 2 or (sisa_hari <= 4 and kesulitan == \"Sulit\"):\n        return \"Kerjakan Sekarang!\", \"#DC2626\"\n    elif sisa_hari <= 7:\n        return \"Segera Cicil\", \"#FACC15\"\n    else:\n        return \"Masih Terkendali\", \"#16A34A\"\n\n\ndef proses_input(existing=None):\n        matkul = request.form.get(\"matkul\", \"\").strip()\n        judul_tugas = request.form.get(\"judul_tugas\", \"\").strip()\n        hari_s = request.form.get(\"sisa_hari\", \"\").strip()\n        bobot_s = request.form.get(\"bobot\", \"\").strip()\n        kesulitan = request.form.get(\"kesulitan\", \"\").strip()\n\n        if not matkul or not judul_tugas:\n            return None, \"Mata kuliah dan judul tugas tidak boleh kosong!\"\n        try:\n            sisa_hari = int(hari_s); bobot = int(bobot_s)\n            if not (0 <= sisa_hari <= 60) or not (1 <= bobot <= 100):\n                return None, \"Sisa hari (0-60) dan bobot nilai (1-100) harus valid!\"\n        except ValueError:\n            return None, \"Sisa hari dan bobot nilai harus bilangan bulat!\"\n        if kesulitan not in (\"Mudah\", \"Sedang\", \"Sulit\"):\n            return None, \"Tingkat kesulitan wajib dipilih!\"\n\n        prioritas, warna = hitung_urgensi(sisa_hari, kesulitan)\n        status = existing[\"status\"] if existing else \"Belum Selesai\"\n        return (matkul, judul_tugas, sisa_hari, bobot, kesulitan, prioritas, warna, status), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    if q:\n        rows = conn.execute(\"SELECT * FROM tugas WHERE matkul LIKE ? OR judul_tugas LIKE ? ORDER BY CASE WHEN status = 'Belum Selesai' THEN 0 ELSE 1 END, id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM tugas ORDER BY CASE WHEN status = 'Belum Selesai' THEN 0 ELSE 1 END, id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COUNT(*) FROM tugas WHERE status = 'Belum Selesai'\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO tugas (matkul, judul_tugas, sisa_hari, bobot, kesulitan, prioritas, warna, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM tugas WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE tugas SET matkul = ?, judul_tugas = ?, sisa_hari = ?, bobot = ?, kesulitan = ?, prioritas = ?, warna = ?, status = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n@app.route(\"/selesai/<int:id>\")\ndef selesai(id):\n    conn = connectdb()\n    conn.execute(\"UPDATE tugas SET status = 'Selesai' WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM tugas WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
-      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.matkul }}</td><td>{{ r.judul_tugas }}</td><td>{{ r.sisa_hari }}</td><td>{{ r.bobot }}</td><td>{{ r.kesulitan }}</td><td><span class='badge' style='background:{{ r.warna }};color:{% if r.warna == \"#FACC15\" %}#000{% else %}#fff{% endif %};'>{{ r.prioritas }}</span></td><td>{{ r.status }}</td><td><div style='display:flex;gap:5px;flex-wrap:wrap;align-items:center;'><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> {% if r.status != 'Selesai' %}<a href=\"{{ url_for('selesai', id=r.id) }}\" class='btn ok'>Selesai</a>{% endif %} <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" style=\"text-align:center;\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Mata Kuliah:</label>\n        <input type=\"text\" name=\"matkul\" value=\"{{ form.get('matkul', '') }}\" placeholder=\"Contoh: Pemrograman Multiplatform\" required>\n        <label>Judul Tugas:</label>\n        <input type=\"text\" name=\"judul_tugas\" value=\"{{ form.get('judul_tugas', '') }}\" placeholder=\"Contoh: Web Flask CRUD\" required>\n        <label>Sisa Hari Deadline (0-60):</label>\n        <input type=\"number\" name=\"sisa_hari\" value=\"{{ form.get('sisa_hari', '') }}\" min=\"0\" max=\"60\" required>\n        <label>Bobot Nilai (%, 1-100):</label>\n        <input type=\"number\" name=\"bobot\" value=\"{{ form.get('bobot', '') }}\" min=\"1\" max=\"100\" required>\n        <label>Tingkat Kesulitan:</label>\n        <select name=\"kesulitan\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Mudah\" {% if (form.get(\"kesulitan\")) == 'Mudah' %}selected{% endif %}>Mudah</option>\n            <option value=\"Sedang\" {% if (form.get(\"kesulitan\")) == 'Sedang' %}selected{% endif %}>Sedang</option>\n            <option value=\"Sulit\" {% if (form.get(\"kesulitan\")) == 'Sulit' %}selected{% endif %}>Sulit</option>\n        </select>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"kesulitan\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Mudah\" {% if (row.kesulitan) == 'Mudah' %}selected{% endif %}>Mudah</option>\n            <option value=\"Sedang\" {% if (row.kesulitan) == 'Sedang' %}selected{% endif %}>Sedang</option>\n            <option value=\"Sulit\" {% if (row.kesulitan) == 'Sulit' %}selected{% endif %}>Sulit</option>\n        </select>",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.matkul }}</td><td>{{ r.judul_tugas }}</td><td>{{ r.sisa_hari }}</td><td>{{ r.bobot }}</td><td>{{ r.kesulitan }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.prioritas }}</span></td><td>{{ r.status }}</td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> {% if r.status != 'Selesai' %}<a href=\"{{ url_for('selesai', id=r.id) }}\" class='btn ok'>Selesai</a>{% endif %} <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"9\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Mata Kuliah:</label>\n        <input type=\"text\" name=\"matkul\" value=\"{{ form.get('matkul', '') }}\" placeholder=\"Contoh: Pemrograman Multiplatform\" required>\n        <label>Judul Tugas:</label>\n        <input type=\"text\" name=\"judul_tugas\" value=\"{{ form.get('judul_tugas', '') }}\" placeholder=\"Contoh: Web Flask CRUD\" required>\n        <label>Sisa Hari Deadline (0-60):</label>\n        <input type=\"number\" name=\"sisa_hari\" value=\"{{ form.get('sisa_hari', '') }}\" min=\"0\" max=\"60\" required>\n        <label>Bobot Nilai (%, 1-100):</label>\n        <input type=\"number\" name=\"bobot\" value=\"{{ form.get('bobot', '') }}\" min=\"1\" max=\"100\" required>\n        <label>Tingkat Kesulitan:</label>\n        <select name=\"kesulitan\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Mudah\" {% if (form.get(\"kesulitan\")) == 'Mudah' %}selected{% endif %}>Mudah</option>\n            <option value=\"Sedang\" {% if (form.get(\"kesulitan\")) == 'Sedang' %}selected{% endif %}>Sedang</option>\n            <option value=\"Sulit\" {% if (form.get(\"kesulitan\")) == 'Sulit' %}selected{% endif %}>Sulit</option>\n        </select>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"kesulitan\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Mudah\" {% if (row.kesulitan) == 'Mudah' %}selected{% endif %}>Mudah</option>\n            <option value=\"Sedang\" {% if (row.kesulitan) == 'Sedang' %}selected{% endif %}>Sedang</option>\n            <option value=\"Sulit\" {% if (row.kesulitan) == 'Sulit' %}selected{% endif %}>Sulit</option>\n        </select>",
       "quizzes": [
         {
           "stage": "Tahap 2 • Kondisi Deadline + Kesulitan",
@@ -5803,6 +5803,3358 @@ window.MP_UCP3_DATA = {
             ],
             "lines": [
               "ringkasan = conn.execute(\"SELECT COUNT(*) FROM tugas WHERE status = 'Belum Selesai'\").fetchone()[0]"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "diabetes",
+      "num": 16,
+      "badge": "KASUS #16 • FOLDER 16 (PREDIKSI KESEHATAN)",
+      "folderHint": "PERSIAPAN UCP 3/kumpulan studi kasus latihan ucp 3/16 Prediksi Risiko Diabetes",
+      "title": "Prediksi Risiko Diabetes Klinik",
+      "source": "Prediksi Risiko Diabetes",
+      "color": "#dc2626",
+      "targetMin": 40,
+      "story": "Diadaptasi langsung dari tugas praktikum TkinterSQLite_0118 ke versi web Flask + SQLite. Aplikasi menerima data kesehatan pasien lalu menghitung risiko diabetes secara bertingkat dan menampilkan riwayat pemeriksaan dengan badge warna.",
+      "schema": "CREATE TABLE IF NOT EXISTS riwayat_pasien (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    nama TEXT NOT NULL,\n    usia INTEGER NOT NULL,\n    gula_darah REAL NOT NULL,\n    bmi REAL NOT NULL,\n    riwayat_ortu TEXT NOT NULL,\n    hasil TEXT NOT NULL,\n    warna TEXT NOT NULL\n);",
+      "reqs": [
+        "1) Nama Pasien (input text tanpa angka)",
+        "2) Usia (input bulat 1 - 120)",
+        "3) Kadar Gula Darah mg/dL (input angka 40 - 600)",
+        "4) Indeks Massa Tubuh / BMI (input angka 10 - 60)",
+        "5) Riwayat Keluarga Diabetes (dropdown <select>: 'Ya', 'Tidak') Rancang fungsi hitung_risiko_diabetes(gula, bmi, riwayat) -> (hasil, warna):",
+        "**Aturan:** 1. Jika gula >= 200 dan (bmi >= 30 or riwayat == 'Ya') -> ('Sangat Tinggi', '#DC2626')",
+        "**Aturan:** 2. Jika gula >= 140 -> ('Risiko Sedang / Pra-Diabetes', '#FACC15')",
+        "**Aturan:** 3. Selain itu -> ('Normal / Aman', '#16A34A')",
+        "- Nama tidak boleh kosong atau berisi angka.",
+        "- Usia 1 - 120, gula darah 40 - 600, BMI 10 - 60.",
+        "- Riwayat keluarga wajib dipilih ('Ya' atau 'Tidak').",
+        "- Tampilkan riwayat pasien + ringkasan jumlah pasien 'Sangat Tinggi', search nama (?q=...), Edit (/edit/<int:id>) hitung ulang, & Hapus (/delete/<int:id>)."
+      ],
+      "steps": [
+        "Tahap 1 — Buka folder `16 Prediksi Risiko Diabetes`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `riwayat_pasien`.",
+        "Tahap 2 — Buat fungsi logika bertingkat `def hitung_risiko_diabetes(gula, bmi, riwayat):` yang mengembalikan tuple hasil klasifikasi & kode warna hex (`#DC2626`, `#FACC15`, `#16A34A`).",
+        "Tahap 3 — Tulis `proses_input(existing=None)` untuk validasi ketat semua input (kosong/angka/rentang/dropdown) sebelum menyentuh database.",
+        "Tahap 4 — Buat route `'/'` (tampil tabel + Search `?q=`) dan `'/add'` (`GET` & `POST` -> `INSERT` + `commit()` + `redirect`).",
+        "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, lalu uji input salah & benar di browser."
+      ],
+      "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"diabetes.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS riwayat_pasien (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            nama TEXT NOT NULL,\n            usia INTEGER NOT NULL,\n            gula_darah REAL NOT NULL,\n            bmi REAL NOT NULL,\n            riwayat_ortu TEXT NOT NULL,\n            hasil TEXT NOT NULL,\n            warna TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef hitung_risiko_diabetes(gula, bmi, riwayat):\n    if gula >= 200 and (bmi >= 30 or riwayat == \"Ya\"):\n        return \"Sangat Tinggi\", \"#DC2626\"\n    elif gula >= 140:\n        return \"Risiko Sedang / Pra-Diabetes\", \"#FACC15\"\n    else:\n        return \"Normal / Aman\", \"#16A34A\"\n\n\ndef proses_input(existing=None):\n        nama = request.form.get(\"nama\", \"\").strip()\n        usia_s = request.form.get(\"usia\", \"\").strip()\n        gula_s = request.form.get(\"gula_darah\", \"\").strip().replace(\",\", \".\")\n        bmi_s = request.form.get(\"bmi\", \"\").strip().replace(\",\", \".\")\n        riwayat = request.form.get(\"riwayat_ortu\", \"\").strip()\n\n        if not nama or any(c.isdigit() for c in nama):\n            return None, \"Nama pasien tidak boleh kosong atau berisi angka!\"\n        try:\n            usia = int(usia_s); gula = float(gula_s); bmi = float(bmi_s)\n            if not (1 <= usia <= 120) or not (40 <= gula <= 600) or not (10 <= bmi <= 60):\n                return None, \"Usia (1-120), Gula (40-600), dan BMI (10-60) harus valid!\"\n        except ValueError:\n            return None, \"Usia, Gula Darah, dan BMI harus angka valid!\"\n        if riwayat not in (\"Ya\", \"Tidak\"):\n            return None, \"Riwayat keluarga wajib dipilih!\"\n\n        hasil, warna = hitung_risiko_diabetes(gula, bmi, riwayat)\n        return (nama, usia, gula, bmi, riwayat, hasil, warna), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    if q:\n        rows = conn.execute(\"SELECT * FROM riwayat_pasien WHERE nama LIKE ? OR hasil LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM riwayat_pasien ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COUNT(*) FROM riwayat_pasien WHERE hasil = 'Sangat Tinggi'\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO riwayat_pasien (nama, usia, gula_darah, bmi, riwayat_ortu, hasil, warna) VALUES (?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM riwayat_pasien WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE riwayat_pasien SET nama = ?, usia = ?, gula_darah = ?, bmi = ?, riwayat_ortu = ?, hasil = ?, warna = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM riwayat_pasien WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.nama }}</td><td>{{ r.usia }}</td><td>{{ r.gula_darah }}</td><td>{{ r.bmi }}</td><td>{{ r.riwayat_ortu }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.hasil }}</span></td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"8\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Pasien:</label>\n        <input type=\"text\" name=\"nama\" value=\"{{ form.get('nama', '') }}\" placeholder=\"Tanpa angka\" required>\n        <label>Usia (Tahun):</label>\n        <input type=\"number\" name=\"usia\" value=\"{{ form.get('usia', '') }}\" min=\"1\" max=\"120\" required>\n        <label>Gula Darah (40-600):</label>\n        <input type=\"text\" name=\"gula_darah\" value=\"{{ form.get('gula_darah', '') }}\" placeholder=\"Contoh: 185\" required>\n        <label>BMI (10-60):</label>\n        <input type=\"text\" name=\"bmi\" value=\"{{ form.get('bmi', '') }}\" placeholder=\"Contoh: 24.5\" required>\n        <label>Riwayat Keluarga:</label>\n        <select name=\"riwayat_ortu\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Ya\" {% if (form.get(\"riwayat_ortu\")) == 'Ya' %}selected{% endif %}>Ya</option>\n            <option value=\"Tidak\" {% if (form.get(\"riwayat_ortu\")) == 'Tidak' %}selected{% endif %}>Tidak</option>\n        </select>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"riwayat_ortu\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Ya\" {% if (row.riwayat_ortu) == 'Ya' %}selected{% endif %}>Ya</option>\n            <option value=\"Tidak\" {% if (row.riwayat_ortu) == 'Tidak' %}selected{% endif %}>Tidak</option>\n        </select>",
+      "quizzes": [
+        {
+          "stage": "Tahap 1 • Skema SQLite Diabetes",
+          "q": "Pada `init_db()` kasus Risiko Diabetes, mengapa kolom `usia` bertipe `INTEGER NOT NULL` sedangkan `gula_darah` dan `bmi` bertipe `REAL NOT NULL`?",
+          "opts": [
+            "Karena `usia` bilangan bulat, sedangkan `gula_darah` dan `bmi` bisa bernilai desimal (float)",
+            "Karena SQLite hanya boleh punya 1 kolom INTEGER",
+            "Agar `usia` otomatis diurutkan DESC",
+            "Supaya `bmi` bisa diisi huruf"
+          ],
+          "ans": 0,
+          "right": "Tipe `REAL` di SQLite menampung pecahan desimal (`float`), sedangkan `INTEGER` menampung bilangan bulat.",
+          "wrong": [
+            "",
+            "Satu tabel bebas punya banyak INTEGER.",
+            "Urutan diatur oleh `ORDER BY`.",
+            "Jika diisi huruf, validasi `float()` menolaknya."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 53,
+            "hl": [
+              3,
+              4
+            ],
+            "lines": [
+              "CREATE TABLE IF NOT EXISTS riwayat_pasien (",
+              "    id INTEGER PRIMARY KEY AUTOINCREMENT, nama TEXT NOT NULL,",
+              "    usia INTEGER NOT NULL, gula_darah REAL NOT NULL, bmi REAL NOT NULL,",
+              "    riwayat_ortu TEXT NOT NULL, hasil TEXT NOT NULL, warna TEXT NOT NULL )"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 2 • Logika AND + OR Diabetes",
+          "q": "Jika pasien punya `gula = 220`, `bmi = 24.5` (< 30), tetapi `riwayat = 'Ya'`, nilai kembalian `hitung_risiko_diabetes(gula, bmi, riwayat)` adalah...",
+          "opts": [
+            "'Sangat Tinggi', '#DC2626'",
+            "'Risiko Sedang / Pra-Diabetes', '#FACC15'",
+            "'Normal / Aman', '#16A34A'",
+            "Ditolak validasi"
+          ],
+          "ans": 0,
+          "right": "Syarat kiri `gula >= 200` (True) DAN syarat kanan `(bmi >= 30 or riwayat == 'Ya')` bernilai True karena `riwayat == 'Ya'`! Jadi langsung return merah.",
+          "wrong": [
+            "",
+            "Tetap masuk cabang 1 karena punya riwayat keluarga + gula >= 200.",
+            "Gula 220 jauh di atas batas normal.",
+            "Semua nilai masuk rentang valid."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 69,
+            "hl": [
+              2
+            ],
+            "lines": [
+              "def hitung_risiko_diabetes(gula, bmi, riwayat):",
+              "    if gula >= 200 and (bmi >= 30 or riwayat == \"Ya\"):",
+              "        return \"Sangat Tinggi\", \"#DC2626\"",
+              "    elif gula >= 140:",
+              "        return \"Risiko Sedang / Pra-Diabetes\", \"#FACC15\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 2 • Gula 210 Tanpa BMI Tinggi & Tanpa Riwayat",
+          "q": "Bagaimana jika `gula = 210`, `bmi = 23.0`, dan `riwayat = 'Tidak'`? Cabang mana yang tereksekusi?",
+          "opts": [
+            "'Risiko Sedang / Pra-Diabetes', '#FACC15' (karena cabang 1 False, turun ke `elif gula >= 140:`)",
+            "'Sangat Tinggi', '#DC2626'",
+            "'Normal / Aman', '#16A34A'",
+            "Error karena tidak ada yang cocok"
+          ],
+          "ans": 0,
+          "right": "Syarat `(bmi >= 30 or riwayat == 'Ya')` bernilai False sehingga syarat `and` di `if` pertama gagal, lalu turun ke `elif gula >= 140:`!",
+          "wrong": [
+            "",
+            "Wajib BMI >= 30 atau riwayat 'Ya' untuk cabang pertama.",
+            "Gula 210 masih >= 140.",
+            "Selalu ada cabang `else`."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 70,
+            "hl": [
+              4
+            ],
+            "lines": [
+              "    if gula >= 200 and (bmi >= 30 or riwayat == \"Ya\"):",
+              "        return \"Sangat Tinggi\", \"#DC2626\"",
+              "    elif gula >= 140:",
+              "        return \"Risiko Sedang / Pra-Diabetes\", \"#FACC15\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Validasi 3 Angka Sekaligus",
+          "q": "Pasien memasukkan `gula_darah = '750'` (> 600) atau `bmi = '5'` (< 10). Baris mana di `proses_input()` yang menghentikan penyimpanan?",
+          "opts": [
+            "`if not (1 <= usia <= 120) or not (40 <= gula <= 600) or not (10 <= bmi <= 60):`",
+            "`conn.row_factory = sqlite3.Row`",
+            "`except ValueError:`",
+            "`conn.commit()`"
+          ],
+          "ans": 0,
+          "right": "Angka `750` berhasil dikonversi ke float, tetapi gagal melewati batas rentang realistis `40 <= gula <= 600`.",
+          "wrong": [
+            "",
+            "Itu hanya setting baca kolom.",
+            "`750` valid angka jadi bukan ValueError.",
+            "Belum mencapai `commit()`."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 89,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "usia = int(u_s); gula = float(g_s); bmi = float(b_s)",
+              "if not (1 <= usia <= 120) or not (40 <= gula <= 600) or not (10 <= bmi <= 60):",
+              "    return None, \"Usia (1-120), Gula (40-600), dan BMI (10-60) harus valid!\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Koma Desimal Gula & BMI",
+          "q": "Agar input BMI pakai koma `'24,8'` tidak menyebabkan `ValueError` saat dikonversi `float()`, metode string apa yang wajib dipanggil?",
+          "opts": [
+            ".strip().replace(',', '.')",
+            ".isdigit()",
+            ".upper()",
+            ".split(',')"
+          ],
+          "ans": 0,
+          "right": "`.replace(',', '.')` mengubah koma Indonesia menjadi titik desimal standar Python sebelum masuk ke `float()`.",
+          "wrong": [
+            "",
+            "Teks `'24.8'` justru bernilai False jika dicek `.isdigit()`.",
+            "Angka tidak berubah dengan `.upper()`.",
+            "`.split` menghasilkan list."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 82,
+            "hl": [
+              1,
+              2
+            ],
+            "lines": [
+              "g_s = request.form.get(\"gula_darah\", \"\").strip().replace(\",\", \".\")",
+              "b_s = request.form.get(\"bmi\", \"\").strip().replace(\",\", \".\")"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Validasi Dropdown Riwayat",
+          "q": "Jika dropdown `riwayat_ortu` dibiarkan pada `'-- Pilih --'` (`value=''`), mengapa data batal disimpan?",
+          "opts": [
+            "`if riwayat not in ('Ya', 'Tidak'):` mengembalikan pesan `'Riwayat keluarga wajib dipilih!'`",
+            "SQLite menolak teks pendek",
+            "Server mematikan app.py",
+            "Hasilnya jadi Normal / Aman"
+          ],
+          "ans": 0,
+          "right": "Whitelist `('Ya', 'Tidak')` memastikan hanya pilihan sah dari combobox yang lolos ke database.",
+          "wrong": [
+            "",
+            "Tidak terkait panjang teks.",
+            "Server tetap berjalan normal.",
+            "Ditolak di form sebelum `hitung_risiko_diabetes` dipanggil."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 93,
+            "hl": [
+              1,
+              2
+            ],
+            "lines": [
+              "if riwayat not in (\"Ya\", \"Tidak\"):",
+              "    return None, \"Riwayat keluarga wajib dipilih!\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Pencarian Nama atau Hasil",
+          "q": "Di `index()`, dokter mengetik `'Tinggi'` pada bar pencarian `?q=`. Kenapa pasien berstatus `'Sangat Tinggi'` ikut muncul?",
+          "opts": [
+            "Karena query mencari di dua kolom dengan `WHERE nama LIKE ? OR hasil LIKE ?` menggunakan `%Tinggi%`",
+            "Karena `ORDER BY id DESC` menyaring kata",
+            "Karena `ringkasan` ikut memfilter tabel",
+            "Karena `nama` otomatis berisi hasil"
+          ],
+          "ans": 0,
+          "right": "Menambahkan `OR hasil LIKE ?` di query membuat satu bar Search bisa mencari nama pasien maupun status risikonya.",
+          "wrong": [
+            "",
+            "ORDER BY cuma mengurutkan baris.",
+            "Query ringkasan terpisah dari query `rows`.",
+            "Kolom nama dan hasil terpisah."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 105,
+            "hl": [
+              2
+            ],
+            "lines": [
+              "if q:",
+              "    rows = conn.execute(\"SELECT * FROM riwayat_pasien WHERE nama LIKE ? OR hasil LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Hitung Jumlah Risiko Sangat Tinggi",
+          "q": "Baris `ringkasan = conn.execute(\"SELECT COUNT(*) FROM riwayat_pasien WHERE hasil = 'Sangat Tinggi'\").fetchone()[0]` menampilkan...",
+          "opts": [
+            "Jumlah total pasien yang memiliki hasil prediksi `'Sangat Tinggi'`",
+            "Total gula darah seluruh pasien",
+            "ID pasien terakhir",
+            "Seluruh baris tabel"
+          ],
+          "ans": 0,
+          "right": "`COUNT(*) ... WHERE hasil = 'Sangat Tinggi'` menghitung banyaknya pasien zona merah untuk kotak ringkasan atas.",
+          "wrong": [
+            "",
+            "Itu `SUM(gula_darah)`.",
+            "Itu `MAX(id)`.",
+            "Itu `fetchall()`."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 109,
+            "hl": [
+              1
+            ],
+            "lines": [
+              "ringkasan = conn.execute(\"SELECT COUNT(*) FROM riwayat_pasien WHERE hasil = 'Sangat Tinggi'\").fetchone()[0]"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Edit Hitung Ulang Risiko",
+          "q": "Jika pasien di `/edit/1` awalnya `'Sangat Tinggi'` lalu gula darahnya diturunkan jadi `110` dan disimpan, apa hasilnya?",
+          "opts": [
+            "Route `edit()` memanggil `proses_input()` yang menghitung ulang menjadi `'Normal / Aman'` (`#16A34A`) lalu menjalankan `UPDATE`",
+            "Label tetap merah karena nilai lama dikunci",
+            "Data terduplikasi jadi 2 baris",
+            "Harus menghapus database dulu"
+          ],
+          "ans": 0,
+          "right": "Fungsi `proses_input()` selalu mengevaluasi ulang `hitung_risiko_diabetes()` sehingga hasil dan badge warna di SQLite langsung ikut terbarui.",
+          "wrong": [
+            "",
+            "Ikut berubah sesuai nilai baru.",
+            "`UPDATE` mengubah baris lama tanpa membuat baris baru.",
+            "Cukup isi form edit."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 142,
+            "hl": [
+              2,
+              5
+            ],
+            "lines": [
+              "if request.method == \"POST\":",
+              "    data, error = proses_input(existing=row)",
+              "    if error: conn.close(); return render_template(\"edit.html\", row=row, error=error)",
+              "    conn.execute(\"UPDATE riwayat_pasien SET ... hasil=?, warna=? WHERE id=?\", (*data, id))"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Route Delete & Redirect",
+          "q": "Setelah `DELETE FROM riwayat_pasien WHERE id = ?` di `delete(id)`, mengapa baris terakhir selalu `return redirect(url_for('index'))`?",
+          "opts": [
+            "Agar browser kembali ke halaman tabel utama `'/'` dengan data terbaru yang sudah berkurang",
+            "Supaya fungsi `init_db()` berjalan ulang",
+            "Untuk menghapus data berikutnya",
+            "Karena HTML tidak bisa dirender di Python"
+          ],
+          "ans": 0,
+          "right": "`redirect(url_for('index'))` mencegah URL berhenti di `/delete/1` dan langsung menampilkan daftar pasien terbaru.",
+          "wrong": [
+            "",
+            "`init_db()` cukup di awal app.",
+            "Hanya 1 ID yang dihapus.",
+            "Redirect sengaja dipakai untuk pola PRG / aksi langsung."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 156,
+            "hl": [
+              3,
+              4
+            ],
+            "lines": [
+              "@app.route(\"/delete/<int:id>\")",
+              "def delete(id):",
+              "    conn = connectdb()",
+              "    conn.execute(\"DELETE FROM riwayat_pasien WHERE id = ?\", (id,))",
+              "    conn.commit(); conn.close(); return redirect(url_for(\"index\"))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prodi",
+      "num": 17,
+      "badge": "KASUS #17 • FOLDER 17 (RATA-RATA & FILTER)",
+      "folderHint": "PERSIAPAN UCP 3/kumpulan studi kasus latihan ucp 3/17 Prediksi Kelayakan Prodi UTBK",
+      "title": "Prediksi Kelayakan Prodi UTBK",
+      "source": "Kelayakan Prodi UTBK",
+      "color": "#7c3aed",
+      "targetMin": 40,
+      "story": "Diadaptasi dari studi kasus prediksi prodi UCP 2: panitia PMB menerima nilai UTBK calon mahasiswa (Matematika, Fisika, Bahasa Inggris) beserta minat prodi, menghitung rata-rata otomatis, menentukan rekomendasi warna, dan menyediakan filter.",
+      "schema": "CREATE TABLE IF NOT EXISTS calon_mhs (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    nama TEXT NOT NULL,\n    sekolah TEXT NOT NULL,\n    matematika REAL NOT NULL,\n    fisika REAL NOT NULL,\n    inggris REAL NOT NULL,\n    minat TEXT NOT NULL,\n    rata_rata REAL NOT NULL,\n    hasil TEXT NOT NULL,\n    warna TEXT NOT NULL\n);",
+      "reqs": [
+        "1) Nama Calon Mahasiswa (text tanpa angka) & 2) Asal Sekolah (text)",
+        "3) Nilai Matematika, 4) Fisika, 5) Bahasa Inggris (masing-masing 0 - 100)",
+        "6) Minat Prodi (dropdown: 'Teknologi Informasi', 'Kedokteran', 'Teknik Sipil', 'Manajemen') Hitung rata = round((mat + fis + ing) / 3.0, 2) dan prediksi_prodi(rata, minat):",
+        "**Aturan:** 1. Kedokteran >= 85 atau selain Kedokteran >= 78 -> ('Direkomendasikan', '#16A34A')",
+        "**Aturan:** 2. rata >= 65 -> ('Cadangan / Pertimbangkan', '#FACC15')",
+        "**Aturan:** 3. else -> ('Perlu Nilai Ulang', '#DC2626')",
+        "- Nama tidak kosong & tanpa angka; sekolah tidak kosong.",
+        "- Ketiga nilai angka 0 - 100 dan minat prodi wajib dipilih.",
+        "- Sediakan tombol filter hasil (?filter=...), search nama (?q=...), Edit, Hapus."
+      ],
+      "steps": [
+        "Tahap 1 — Buka folder `17 Prediksi Kelayakan Prodi UTBK`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `calon_mhs`.",
+        "Tahap 2 — Buat fungsi logika bertingkat `def prediksi_prodi(rata, minat):` yang mengembalikan tuple hasil klasifikasi & kode warna hex (`#DC2626`, `#FACC15`, `#16A34A`).",
+        "Tahap 3 — Tulis `proses_input(existing=None)` untuk validasi ketat semua input (kosong/angka/rentang/dropdown) sebelum menyentuh database.",
+        "Tahap 4 — Buat route `'/'` (tampil tabel + Search `?q=` + Filter `?filter=`) dan `'/add'` (`GET` & `POST` -> `INSERT` + `commit()` + `redirect`).",
+        "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, lalu uji input salah & benar di browser."
+      ],
+      "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"seleksi_prodi.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS calon_mhs (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            nama TEXT NOT NULL,\n            sekolah TEXT NOT NULL,\n            matematika REAL NOT NULL,\n            fisika REAL NOT NULL,\n            inggris REAL NOT NULL,\n            minat TEXT NOT NULL,\n            rata_rata REAL NOT NULL,\n            hasil TEXT NOT NULL,\n            warna TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef prediksi_prodi(rata, minat):\n    if (minat == \"Kedokteran\" and rata >= 85) or (minat != \"Kedokteran\" and rata >= 78):\n        return \"Direkomendasikan\", \"#16A34A\"\n    elif rata >= 65:\n        return \"Cadangan / Pertimbangkan\", \"#FACC15\"\n    else:\n        return \"Perlu Nilai Ulang\", \"#DC2626\"\n\n\ndef proses_input(existing=None):\n        nama = request.form.get(\"nama\", \"\").strip()\n        sekolah = request.form.get(\"sekolah\", \"\").strip()\n        mat_s = request.form.get(\"matematika\", \"\").strip().replace(\",\", \".\")\n        fis_s = request.form.get(\"fisika\", \"\").strip().replace(\",\", \".\")\n        ing_s = request.form.get(\"inggris\", \"\").strip().replace(\",\", \".\")\n        minat = request.form.get(\"minat\", \"\").strip()\n\n        if not nama or any(c.isdigit() for c in nama) or not sekolah:\n            return None, \"Nama (tanpa angka) dan Asal Sekolah wajib diisi!\"\n        try:\n            mat = float(mat_s); fis = float(fis_s); ing = float(ing_s)\n            if not all(0 <= n <= 100 for n in (mat, fis, ing)):\n                return None, \"Semua nilai harus antara 0 - 100!\"\n        except ValueError:\n            return None, \"Semua nilai wajib angka!\"\n        if minat not in (\"Teknologi Informasi\", \"Kedokteran\", \"Teknik Sipil\", \"Manajemen\"):\n            return None, \"Minat prodi wajib dipilih!\"\n\n        rata_rata = round((mat + fis + ing) / 3.0, 2)\n        hasil, warna = prediksi_prodi(rata_rata, minat)\n        return (nama, sekolah, mat, fis, ing, minat, rata_rata, hasil, warna), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    flt = request.args.get(\"filter\", \"\").strip()\n    if flt in ('Direkomendasikan', 'Cadangan / Pertimbangkan', 'Perlu Nilai Ulang'):\n        rows = conn.execute(\"SELECT * FROM calon_mhs WHERE hasil = ? ORDER BY id DESC\", (flt,)).fetchall()\n    elif q:\n        rows = conn.execute(\"SELECT * FROM calon_mhs WHERE nama LIKE ? OR sekolah LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM calon_mhs ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COUNT(*) FROM calon_mhs WHERE hasil = 'Direkomendasikan'\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan, flt=flt)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO calon_mhs (nama, sekolah, matematika, fisika, inggris, minat, rata_rata, hasil, warna) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM calon_mhs WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE calon_mhs SET nama = ?, sekolah = ?, matematika = ?, fisika = ?, inggris = ?, minat = ?, rata_rata = ?, hasil = ?, warna = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM calon_mhs WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.nama }}</td><td>{{ r.sekolah }}</td><td>{{ r.matematika }}</td><td>{{ r.fisika }}</td><td>{{ r.inggris }}</td><td>{{ r.minat }}</td><td>{{ r.rata_rata }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.hasil }}</span></td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"10\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Siswa:</label>\n        <input type=\"text\" name=\"nama\" value=\"{{ form.get('nama', '') }}\" placeholder=\"Tanpa angka\" required>\n        <label>Asal Sekolah:</label>\n        <input type=\"text\" name=\"sekolah\" value=\"{{ form.get('sekolah', '') }}\" placeholder=\"Contoh: SMA N 1\" required>\n        <label>Matematika (0-100):</label>\n        <input type=\"text\" name=\"matematika\" value=\"{{ form.get('matematika', '') }}\" placeholder=\"85\" required>\n        <label>Fisika (0-100):</label>\n        <input type=\"text\" name=\"fisika\" value=\"{{ form.get('fisika', '') }}\" placeholder=\"80\" required>\n        <label>B. Inggris (0-100):</label>\n        <input type=\"text\" name=\"inggris\" value=\"{{ form.get('inggris', '') }}\" placeholder=\"88\" required>\n        <label>Minat Prodi:</label>\n        <select name=\"minat\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Teknologi Informasi\" {% if (form.get(\"minat\")) == 'Teknologi Informasi' %}selected{% endif %}>Teknologi Informasi</option>\n            <option value=\"Kedokteran\" {% if (form.get(\"minat\")) == 'Kedokteran' %}selected{% endif %}>Kedokteran</option>\n            <option value=\"Teknik Sipil\" {% if (form.get(\"minat\")) == 'Teknik Sipil' %}selected{% endif %}>Teknik Sipil</option>\n            <option value=\"Manajemen\" {% if (form.get(\"minat\")) == 'Manajemen' %}selected{% endif %}>Manajemen</option>\n        </select>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"minat\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Teknologi Informasi\" {% if (row.minat) == 'Teknologi Informasi' %}selected{% endif %}>Teknologi Informasi</option>\n            <option value=\"Kedokteran\" {% if (row.minat) == 'Kedokteran' %}selected{% endif %}>Kedokteran</option>\n            <option value=\"Teknik Sipil\" {% if (row.minat) == 'Teknik Sipil' %}selected{% endif %}>Teknik Sipil</option>\n            <option value=\"Manajemen\" {% if (row.minat) == 'Manajemen' %}selected{% endif %}>Manajemen</option>\n        </select>",
+      "quizzes": [
+        {
+          "stage": "Tahap 1 • Skema Nilai UTBK Prodi",
+          "q": "Pada tabel `calon_mhs`, terdapat kolom nilai `matematika`, `fisika`, `inggris`, serta kolom turunan `rata_rata REAL NOT NULL`. Apakah user mengetik `rata_rata` langsung di form?",
+          "opts": [
+            "Tidak — `rata_rata` dihitung otomatis di Python dari `(mtk + fis + ing) / 3` lalu disimpan ke DB",
+            "Ya, ada 4 input nilai di add.html",
+            "Dihitung oleh CSS di browser",
+            "Diisi angka 0 oleh SQLite"
+          ],
+          "ans": 0,
+          "right": "Nilai turunan seperti `rata_rata`, `hasil`, dan `warna` dihitung di `proses_input()` sehingga konsisten dan bebas manipulasi user.",
+          "wrong": [
+            "",
+            "Form hanya meminta Matematika, Fisika, dan Bahasa Inggris.",
+            "CSS hanya mengatur tampilan.",
+            "Dihitung `round((mtk + fis + ing) / 3, 2)`."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 53,
+            "hl": [
+              4
+            ],
+            "lines": [
+              "    matematika REAL NOT NULL, fisika REAL NOT NULL, inggris REAL NOT NULL,",
+              "    minat TEXT NOT NULL, rata_rata REAL NOT NULL, hasil TEXT NOT NULL, warna TEXT NOT NULL"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 2 • Syarat Khusus Kedokteran vs Prodi Lain",
+          "q": "Seorang siswa punya `rata = 81.0` dan memilih `minat = 'Kedokteran'`. Apa hasil fungsi `prediksi_prodi(rata, minat)`?",
+          "opts": [
+            "'Cadangan / Pertimbangkan', '#FACC15' (karena Kedokteran wajib rata >= 85, sedangkan 81 masih >= 65)",
+            "'Direkomendasikan', '#16A34A'",
+            "'Perlu Nilai Ulang', '#DC2626'",
+            "Ditolak validasi"
+          ],
+          "ans": 0,
+          "right": "Kedokteran memasang ambang ketat `rata >= 85`. Karena 81 < 85, syarat pertama False meski prodi lain cukup >= 78! Lalu masuk ke `elif rata >= 65:`.",
+          "wrong": [
+            "",
+            "Jika minat Teknik Informatika / Hukum baru >= 78.",
+            "< 65 baru Perlu Nilai Ulang.",
+            "81 masuk rentang 0-100."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 67,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "def prediksi_prodi(rata, minat):",
+              "    if (minat == \"Kedokteran\" and rata >= 85) or (minat != \"Kedokteran\" and rata >= 78):",
+              "        return \"Direkomendasikan\", \"#16A34A\"",
+              "    elif rata >= 65:",
+              "        return \"Cadangan / Pertimbangkan\", \"#FACC15\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 2 • Jika Siswa yang Sama Memilih Teknik Informatika",
+          "q": "Masih dengan nilai rata-rata `81.0`, kali ini siswa memilih `minat = 'Teknik Informatika'`. Apa hasilnya?",
+          "opts": [
+            "'Direkomendasikan', '#16A34A'",
+            "'Cadangan / Pertimbangkan', '#FACC15'",
+            "'Perlu Nilai Ulang', '#DC2626'",
+            "Error SyntaxError"
+          ],
+          "ans": 0,
+          "right": "Cabang kanan `(minat != 'Kedokteran' and rata >= 78)` bernilai True karena `81.0 >= 78`!",
+          "wrong": [
+            "",
+            "Sudah lolos ambang minimal non-Kedokteran (78).",
+            "Nilainya di atas 65.",
+            "Sintaks Python valid."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 68,
+            "hl": [
+              2
+            ],
+            "lines": [
+              "if (minat == \"Kedokteran\" and rata >= 85) or (minat != \"Kedokteran\" and rata >= 78):",
+              "    return \"Direkomendasikan\", \"#16A34A\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Validasi Rentang 0-100 Tiga Mapel",
+          "q": "Jika salah satu nilai misalnya `fisika = '105'` atau `-5`, bagaimana `proses_input()` bertindak?",
+          "opts": [
+            "Menolak seluruh pengisian dan menampilkan `'Semua nilai harus antara 0 - 100!'`",
+            "Memotong nilai 105 jadi 100",
+            "Tetap menyimpan fisika = 105",
+            "Mengabaikan kolom fisika"
+          ],
+          "ans": 0,
+          "right": "Pengecekan `any(not (0 <= n <= 100) for n in (mtk, fis, ing))` menjaga semua nilai mapel selalu di 0–100.",
+          "wrong": [
+            "",
+            "Tidak mengubah nilai otomatis.",
+            "Berhenti sebelum INSERT.",
+            "Semua kolom NOT NULL."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 87,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "mtk = float(m_s); fis = float(f_s); ing = float(i_s)",
+              "if any(not (0 <= n <= 100) for n in (mtk, fis, ing)):",
+              "    return None, \"Semua nilai harus antara 0 - 100!\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Nama Tidak Boleh Mengandung Angka",
+          "q": "Pada kasus 17, siswa mengetik `nama = 'Rina2'` dan `sekolah = 'SMAN 1 Jogja'`. Mana yang ditolak?",
+          "opts": [
+            "`nama = 'Rina2'` ditolak karena dicek `any(c.isdigit() for c in nama)`, sedangkan `sekolah = 'SMAN 1 Jogja'` aman karena hanya dicek tidak kosong!",
+            "Keduanya ditolak karena ada angka 1 di SMAN 1",
+            "Keduanya lolos tanpa error",
+            "Hanya sekolah yang ditolak"
+          ],
+          "ans": 0,
+          "right": "Nama orang tidak wajar berisi angka, tapi nama sekolah seperti `'SMAN 1'` memang mengandung angka — jadi `any(c.isdigit()...)` hanya dipasang pada `nama`!",
+          "wrong": [
+            "",
+            "SMAN 1 diizinkan karena `sekolah` cuma dicek `not sekolah`.",
+            "Nama berisi angka tetap ditolak.",
+            "Kebalik."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 84,
+            "hl": [
+              1,
+              2
+            ],
+            "lines": [
+              "if not nama or any(c.isdigit() for c in nama) or not sekolah:",
+              "    return None, \"Nama (tanpa angka) dan Asal Sekolah wajib diisi!\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Filter Hasil Rekomendasi (?filter=)",
+          "q": "Di `index()`, saat admin klik filter `'Direkomendasikan'`, URL berubah ke `/?filter=Direkomendasikan` dan query SQL yang berjalan adalah...",
+          "opts": [
+            "SELECT * FROM calon_mhs WHERE hasil = ? ORDER BY id DESC",
+            "SELECT * FROM calon_mhs WHERE nama LIKE ? OR sekolah LIKE ?",
+            "SELECT COUNT(*) FROM calon_mhs",
+            "DELETE FROM calon_mhs WHERE hasil = ?"
+          ],
+          "ans": 0,
+          "right": "`flt = request.args.get('filter', '').strip()` divalidasi dengan tuple 3 status lalu menyaring tepat `WHERE hasil = ?`.",
+          "wrong": [
+            "",
+            "Itu query kotak Search `?q=`.",
+            "Itu query ringkasan.",
+            "Filter hanya membaca data."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 106,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "if flt in ('Direkomendasikan', 'Cadangan / Pertimbangkan', 'Perlu Nilai Ulang'):",
+              "    rows = conn.execute(\"SELECT * FROM calon_mhs WHERE hasil = ? ORDER BY id DESC\", (flt,)).fetchall()"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Ringkasan Pendaftar Direkomendasikan",
+          "q": "Angka pada box biru `'Pendaftar Direkomendasikan'` di atas tabel berasal dari query SQL...",
+          "opts": [
+            "SELECT COUNT(*) FROM calon_mhs WHERE hasil = 'Direkomendasikan'",
+            "SELECT SUM(rata_rata) FROM calon_mhs",
+            "SELECT AVG(matematika) FROM calon_mhs",
+            "SELECT COUNT(*) FROM calon_mhs WHERE minat = 'Kedokteran'"
+          ],
+          "ans": 0,
+          "right": "Query ringkasan menghitung berapa banyak siswa yang berhasil masuk kategori hijau `'Direkomendasikan'`.",
+          "wrong": [
+            "",
+            "Tidak menjumlah rata-rata.",
+            "Tidak menghitung rata-rata mapel.",
+            "Semua prodi yang direkomendasikan ikut dihitung."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 112,
+            "hl": [
+              1
+            ],
+            "lines": [
+              "ringkasan = conn.execute(\"SELECT COUNT(*) FROM calon_mhs WHERE hasil = 'Direkomendasikan'\").fetchone()[0]"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Pencarian Siswa atau Sekolah",
+          "q": "Admin mencari `'SMAN 3'` di bar pencarian. Mengapa seluruh siswa dari SMAN 3 tampil?",
+          "opts": [
+            "Karena query pencarian mencari di dua kolom dengan `WHERE nama LIKE ? OR sekolah LIKE ?`",
+            "Karena tombol Filter berubah jadi SMAN 3",
+            "Karena `minat` berisi nama sekolah",
+            "Karena Primary Key adalah sekolah"
+          ],
+          "ans": 0,
+          "right": "Menempatkan `OR sekolah LIKE ?` memungkinkan mencari berdasarkan nama siswa maupun asal sekolahnya.",
+          "wrong": [
+            "",
+            "Filter hanya untuk kategori `hasil`.",
+            "`minat` untuk jurusan prodi.",
+            "Primary key tetap `id`."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 108,
+            "hl": [
+              2
+            ],
+            "lines": [
+              "elif q:",
+              "    rows = conn.execute(\"SELECT * FROM calon_mhs WHERE nama LIKE ? OR sekolah LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Update Rata-Rata Saat Edit",
+          "q": "Jika nilai Matematika siswa di-edit lewat `/edit/1` dari `70` menjadi `90`, mengapa kolom `rata_rata` di tabel juga ikut naik?",
+          "opts": [
+            "Karena `/edit/<id>` memanggil `proses_input()` yang menghitung ulang `rata = round((mtk + fis + ing) / 3, 2)` sebelum `UPDATE`",
+            "Karena HTML menghitung otomatis",
+            "Karena SQLite punya rumus Excel",
+            "Harus edit kolom rata_rata manual"
+          ],
+          "ans": 0,
+          "right": "Nilai rata-rata dan rekomendasi selalu segar karena dihitung ulang pada setiap request POST `/add` maupun `/edit/<id>`.",
+          "wrong": [
+            "",
+            "HTML tidak memodifikasi DB.",
+            "SQLite tidak menjalankan formula Excel otomatis.",
+            "Kolom turunan dihitung otomatis di Python."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 143,
+            "hl": [
+              2,
+              4
+            ],
+            "lines": [
+              "data, error = proses_input(existing=row)",
+              "conn.execute(\"UPDATE calon_mhs SET nama=?, ..., rata_rata=?, hasil=?, warna=? WHERE id=?\", (*data, id))"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Menjaga Dropdown Minat Prodi di edit.html",
+          "q": "Pada `templates/edit.html`, mengapa tiap `<option>` pada `<select name='minat'>` diberi kondisi `{% if row.minat == '...' %}selected{% endif %}`?",
+          "opts": [
+            "Agar saat halaman Edit dibuka, jurusan pilihan awal siswa sudah terpilih otomatis!",
+            "Untuk mengunci agar prodi tidak bisa diubah",
+            "Untuk mewarnai badge hijau",
+            "Supaya `POST` tidak mengirim nilai minat"
+          ],
+          "ans": 0,
+          "right": "Atribut `selected` membantu UX saat Edit sehingga user tidak perlu memilih ulang prodi kalau cuma ingin merevisi nilai mapel.",
+          "wrong": [
+            "",
+            "Admin tetap bebas mengganti pilihannya.",
+            "Warna berasal dari CSS `.badge-*`.",
+            "Form tetap mengirim nilai minat yang terpilih."
+          ],
+          "code": {
+            "file": "templates/edit.html",
+            "start": 26,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "<select name=\"minat\" required>",
+              "    <option value=\"Kedokteran\" {% if (row.minat) == 'Kedokteran' %}selected{% endif %}>Kedokteran</option>",
+              "    <option value=\"Teknik Informatika\" {% if (row.minat) == 'Teknik Informatika' %}selected{% endif %}>Teknik Informatika</option>"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "booking",
+      "num": 18,
+      "badge": "KASUS #18 • FOLDER 18 (IZIN & 1-KLIK ACC)",
+      "folderHint": "PERSIAPAN UCP 3/kumpulan studi kasus latihan ucp 3/18 Booking Ruangan Kelas Kampus",
+      "title": "Booking Ruangan & Aula Kampus",
+      "source": "Booking Ruangan Kampus",
+      "color": "#0284c7",
+      "targetMin": 35,
+      "story": "Bagian umum kampus membutuhkan web Flask + SQLite untuk mencatat pengajuan peminjaman ruangan acara mahasiswa, menentukan level persetujuan berdasarkan jumlah peserta dan durasi pemakaian, serta menyediakan tombol 1-klik Setujui.",
+      "schema": "CREATE TABLE IF NOT EXISTS reservasi (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    peminjam TEXT NOT NULL,\n    unit TEXT NOT NULL,\n    ruangan TEXT NOT NULL,\n    tanggal TEXT NOT NULL,\n    peserta INTEGER NOT NULL,\n    durasi INTEGER NOT NULL,\n    level_izin TEXT NOT NULL,\n    warna TEXT NOT NULL,\n    status TEXT NOT NULL\n);",
+      "reqs": [
+        "1) Nama Peminjam, 2) Unit / Himpunan, 3) Ruangan (dropdown),",
+        "4) Tanggal (<input type='date'>), 5) Jumlah Peserta (1-300), 6) Durasi Jam (1-12) Rancang prioritas_booking(peserta, durasi) -> (level_izin, warna):",
+        "**Aturan:** 1. peserta >= 100 or durasi >= 6 -> ('Butuh Izin Dekan', '#DC2626')",
+        "**Aturan:** 2. peserta >= 40 or durasi >= 3 -> ('Perlu Acc Admin', '#FACC15')",
+        "**Aturan:** 3. else -> ('Disetujui Otomatis', '#16A34A')",
+        "- Nama, unit, ruangan, tanggal wajib valid; peserta bulat 1-300; durasi 1-12.",
+        "- Status awal = 'Menunggu'. Sediakan tombol /setujui/<int:id> -> 'Disetujui'."
+      ],
+      "steps": [
+        "Tahap 1 — Buka folder `18 Booking Ruangan Kelas Kampus`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `reservasi`.",
+        "Tahap 2 — Buat fungsi logika bertingkat `def prioritas_booking(peserta, durasi):` yang mengembalikan tuple hasil klasifikasi & kode warna hex (`#DC2626`, `#FACC15`, `#16A34A`).",
+        "Tahap 3 — Tulis `proses_input(existing=None)` untuk validasi ketat semua input (kosong/angka/rentang/dropdown) sebelum menyentuh database.",
+        "Tahap 4 — Buat route `'/'` (tampil tabel + Search `?q=`) dan `'/add'` (`GET` & `POST` -> `INSERT` + `commit()` + `redirect`).",
+        "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, dan tombol 1-klik `/setujui/<int:id>` (ubah status -> 'Disetujui'), lalu uji input salah & benar di browser."
+      ],
+      "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"booking_ruangan.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS reservasi (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            peminjam TEXT NOT NULL,\n            unit TEXT NOT NULL,\n            ruangan TEXT NOT NULL,\n            tanggal TEXT NOT NULL,\n            peserta INTEGER NOT NULL,\n            durasi INTEGER NOT NULL,\n            level_izin TEXT NOT NULL,\n            warna TEXT NOT NULL,\n            status TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef prioritas_booking(peserta, durasi):\n    if peserta >= 100 or durasi >= 6:\n        return \"Butuh Izin Dekan\", \"#DC2626\"\n    elif peserta >= 40 or durasi >= 3:\n        return \"Perlu Acc Admin\", \"#FACC15\"\n    else:\n        return \"Disetujui Otomatis\", \"#16A34A\"\n\n\ndef proses_input(existing=None):\n        peminjam = request.form.get(\"peminjam\", \"\").strip()\n        unit = request.form.get(\"unit\", \"\").strip()\n        ruangan = request.form.get(\"ruangan\", \"\").strip()\n        tanggal = request.form.get(\"tanggal\", \"\").strip()\n        pes_s = request.form.get(\"peserta\", \"\").strip()\n        dur_s = request.form.get(\"durasi\", \"\").strip()\n\n        if not peminjam or not unit or not tanggal:\n            return None, \"Peminjam, Unit, dan Tanggal wajib diisi!\"\n        if ruangan not in (\"Lab Komputer 1\", \"Aula Utama\", \"Ruang Rapat 2\", \"Studio Multimedia\"):\n            return None, \"Ruangan wajib dipilih!\"\n        try:\n            peserta = int(pes_s); durasi = int(dur_s)\n            if not (1 <= peserta <= 300) or not (1 <= durasi <= 12):\n                return None, \"Peserta (1-300) dan Durasi (1-12 jam) harus valid!\"\n        except ValueError:\n            return None, \"Peserta dan Durasi harus bilangan bulat!\"\n\n        level_izin, warna = prioritas_booking(peserta, durasi)\n        status = existing[\"status\"] if existing else \"Menunggu\"\n        return (peminjam, unit, ruangan, tanggal, peserta, durasi, level_izin, warna, status), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    if q:\n        rows = conn.execute(\"SELECT * FROM reservasi WHERE peminjam LIKE ? OR ruangan LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM reservasi ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COUNT(*) FROM reservasi WHERE status = 'Menunggu'\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO reservasi (peminjam, unit, ruangan, tanggal, peserta, durasi, level_izin, warna, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM reservasi WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE reservasi SET peminjam = ?, unit = ?, ruangan = ?, tanggal = ?, peserta = ?, durasi = ?, level_izin = ?, warna = ?, status = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n@app.route(\"/setujui/<int:id>\")\ndef setujui(id):\n    conn = connectdb()\n    conn.execute(\"UPDATE reservasi SET status = 'Disetujui' WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM reservasi WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.peminjam }}</td><td>{{ r.unit }}</td><td>{{ r.ruangan }}</td><td>{{ r.tanggal }}</td><td>{{ r.peserta }}</td><td>{{ r.durasi }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.level_izin }}</span></td><td>{{ r.status }}</td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> {% if r.status != 'Disetujui' %}<a href=\"{{ url_for('setujui', id=r.id) }}\" class='btn ok'>Disetujui</a>{% endif %} <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"10\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Peminjam:</label>\n        <input type=\"text\" name=\"peminjam\" value=\"{{ form.get('peminjam', '') }}\" placeholder=\"Contoh: Nadia\" required>\n        <label>Unit / ORMAWA:</label>\n        <input type=\"text\" name=\"unit\" value=\"{{ form.get('unit', '') }}\" placeholder=\"Contoh: HIMATIF\" required>\n        <label>Ruangan:</label>\n        <select name=\"ruangan\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Lab Komputer 1\" {% if (form.get(\"ruangan\")) == 'Lab Komputer 1' %}selected{% endif %}>Lab Komputer 1</option>\n            <option value=\"Aula Utama\" {% if (form.get(\"ruangan\")) == 'Aula Utama' %}selected{% endif %}>Aula Utama</option>\n            <option value=\"Ruang Rapat 2\" {% if (form.get(\"ruangan\")) == 'Ruang Rapat 2' %}selected{% endif %}>Ruang Rapat 2</option>\n            <option value=\"Studio Multimedia\" {% if (form.get(\"ruangan\")) == 'Studio Multimedia' %}selected{% endif %}>Studio Multimedia</option>\n        </select>\n        <label>Tanggal Pinjam:</label>\n        <input type=\"date\" name=\"tanggal\" value=\"{{ form.get('tanggal', '') }}\" required>\n        <label>Peserta (1-300):</label>\n        <input type=\"number\" name=\"peserta\" value=\"{{ form.get('peserta', '') }}\" min=\"1\" max=\"300\" required>\n        <label>Durasi Jam (1-12):</label>\n        <input type=\"number\" name=\"durasi\" value=\"{{ form.get('durasi', '') }}\" min=\"1\" max=\"12\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"ruangan\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Lab Komputer 1\" {% if (row.ruangan) == 'Lab Komputer 1' %}selected{% endif %}>Lab Komputer 1</option>\n            <option value=\"Aula Utama\" {% if (row.ruangan) == 'Aula Utama' %}selected{% endif %}>Aula Utama</option>\n            <option value=\"Ruang Rapat 2\" {% if (row.ruangan) == 'Ruang Rapat 2' %}selected{% endif %}>Ruang Rapat 2</option>\n            <option value=\"Studio Multimedia\" {% if (row.ruangan) == 'Studio Multimedia' %}selected{% endif %}>Studio Multimedia</option>\n        </select>",
+      "quizzes": [
+        {
+          "stage": "Tahap 1 • Kolom Status Pengajuan Ruangan",
+          "q": "Pada tabel `reservasi` kasus Booking Ruangan Kampus, terdapat `level_izin`, `warna`, dan `status`. Apa isi awal kolom `status` saat data baru ditambahkan via `/add`?",
+          "opts": [
+            "'Menunggu'",
+            "'Disetujui'",
+            "'Butuh Izin Dekan'",
+            "'Selesai'"
+          ],
+          "ans": 0,
+          "right": "Setiap pengajuan booking baru otomatis berstatus `'Menunggu'` sampai admin mengklik tombol `'Disetujui'`.",
+          "wrong": [
+            "",
+            "`'Disetujui'` setelah admin klik `/setujui/<id>`.",
+            "Itu kolom `level_izin`.",
+            "Status penutup di kasus ini `'Disetujui'`."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 54,
+            "hl": [
+              4
+            ],
+            "lines": [
+              "    peserta INTEGER NOT NULL, durasi INTEGER NOT NULL,",
+              "    level_izin TEXT NOT NULL, warna TEXT NOT NULL, status TEXT NOT NULL )"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 2 • Aturan Level Izin Ruangan",
+          "q": "HMIF memesan ruang `Aula Utama` dengan `peserta = 45` orang dan `durasi = 6` jam. Apa hasil `prioritas_booking(peserta, durasi)`?",
+          "opts": [
+            "'Butuh Izin Dekan', '#DC2626'",
+            "'Perlu Acc Admin', '#FACC15'",
+            "'Disetujui Otomatis', '#16A34A'",
+            "Ditolak validasi"
+          ],
+          "ans": 0,
+          "right": "Meskipun `peserta = 45` (< 100), syarat `or durasi >= 6` bernilai True karena `6 >= 6`, jadi langsung masuk level merah `'Butuh Izin Dekan'`!",
+          "wrong": [
+            "",
+            "Syarat 6 jam menyentuh batas merah terlebih dahulu.",
+            "Bukan otomatis karena peserta >= 40 dan durasi >= 6.",
+            "45 dan 6 masuk rentang valid."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 65,
+            "hl": [
+              2
+            ],
+            "lines": [
+              "def prioritas_booking(peserta, durasi):",
+              "    if peserta >= 100 or durasi >= 6: return \"Butuh Izin Dekan\", \"#DC2626\"",
+              "    elif peserta >= 40 or durasi >= 3: return \"Perlu Acc Admin\", \"#FACC15\"",
+              "    return \"Disetujui Otomatis\", \"#16A34A\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Validasi Batas Kapasitas & Durasi",
+          "q": "Jika mahasiswa mengisikan `peserta = '500'` (> 300) atau `durasi = '15'` (> 12 jam), apa yang dikembalikan `proses_input()`?",
+          "opts": [
+            "`(None, 'Peserta (1-300) dan Durasi (1-12 jam) harus valid!')` dan simpan dibatalkan",
+            "Tetap disimpan dengan status 'Butuh Izin Dekan'",
+            "Peserta dipotong otomatis menjadi 300",
+            "Server error 500"
+          ],
+          "ans": 0,
+          "right": "Batas realistis kampus (`1-300` orang, `1-12` jam) menahan angka tidak masuk akal sebelum `INSERT`.",
+          "wrong": [
+            "",
+            "Berhenti sebelum `prioritas_booking()` maupun `INSERT`.",
+            "User diminta mengisi ulang angka valid.",
+            "Aman ditangani oleh validasi."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 87,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "peserta = int(p_s); durasi = int(d_s)",
+              "if not (1 <= peserta <= 300) or not (1 <= durasi <= 12):",
+              "    return None, \"Peserta (1-300) dan Durasi (1-12 jam) harus valid!\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Tombol Aksi 1-Klik /setujui/<int:id>",
+          "q": "Saat admin BAAK mengklik tombol hijau `'Disetujui'` pada salah satu baris booking, route `@app.route('/setujui/<int:id>')` menjalankan...",
+          "opts": [
+            "`UPDATE reservasi SET status = 'Disetujui' WHERE id = ?` -> `commit()` -> `close()` -> `redirect(url_for('index'))`",
+            "`DELETE FROM reservasi WHERE id = ?`",
+            "`INSERT INTO reservasi VALUES ('Disetujui')`",
+            "Membuka form Edit"
+          ],
+          "ans": 0,
+          "right": "Aksi 1-klik langsung memperbarui kolom `status` di baris ber-ID itu menjadi `'Disetujui'` tanpa perlu membuka halaman Edit.",
+          "wrong": [
+            "",
+            "Riwayat booking tetap disimpan di tabel.",
+            "Mengubah baris yang ada (`UPDATE`), bukan tambah baru.",
+            "Langsung update tanpa form."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 153,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "@app.route(\"/setujui/<int:id>\")",
+              "def setujui(id):",
+              "    conn = connectdb()",
+              "    conn.execute(\"UPDATE reservasi SET status = 'Disetujui' WHERE id = ?\", (id,))",
+              "    conn.commit(); conn.close(); return redirect(url_for(\"index\"))"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Ringkasan Pengajuan Menunggu Acc",
+          "q": "Setelah 1 pengajuan disetujui via `/setujui/<id>`, mengapa angka `'Pengajuan Menunggu Acc'` langsung berkurang 1?",
+          "opts": [
+            "Karena `index()` menghitung ulang `SELECT COUNT(*) FROM reservasi WHERE status = 'Menunggu'` setiap kali reload setelah redirect",
+            "Karena status Disetujui menghapus barisnya",
+            "Karena HTML memakai timer JavaScript",
+            "Karena durasi diubah menjadi 0"
+          ],
+          "ans": 0,
+          "right": "Redirect memicu `index()` membaca database SQLite terbaru di mana baris tersebut statusnya sudah berubah dari `'Menunggu'` ke `'Disetujui'`.",
+          "wrong": [
+            "",
+            "Baris tetap ada dengan status 'Disetujui'.",
+            "Dihitung fresh dari SQLite.",
+            "Durasi tetap utuh."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 107,
+            "hl": [
+              1
+            ],
+            "lines": [
+              "ringkasan = conn.execute(\"SELECT COUNT(*) FROM reservasi WHERE status = 'Menunggu'\").fetchone()[0]"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Input Tanggal & Ruangan Wajib",
+          "q": "Pada form booking, `tanggal` pakai `<input type='date'>` dan `ruangan` pakai `<select>`. Bagaimana server memeriksa jika keduanya dikosongkan?",
+          "opts": [
+            "`if not peminjam or not unit or not tgl:` mengecek string kosong, dan `if ruangan not in (...):` memvalidasi dropdown ruangan",
+            "Cukup mengandalkan browser tanpa kode Python",
+            "Menyerahkan ke SQLite `AUTOINCREMENT`",
+            "Mengisi tanggal dengan hari ini otomatis"
+          ],
+          "ans": 0,
+          "right": "Kombinasi pengecekan field teks/tanggal tidak kosong + whitelist tuple pilihan `<select>` menjaga data form tetap lengkap.",
+          "wrong": [
+            "",
+            "Validasi Python selalu wajib di server.",
+            "`AUTOINCREMENT` hanya untuk kolom `id`.",
+            "Tanggal wajib dipilih user."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 82,
+            "hl": [
+              1,
+              3
+            ],
+            "lines": [
+              "if not peminjam or not unit or not tgl:",
+              "    return None, \"Peminjam, Unit, dan Tanggal wajib diisi!\"",
+              "if ruangan not in (\"Lab Komputer 1\", \"Aula Utama\", \"Ruang Rapat B\", \"Kelas Teori 302\"):",
+              "    return None, \"Ruangan wajib dipilih!\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Pencarian Peminjam atau Ruangan",
+          "q": "Jika admin mengetik `'Aula'` pada kotak pencarian, baris peminjaman di `Aula Utama` langsung muncul berkat...",
+          "opts": [
+            "Query `WHERE peminjam LIKE ? OR ruangan LIKE ?` dengan parameter `(f'%{q}%', f'%{q}%')`",
+            "Primary key ruangan",
+            "Route `/setujui`",
+            "Fungsi `prioritas_booking`"
+          ],
+          "ans": 0,
+          "right": "Wildcard `LIKE` yang dipasang di kolom `peminjam` dan `ruangan` memudahkan pencarian berdasarkan nama ruangan maupun peminjam.",
+          "wrong": [
+            "",
+            "Primary key adalah `id`.",
+            "Route `/setujui` untuk acc status.",
+            "`prioritas_booking` untuk klasifikasi izin."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 103,
+            "hl": [
+              2
+            ],
+            "lines": [
+              "if q:",
+              "    rows = conn.execute(\"SELECT * FROM reservasi WHERE peminjam LIKE ? OR ruangan LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Menjaga Status Saat Edit",
+          "q": "Peminjaman yang sudah berstatus `'Disetujui'` di-edit jumlah pesertanya via `/edit/1`. Baris kode mana yang memastikan statusnya tidak kembali jadi `'Menunggu'`?",
+          "opts": [
+            "`status = existing['status'] if existing else 'Menunggu'`",
+            "`status = 'Menunggu'`",
+            "`return 'Disetujui'`",
+            "`conn.row_factory = sqlite3.Row`"
+          ],
+          "ans": 0,
+          "right": "Ketika dipanggil dari `/edit/<id>`, parameter `existing` berisi baris lama sehingga status `'Disetujui'` tetap dipertahankan.",
+          "wrong": [
+            "",
+            "Itu malah me-reset status jadi Menunggu.",
+            "Tidak ada return statis begitu.",
+            "`row_factory` memungkinkan akses nama kolom, tapi yang mempertahankan nilainya adalah `existing['status']`."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 92,
+            "hl": [
+              2
+            ],
+            "lines": [
+              "level, warna = prioritas_booking(peserta, durasi)",
+              "status = existing[\"status\"] if existing else \"Menunggu\"",
+              "return (peminjam, unit, ruangan, tgl, peserta, durasi, level, warna, status), None"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Menyembunyikan Tombol Disetujui",
+          "q": "Mengapa di tabel `index.html`, tombol hijau `'Disetujui'` hanya tampil untuk baris yang masih `'Menunggu'`?",
+          "opts": [
+            "Dibungkus Jinja2 `{% if r.status != 'Disetujui' %} ... {% endif %}` di kolom Aksi",
+            "Karena CSS menghapus baris yang sudah disetujui",
+            "Karena ID baris berubah menjadi None",
+            "Karena tombol Hapus ikut tersembunyi"
+          ],
+          "ans": 0,
+          "right": "Begitu `r.status` menjadi `'Disetujui'`, tombol aksi 1-klik otomatis disembunyikan agar admin tidak mengklik dua kali.",
+          "wrong": [
+            "",
+            "Baris tetap tampil di tabel.",
+            "ID tetap sama.",
+            "Tombol Edit dan Hapus tetap ada."
+          ],
+          "code": {
+            "file": "templates/index.html",
+            "start": 32,
+            "hl": [
+              1
+            ],
+            "lines": [
+              "<div class=\"aksi-group\">{% if r.status != 'Disetujui' %}<a href=\"{{ url_for('setujui', id=r.id) }}\" class='btn ok'>Disetujui</a> {% endif %}<a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> ..."
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 1 • Path Database Anti-Nyasar",
+          "q": "Mengapa `DB_NAME` disusun lewat `os.path.join(os.path.dirname(os.path.abspath(__file__)), 'booking_ruangan.db')`?",
+          "opts": [
+            "Supaya file `booking_ruangan.db` selalu tersimpan di dalam folder `18 Booking Ruangan Kelas Kampus` meski terminal VS Code berada di folder luar",
+            "Agar database tidak bisa dihapus",
+            "Untuk mengganti ekstensi file ke `.sql`",
+            "Supaya Flask berjalan di port 80"
+          ],
+          "ans": 0,
+          "right": "`BASE_DIR` mengikat lokasi `.db` tepat sejajar dengan `app.py`, menghindari file DB terbuat tercecer di root workspace.",
+          "wrong": [
+            "",
+            "Tetap bisa dihapus normal.",
+            "Ekstensi tetap `.db`.",
+            "Port tetap default 5000."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 39,
+            "hl": [
+              1,
+              2
+            ],
+            "lines": [
+              "BASE_DIR = os.path.dirname(os.path.abspath(__file__))",
+              "DB_NAME = os.path.join(BASE_DIR, \"booking_ruangan.db\")"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "kos",
+      "num": 19,
+      "badge": "KASUS #19 • FOLDER 19 (TARIF DICT + 1-KLIK)",
+      "folderHint": "PERSIAPAN UCP 3/kumpulan studi kasus latihan ucp 3/19 Tagihan Kos dan Listrik Bulanan",
+      "title": "Tagihan Kos & Listrik Bulanan",
+      "source": "Tagihan Kos & Listrik",
+      "color": "#0369a1",
+      "targetMin": 40,
+      "story": "Pengelola kos mahasiswa ingin mencatat tagihan sewa kamar, menghitung biaya listrik kWh + denda keterlambatan secara otomatis, memantau status tunggakan bertingkat warna, serta menandai tagihan yang sudah lunas 1-klik.",
+      "schema": "CREATE TABLE IF NOT EXISTS tagihan (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    kamar TEXT NOT NULL,\n    penghuni TEXT NOT NULL,\n    tipe TEXT NOT NULL,\n    kwh INTEGER NOT NULL,\n    telat INTEGER NOT NULL,\n    total INTEGER NOT NULL,\n    kategori TEXT NOT NULL,\n    warna TEXT NOT NULL,\n    status TEXT NOT NULL\n);",
+      "reqs": [
+        "1) Nomor Kamar, 2) Nama Penghuni, 3) Tipe Kamar ('Reguler', 'AC', 'VIP'),",
+        "4) Pemakaian Listrik kWh (0-2000), 5) Hari Terlambat Bayar (0-60) Sewa: Reguler=700000, AC=1100000, VIP=1500000; listrik=kwh*1500; denda=telat*10000. total = sewa + listrik + denda; lalu evaluasi:",
+        "**Aturan:** 1. telat > 7 or total >= 2500000 -> ('Tunggakan Prioritas', '#DC2626')",
+        "**Aturan:** 2. telat >= 1 -> ('Lewat Jatuh Tempo', '#FACC15')",
+        "**Aturan:** 3. else -> ('Tagihan Normal', '#16A34A')",
+        "- Nomor kamar & nama wajib diisi; tipe dipilih; kWh 0-2000 & telat 0-60 bulat.",
+        "- Status awal = 'Belum Bayar'. Tombol /lunas/<int:id> -> 'Lunas', + SUM total."
+      ],
+      "steps": [
+        "Tahap 1 — Buka folder `19 Tagihan Kos dan Listrik Bulanan`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `tagihan`.",
+        "Tahap 2 — Buat fungsi logika bertingkat `def hitung_tagihan(tipe, kwh, telat):` yang mengembalikan tuple hasil klasifikasi & kode warna hex (`#DC2626`, `#FACC15`, `#16A34A`).",
+        "Tahap 3 — Tulis `proses_input(existing=None)` untuk validasi ketat semua input (kosong/angka/rentang/dropdown) sebelum menyentuh database.",
+        "Tahap 4 — Buat route `'/'` (tampil tabel + Search `?q=`) dan `'/add'` (`GET` & `POST` -> `INSERT` + `commit()` + `redirect`).",
+        "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, dan tombol 1-klik `/lunas/<int:id>` (ubah status -> 'Lunas'), lalu uji input salah & benar di browser."
+      ],
+      "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"tagihan_kos.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS tagihan (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            kamar TEXT NOT NULL,\n            penghuni TEXT NOT NULL,\n            tipe TEXT NOT NULL,\n            kwh INTEGER NOT NULL,\n            telat INTEGER NOT NULL,\n            total INTEGER NOT NULL,\n            kategori TEXT NOT NULL,\n            warna TEXT NOT NULL,\n            status TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\nTARIF_KOS = {\"Reguler\": 700000, \"AC\": 1100000, \"VIP\": 1500000}\n\ndef hitung_tagihan(tipe, kwh, telat):\n    total = TARIF_KOS[tipe] + (kwh * 1500) + (telat * 10000)\n    if telat > 7 or total >= 2500000:\n        return total, \"Tunggakan Prioritas\", \"#DC2626\"\n    elif telat >= 1:\n        return total, \"Lewat Jatuh Tempo\", \"#FACC15\"\n    else:\n        return total, \"Tagihan Normal\", \"#16A34A\"\n\n\ndef proses_input(existing=None):\n        kamar = request.form.get(\"kamar\", \"\").strip().upper()\n        penghuni = request.form.get(\"penghuni\", \"\").strip()\n        tipe = request.form.get(\"tipe\", \"\").strip()\n        kwh_s = request.form.get(\"kwh\", \"\").strip()\n        telat_s = request.form.get(\"telat\", \"\").strip()\n\n        if not kamar or not penghuni:\n            return None, \"Nomor kamar dan nama penghuni wajib diisi!\"\n        if tipe not in TARIF_KOS:\n            return None, \"Tipe kamar wajib dipilih!\"\n        try:\n            kwh = int(kwh_s); telat = int(telat_s)\n            if not (0 <= kwh <= 2000) or not (0 <= telat <= 60):\n                return None, \"Listrik kWh (0-2000) dan hari telat (0-60) harus valid!\"\n        except ValueError:\n            return None, \"kWh dan hari telat harus bilangan bulat!\"\n\n        total, kategori, warna = hitung_tagihan(tipe, kwh, telat)\n        status = existing[\"status\"] if existing else \"Belum Bayar\"\n        return (kamar, penghuni, tipe, kwh, telat, total, kategori, warna, status), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    if q:\n        rows = conn.execute(\"SELECT * FROM tagihan WHERE kamar LIKE ? OR penghuni LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM tagihan ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COALESCE(SUM(total), 0) FROM tagihan\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO tagihan (kamar, penghuni, tipe, kwh, telat, total, kategori, warna, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM tagihan WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE tagihan SET kamar = ?, penghuni = ?, tipe = ?, kwh = ?, telat = ?, total = ?, kategori = ?, warna = ?, status = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n@app.route(\"/lunas/<int:id>\")\ndef lunas(id):\n    conn = connectdb()\n    conn.execute(\"UPDATE tagihan SET status = 'Lunas' WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM tagihan WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.kamar }}</td><td>{{ r.penghuni }}</td><td>{{ r.tipe }}</td><td>{{ r.kwh }}</td><td>{{ r.telat }}</td><td>{{ r.total }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.kategori }}</span></td><td>{{ r.status }}</td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> {% if r.status != 'Lunas' %}<a href=\"{{ url_for('lunas', id=r.id) }}\" class='btn ok'>Lunas</a>{% endif %} <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"10\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>No. Kamar:</label>\n        <input type=\"text\" name=\"kamar\" value=\"{{ form.get('kamar', '') }}\" placeholder=\"Contoh: A-12\" required>\n        <label>Nama Penghuni:</label>\n        <input type=\"text\" name=\"penghuni\" value=\"{{ form.get('penghuni', '') }}\" placeholder=\"Contoh: Fajar\" required>\n        <label>Tipe Kamar:</label>\n        <select name=\"tipe\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Reguler\" {% if (form.get(\"tipe\")) == 'Reguler' %}selected{% endif %}>Reguler</option>\n            <option value=\"AC\" {% if (form.get(\"tipe\")) == 'AC' %}selected{% endif %}>AC</option>\n            <option value=\"VIP\" {% if (form.get(\"tipe\")) == 'VIP' %}selected{% endif %}>VIP</option>\n        </select>\n        <label>Listrik (kWh, 0-2000):</label>\n        <input type=\"number\" name=\"kwh\" value=\"{{ form.get('kwh', '') }}\" min=\"0\" max=\"2000\" required>\n        <label>Telat Hari (0-60):</label>\n        <input type=\"number\" name=\"telat\" value=\"{{ form.get('telat', '') }}\" min=\"0\" max=\"60\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"tipe\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Reguler\" {% if (row.tipe) == 'Reguler' %}selected{% endif %}>Reguler</option>\n            <option value=\"AC\" {% if (row.tipe) == 'AC' %}selected{% endif %}>AC</option>\n            <option value=\"VIP\" {% if (row.tipe) == 'VIP' %}selected{% endif %}>VIP</option>\n        </select>",
+      "quizzes": [
+        {
+          "stage": "Tahap 2 • Lookup Tarif Dictionary + Denda",
+          "q": "Pada kasus Tagihan Kos, mahasiswa menempati kamar `tipe = 'AC'` (`1.100.000`), memakai listrik `100 kWh` (`100 * 1500 = 150.000`), dan telat `2` hari (`2 * 10000 = 20.000`). Berapa `total` & kategorinya?",
+          "opts": [
+            "total = `1270000`, kategori `'Lewat Jatuh Tempo'`, warna `'#FACC15'`",
+            "total = `1270000`, `'Tagihan Normal'`, `'#16A34A'`",
+            "total = `1270000`, `'Tunggakan Prioritas'`, `'#DC2626'`",
+            "total = `700000`, `'Tagihan Normal'`"
+          ],
+          "ans": 0,
+          "right": "Total = `1.100.000 + 150.000 + 20.000 = 1.270.000`. Karena `telat = 2` (>= 1 dan <= 7) serta total < 2.5jt, masuk cabang kuning `'Lewat Jatuh Tempo'`!",
+          "wrong": [
+            "",
+            "Ada keterlambatan 2 hari (`telat >= 1`), jadi bukan Tagihan Normal.",
+            "Belum melewati > 7 hari telat dan total < 2.500.000.",
+            "Tarif AC Rp 1.100.000, bukan Reguler 700rb."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 66,
+            "hl": [
+              1,
+              4,
+              7,
+              8
+            ],
+            "lines": [
+              "TARIF_KOS = {\"Reguler\": 700000, \"AC\": 1100000, \"VIP\": 1500000}",
+              "",
+              "def hitung_tagihan(tipe, kwh, telat):",
+              "    total = TARIF_KOS[tipe] + (kwh * 1500) + (telat * 10000)",
+              "    if telat > 7 or total >= 2500000:",
+              "        return total, \"Tunggakan Prioritas\", \"#DC2626\"",
+              "    elif telat >= 1:",
+              "        return total, \"Lewat Jatuh Tempo\", \"#FACC15\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 2 • Return 3 Nilai Sekaligus",
+          "q": "Perhatikan fungsi `hitung_tagihan(tipe, kwh, telat)`. Berapa nilai yang dikembalikan sekaligus dan bagaimana cara menangkapnya?",
+          "opts": [
+            "Mengembalikan 3 nilai `(total, kategori, warna)` dan ditangkap dengan `total, kat, warna = hitung_tagihan(tipe, kwh, telat)`",
+            "Mengembalikan 1 nilai string saja",
+            "Mengembalikan dictionary CSS",
+            "Menyimpan langsung ke HTML tanpa variabel"
+          ],
+          "ans": 0,
+          "right": "Sama seperti return 2 nilai, Python boleh me-return tuple 3 elemen `(total, kategori, warna)` dan meng-unpack-nya ke 3 variabel.",
+          "wrong": [
+            "",
+            "Ada 3 elemen dipisah koma setelah `return`.",
+            "Mengembalikan tuple (int, str, str).",
+            "Tetap di-unpack di Python sebelum INSERT."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 68,
+            "hl": [
+              2
+            ],
+            "lines": [
+              "def hitung_tagihan(tipe, kwh, telat):",
+              "    ... return total, \"Tagihan Normal\", \"#16A34A\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Mengapa Validasi Tipe Kamar Penting Sebelum TARIF_KOS[tipe]",
+          "q": "Apa risikonya jika kita memanggil `TARIF_KOS[tipe]` SEBELUM mengecek `if tipe not in TARIF_KOS:`?",
+          "opts": [
+            "Jika ada input tipe tidak valid (misal `''` atau `'Suite'`), Python langsung crash `KeyError` Error 500!",
+            "SQLite menganggap tarif jadi Rp 0",
+            "Otomatis memakai tarif VIP",
+            "Tidak ada efek apa-apa"
+          ],
+          "ans": 0,
+          "right": "Mengakses key dictionary yang belum divalidasi langsung melempar `KeyError`; pengecekan `if tipe not in ('Reguler', 'AC', 'VIP'):` mencegah crash itu.",
+          "wrong": [
+            "",
+            "Python crash sebelum sampai SQLite.",
+            "Dictionary tidak punya default tanpa `.get()` atau validasi.",
+            "Bisa memicu Internal Server Error 500."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 87,
+            "hl": [
+              1,
+              2
+            ],
+            "lines": [
+              "if tipe not in (\"Reguler\", \"AC\", \"VIP\"):",
+              "    return None, \"Tipe kamar wajib dipilih!\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Ringkasan COALESCE(SUM(total), 0)",
+          "q": "Pada kotak ringkasan `'Total Akumulasi Tagihan (Rp)'` di `index()`, mengapa query SQL membungkus `SUM(total)` dengan `COALESCE(..., 0)`?",
+          "opts": [
+            "Supaya ketika tabel `tagihan` masih kosong (0 baris), nilainya tampil `0`, bukan tulisan `'None'`!",
+            "Untuk mengurangi tagihan sebesar 0",
+            "Untuk memfilter hanya kamar yang Lunas",
+            "Untuk membulatkan kWh listrik"
+          ],
+          "ans": 0,
+          "right": "Di SQLite, `SELECT SUM(kolom)` pada tabel kosong menghasilkan `NULL` (`None` di Python); `COALESCE(nilai, 0)` memastikan tampil integer `0`.",
+          "wrong": [
+            "",
+            "Tidak mengurangi nominal.",
+            "Menjumlahkan semua baris `tagihan`.",
+            "Pembulatan pakai `round()`."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 110,
+            "hl": [
+              1
+            ],
+            "lines": [
+              "ringkasan = conn.execute(\"SELECT COALESCE(SUM(total), 0) FROM tagihan\").fetchone()[0]"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Aksi 1-Klik /lunas/<int:id>",
+          "q": "Saat ibu kos menekan tombol hijau `'Lunas'` pada baris kamar `'A-02'`, route `/lunas/<int:id>` mengubah kolom mana di tabel `tagihan`?",
+          "opts": [
+            "Kolom `status` diubah menjadi `'Lunas'` untuk baris dengan `id = ?`, sementara total & kategori tetap terjaga",
+            "Menghapus baris tagihan kamar A-02",
+            "Mengubah kolom `total` menjadi 0",
+            "Mengubah `tipe` kamar menjadi Reguler"
+          ],
+          "ans": 0,
+          "right": "Tagihan tetap tercatat sebagai riwayat pembayaran kos, hanya status `pembayaran`-nya berubah dari `'Belum Lunas'` ke `'Lunas'`.",
+          "wrong": [
+            "",
+            "Tidak dihapus (`UPDATE`, bukan `DELETE`).",
+            "Nominal tagihan asli tetap terdokumentasi.",
+            "Tipe kamar tidak berubah."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 156,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "@app.route(\"/lunas/<int:id>\")",
+              "def lunas(id):",
+              "    conn = connectdb()",
+              "    conn.execute(\"UPDATE tagihan SET status = 'Lunas' WHERE id = ?\", (id,))"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • kWh & Telat Boleh 0 tapi Tidak Boleh Negatif",
+          "q": "Penghuni kos baru masuk sehingga `kwh = 0` dan `telat = 0`. Apakah validasi mengizinkannya?",
+          "opts": [
+            "Ya, karena rentang batasnya `0 <= kwh <= 2000` dan `0 <= telat <= 60`, lalu statusnya hijau `'Tagihan Normal'`",
+            "Tidak, minimal harus 1",
+            "Error ZeroDivisionError",
+            "Masuk kategori 'Lewat Jatuh Tempo'"
+          ],
+          "ans": 0,
+          "right": "Angka `0` valid (belum pakai listrik & bayar tepat waktu) dan menghindari `telat >= 1` sehingga langsung `'Tagihan Normal'`!",
+          "wrong": [
+            "",
+            "Batas bawah `0 <=` sengaja memperbolehkan angka 0.",
+            "Tidak ada pembagian di rumus tagihan.",
+            "`telat == 0` masuk cabang `else` hijau."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 91,
+            "hl": [
+              1,
+              2
+            ],
+            "lines": [
+              "if not (0 <= kwh <= 2000) or not (0 <= telat <= 60):",
+              "    return None, \"Listrik kWh (0-2000) dan hari telat (0-60) harus valid!\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Cari No. Kamar atau Penghuni",
+          "q": "Admin kos mengetik `'B-12'` di kotak Search. Baris kode mana di `index()` yang mengeksekusi pencarian?",
+          "opts": [
+            "`rows = conn.execute(\"SELECT * FROM tagihan WHERE kamar LIKE ? OR penghuni LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()`",
+            "`conn.execute(\"DELETE FROM tagihan ...\")`",
+            "`url_for('lunas', id=r.id)`",
+            "`TARIF_KOS[tipe]`"
+          ],
+          "ans": 0,
+          "right": "Query `SELECT ... WHERE kamar LIKE ? OR penghuni LIKE ?` menerima parameter `%B-12%` dari `request.args.get('q', '')`.",
+          "wrong": [
+            "",
+            "DELETE hanya untuk route `/delete`.",
+            "Itu tombol aksi Lunas.",
+            "Itu lookup tarif."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 106,
+            "hl": [
+              2
+            ],
+            "lines": [
+              "if q:",
+              "    rows = conn.execute(\"SELECT * FROM tagihan WHERE kamar LIKE ? OR penghuni LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Tagihan >= 2.500.000 Tanpa Telat",
+          "q": "Jika seorang penyewa kamar VIP (`1.500.000`) memakai listrik `700 kWh` (`1.050.000`) dengan `telat = 0` (`total = 2.550.000`), apa warnanya?",
+          "opts": [
+            "Merah `'#DC2626'` (`'Tunggakan Prioritas'`), karena syarat `or total >= 2500000` terpenuhi!",
+            "Hijau `'#16A34A'` karena `telat = 0`",
+            "Kuning `'#FACC15'`",
+            "Error validasi"
+          ],
+          "ans": 0,
+          "right": "Total tagihan `2.550.000 >= 2.500.000` memicu cabang 1 lewat operator `or`, meski telatnya 0 hari!",
+          "wrong": [
+            "",
+            "Syarat `total >= 2500000` dicek bersamaan lewat `or`.",
+            "Langsung masuk cabang 1 merah.",
+            "700 kWh valid (0-2000)."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 70,
+            "hl": [
+              1,
+              2
+            ],
+            "lines": [
+              "if telat > 7 or total >= 2500000:",
+              "    return total, \"Tunggakan Prioritas\", \"#DC2626\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Hitung Ulang Total Saat Edit",
+          "q": "Setelah pemilik kos mengoreksi pemakaian listrik di `/edit/1` dari `200 kWh` menjadi `50 kWh`, bagaimana kolom `total` & `kategori` di DB ikut berubah?",
+          "opts": [
+            "Route `/edit/<int:id>` memanggil ulang `proses_input(existing=row)` sebelum menjalankan query `UPDATE tagihan SET ... total=?, kategori=?, warna=?, status=? WHERE id=?`",
+            "SQLite menghitung otomatis lewat trigger",
+            "User harus mengedit total secara manual",
+            "Berubah setelah menekan Lunas"
+          ],
+          "ans": 0,
+          "right": "Menggunakan ulang `proses_input()` memastikan total biaya, kategori tunggakan, dan warna selalu sinkron saat data di-edit.",
+          "wrong": [
+            "",
+            "Tidak ada SQL trigger.",
+            "Total otomatis dihitung Python.",
+            "Tombol Lunas cuma mengubah `status`."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 142,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "data, error = proses_input(existing=row)",
+              "conn.execute(\"UPDATE tagihan SET kamar=?, ..., total=?, kategori=?, warna=?, status=? WHERE id=?\", (*data, id))"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Tombol Edit vs Lunas Saat Sudah Lunas",
+          "q": "Mengapa tombol `'Lunas'` hilang setelah pembayaran lunas, sedangkan tombol `'Edit'` tetap muncul di kolom Aksi?",
+          "opts": [
+            "Karena hanya tombol `Lunas` yang ditaruh di dalam `{% if r.status != 'Lunas' %} ... {% endif %}`",
+            "Karena `Edit` tidak memakai route Flask",
+            "Karena CSS menyembunyikan tombol hijau selamanya",
+            "Karena `Edit` menghapus status Lunas"
+          ],
+          "ans": 0,
+          "right": "Admin mungkin masih perlu mengoreksi salah ketik kamar/kWh lewat Edit, sedangkan tombol 1-klik Lunas tidak diperlukan lagi kalau status sudah `'Lunas'`.",
+          "wrong": [
+            "",
+            "`Edit` memakai `url_for('edit', id=r.id)`.",
+            "Kondisi Jinja2 yang menentukan tampil-tidaknya tombol.",
+            "Parameter `existing=row` tetap mempertahankan status Lunas saat Edit."
+          ],
+          "code": {
+            "file": "templates/index.html",
+            "start": 32,
+            "hl": [
+              1
+            ],
+            "lines": [
+              "{% if r.status != 'Lunas' %}<a href=\"{{ url_for('lunas', id=r.id) }}\" class='btn ok'>Lunas</a> {% endif %}<a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a>"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pengaduan",
+      "num": 20,
+      "badge": "KASUS #20 • FOLDER 20 (SKALA 1-10 + 1-KLIK)",
+      "folderHint": "PERSIAPAN UCP 3/kumpulan studi kasus latihan ucp 3/20 Pengaduan Fasilitas Kampus",
+      "title": "Pengaduan Fasilitas & Sarpras Kampus",
+      "source": "Pengaduan Fasilitas",
+      "color": "#ea580c",
+      "targetMin": 35,
+      "story": "Biro sarana prasarana kampus membuka portal laporan kerusakan AC, LCD, atau listrik kelas agar teknisi dapat memprioritaskan perbaikan berdasarkan skala dampak (1-10) dan menandai laporan yang selesai diperbaiki.",
+      "schema": "CREATE TABLE IF NOT EXISTS laporan (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    pelapor TEXT NOT NULL,\n    gedung TEXT NOT NULL,\n    keluhan TEXT NOT NULL,\n    dampak INTEGER NOT NULL,\n    urgensi TEXT NOT NULL,\n    warna TEXT NOT NULL,\n    status TEXT NOT NULL\n);",
+      "reqs": [
+        "1) Nama Pelapor, 2) Gedung (dropdown: 'Gedung E1', 'Gedung E2', 'Perpustakaan', 'Masjid', 'Sportorium'), 3) Keluhan Kerusakan, 4) Skala Dampak (1-10) Rancang urgensi_laporan(dampak, gedung) -> (urgensi, warna):",
+        "**Aturan:** 1. dampak >= 8 -> ('Darurat Perbaiki!', '#DC2626')",
+        "**Aturan:** 2. 5 <= dampak <= 7 -> ('Jadwalkan Minggu Ini', '#FACC15')",
+        "**Aturan:** 3. else -> ('Pemeliharaan Rutin', '#16A34A')",
+        "- Pelapor & keluhan wajib diisi; gedung dipilih; dampak bilangan bulat 1-10.",
+        "- Status awal = 'Dilaporkan'. Tombol /selesai/<int:id> -> 'Sudah Diperbaiki'."
+      ],
+      "steps": [
+        "Tahap 1 — Buka folder `20 Pengaduan Fasilitas Kampus`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `laporan`.",
+        "Tahap 2 — Buat fungsi logika bertingkat `def urgensi_laporan(dampak, gedung):` yang mengembalikan tuple hasil klasifikasi & kode warna hex (`#DC2626`, `#FACC15`, `#16A34A`).",
+        "Tahap 3 — Tulis `proses_input(existing=None)` untuk validasi ketat semua input (kosong/angka/rentang/dropdown) sebelum menyentuh database.",
+        "Tahap 4 — Buat route `'/'` (tampil tabel + Search `?q=`) dan `'/add'` (`GET` & `POST` -> `INSERT` + `commit()` + `redirect`).",
+        "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, dan tombol 1-klik `/selesai/<int:id>` (ubah status -> 'Sudah Diperbaiki'), lalu uji input salah & benar di browser."
+      ],
+      "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"pengaduan.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS laporan (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            pelapor TEXT NOT NULL,\n            gedung TEXT NOT NULL,\n            keluhan TEXT NOT NULL,\n            dampak INTEGER NOT NULL,\n            urgensi TEXT NOT NULL,\n            warna TEXT NOT NULL,\n            status TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef urgensi_laporan(dampak, gedung):\n    if dampak >= 8:\n        return \"Darurat Perbaiki!\", \"#DC2626\"\n    elif 5 <= dampak <= 7:\n        return \"Jadwalkan Minggu Ini\", \"#FACC15\"\n    else:\n        return \"Pemeliharaan Rutin\", \"#16A34A\"\n\n\ndef proses_input(existing=None):\n        pelapor = request.form.get(\"pelapor\", \"\").strip()\n        gedung = request.form.get(\"gedung\", \"\").strip()\n        keluhan = request.form.get(\"keluhan\", \"\").strip()\n        dmp_s = request.form.get(\"dampak\", \"\").strip()\n\n        if not pelapor or not keluhan:\n            return None, \"Nama pelapor dan detail keluhan wajib diisi!\"\n        if gedung not in (\"Gedung E1\", \"Gedung E2\", \"Perpustakaan\", \"Masjid\", \"Sportorium\"):\n            return None, \"Gedung wajib dipilih!\"\n        try:\n            dampak = int(dmp_s)\n            if not (1 <= dampak <= 10):\n                return None, \"Skala dampak harus bilangan bulat 1 - 10!\"\n        except ValueError:\n            return None, \"Skala dampak harus bilangan bulat 1 - 10!\"\n\n        urgensi, warna = urgensi_laporan(dampak, gedung)\n        status = existing[\"status\"] if existing else \"Dilaporkan\"\n        return (pelapor, gedung, keluhan, dampak, urgensi, warna, status), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    if q:\n        rows = conn.execute(\"SELECT * FROM laporan WHERE pelapor LIKE ? OR keluhan LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM laporan ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COUNT(*) FROM laporan WHERE status = 'Dilaporkan'\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO laporan (pelapor, gedung, keluhan, dampak, urgensi, warna, status) VALUES (?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM laporan WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE laporan SET pelapor = ?, gedung = ?, keluhan = ?, dampak = ?, urgensi = ?, warna = ?, status = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n@app.route(\"/selesai/<int:id>\")\ndef selesai(id):\n    conn = connectdb()\n    conn.execute(\"UPDATE laporan SET status = 'Sudah Diperbaiki' WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM laporan WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.pelapor }}</td><td>{{ r.gedung }}</td><td>{{ r.keluhan }}</td><td>{{ r.dampak }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.urgensi }}</span></td><td>{{ r.status }}</td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> {% if r.status != 'Sudah Diperbaiki' %}<a href=\"{{ url_for('selesai', id=r.id) }}\" class='btn ok'>Sudah Diperbaiki</a>{% endif %} <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"8\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Pelapor:</label>\n        <input type=\"text\" name=\"pelapor\" value=\"{{ form.get('pelapor', '') }}\" placeholder=\"Contoh: Bagus\" required>\n        <label>Gedung:</label>\n        <select name=\"gedung\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Gedung E1\" {% if (form.get(\"gedung\")) == 'Gedung E1' %}selected{% endif %}>Gedung E1</option>\n            <option value=\"Gedung E2\" {% if (form.get(\"gedung\")) == 'Gedung E2' %}selected{% endif %}>Gedung E2</option>\n            <option value=\"Perpustakaan\" {% if (form.get(\"gedung\")) == 'Perpustakaan' %}selected{% endif %}>Perpustakaan</option>\n            <option value=\"Masjid\" {% if (form.get(\"gedung\")) == 'Masjid' %}selected{% endif %}>Masjid</option>\n            <option value=\"Sportorium\" {% if (form.get(\"gedung\")) == 'Sportorium' %}selected{% endif %}>Sportorium</option>\n        </select>\n        <label>Keluhan Fasilitas:</label>\n        <input type=\"text\" name=\"keluhan\" value=\"{{ form.get('keluhan', '') }}\" placeholder=\"Contoh: Proyektor Mati\" required>\n        <label>Skala Dampak (1-10):</label>\n        <input type=\"number\" name=\"dampak\" value=\"{{ form.get('dampak', '') }}\" min=\"1\" max=\"10\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"gedung\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Gedung E1\" {% if (row.gedung) == 'Gedung E1' %}selected{% endif %}>Gedung E1</option>\n            <option value=\"Gedung E2\" {% if (row.gedung) == 'Gedung E2' %}selected{% endif %}>Gedung E2</option>\n            <option value=\"Perpustakaan\" {% if (row.gedung) == 'Perpustakaan' %}selected{% endif %}>Perpustakaan</option>\n            <option value=\"Masjid\" {% if (row.gedung) == 'Masjid' %}selected{% endif %}>Masjid</option>\n            <option value=\"Sportorium\" {% if (row.gedung) == 'Sportorium' %}selected{% endif %}>Sportorium</option>\n        </select>",
+      "quizzes": [
+        {
+          "stage": "Tahap 1 • Skema Pengaduan Fasilitas",
+          "q": "Di `init_db()` kasus Pengaduan Fasilitas (`pengaduan.db`), mengapa disimpan kolom terpisah `urgensi` DAN `status`?",
+          "opts": [
+            "`urgensi` menyimpan tingkat prioritas perbaikan ('Darurat Perbaiki!'), sedangkan `status` melacak progres pengerjaan ('Dilaporkan' / 'Sudah Diperbaiki')",
+            "Keduanya berisi teks yang persis sama",
+            "Agar form error kalau dikosongkan",
+            "Supaya `dampak` bisa berupa teks"
+          ],
+          "ans": 0,
+          "right": "Memisahkan hasil klasifikasi risiko (`urgensi` + `warna`) dari status alur kerja (`status`) memudahkan teknisi menandai pengerjaan tanpa menghilangkan riwayat urgensinya!",
+          "wrong": [
+            "",
+            "Isi nilainya berbeda fungsi.",
+            "Bukan syarat error form.",
+            "`dampak` bertipe `INTEGER`."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 50,
+            "hl": [
+              4
+            ],
+            "lines": [
+              "    pelapor TEXT NOT NULL, gedung TEXT NOT NULL, keluhan TEXT NOT NULL,",
+              "    dampak INTEGER NOT NULL, urgensi TEXT NOT NULL, warna TEXT NOT NULL, status TEXT NOT NULL"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 2 • Aturan Skala Dampak 1-10",
+          "q": "Seorang mahasiswa melaporkan AC bocor mengenai panel listrik dengan skala `dampak = 9`. Apa return `urgensi_laporan(dampak, gedung)`?",
+          "opts": [
+            "('Darurat Perbaiki!', '#DC2626')",
+            "('Jadwalkan Minggu Ini', '#FACC15')",
+            "('Pemeliharaan Rutin', '#16A34A')",
+            "Ditolak validasi"
+          ],
+          "ans": 0,
+          "right": "Pola klasik 1-10 sama persis dengan kasus Klinik Mental: `>= 8` merah, `5..7` kuning, `< 5` hijau!",
+          "wrong": [
+            "",
+            "5-7 baru Jadwalkan Minggu Ini.",
+            "< 5 baru Pemeliharaan Rutin.",
+            "9 masuk rentang 1-10."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 63,
+            "hl": [
+              2
+            ],
+            "lines": [
+              "def urgensi_laporan(dampak, gedung):",
+              "    if dampak >= 8: return \"Darurat Perbaiki!\", \"#DC2626\"",
+              "    elif 5 <= dampak <= 7: return \"Jadwalkan Minggu Ini\", \"#FACC15\"",
+              "    return \"Pemeliharaan Rutin\", \"#16A34A\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Validasi Skala Dampak Desimal / Luar Batas",
+          "q": "Jika pelapor menginput `dampak = '7.5'` atau `dampak = '12'`, bagaimana respon `proses_input()`?",
+          "opts": [
+            "Keduanya ditolak dengan pesan `'Skala dampak harus bilangan bulat 1 - 10!'` — `7.5` kena `ValueError`, `12` gagal cek `1 <= dampak <= 10`",
+            "7.5 dibulatkan jadi 8, 12 jadi 10",
+            "Tersimpan dengan urgensi merah",
+            "Server mati"
+          ],
+          "ans": 0,
+          "right": "Kombinasi `int(...)` di dalam `try-except ValueError` + `1 <= dampak <= 10` memastikan nilai benar-benar bilangan bulat 1–10.",
+          "wrong": [
+            "",
+            "Tidak melakukan pembulatan/pemotongan.",
+            "Ditolak sebelum INSERT.",
+            "Aman dengan try-except."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 82,
+            "hl": [
+              2,
+              3,
+              5
+            ],
+            "lines": [
+              "try:",
+              "    dampak = int(damp_s)",
+              "    if not (1 <= dampak <= 10):",
+              "        return None, \"Skala dampak harus bilangan bulat 1 - 10!\"",
+              "except ValueError:",
+              "    return None, \"Skala dampak harus bilangan bulat 1 - 10!\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Keluhan & Gedung Wajib Diisi",
+          "q": "Apa tujuan pengecekan `if not pelapor or not keluhan:` dan `if gedung not in (...):` di awal `proses_input()`?",
+          "opts": [
+            "Mencegah laporan hantu masuk ke DB jika nama pelapor/detail keluhan kosong atau dropdown gedung masih '-- Pilih --'",
+            "Menghapus laporan dari gedung lain",
+            "Mengubah pelapor menjadi admin",
+            "Mewarnai tombol Tambah"
+          ],
+          "ans": 0,
+          "right": "Semua field wajib dari input teks sampai dropdown diverifikasi di server sebelum diizinkan masuk SQLite.",
+          "wrong": [
+            "",
+            "Hanya memvalidasi data baru.",
+            "Tidak mengubah identitas.",
+            "Styling diatur oleh CSS."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 78,
+            "hl": [
+              1,
+              3
+            ],
+            "lines": [
+              "if not pelapor or not keluhan:",
+              "    return None, \"Nama pelapor dan detail keluhan wajib diisi!\"",
+              "if gedung not in (\"Gedung A\", \"Gedung B\", \"Gedung C\", \"Perpustakaan\", \"Lab Terpadu\"):",
+              "    return None, \"Gedung wajib dipilih!\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Tombol 1-Klik /selesai/<int:id>",
+          "q": "Ketika petugas sarpras menekan tombol `'Sudah Diperbaiki'`, route `/selesai/<int:id>` mengubah status baris menjadi `'Sudah Diperbaiki'`. Mengapa kita wajib memanggil `conn.commit()`?",
+          "opts": [
+            "Untuk menyimpan permanen perubahan status `'Sudah Diperbaiki'` ke file `pengaduan.db` sebelum koneksi ditutup",
+            "Untuk membuat tabel baru",
+            "Untuk kembali ke form add.html",
+            "Agar CSS ikut berubah"
+          ],
+          "ans": 0,
+          "right": "Semua perintah yang memodifikasi DB (`INSERT`, `UPDATE`, `DELETE`) tidak akan tersimpan permanen ke file `.db` tanpa `conn.commit()`.",
+          "wrong": [
+            "",
+            "Tabel dibuat oleh `init_db()`.",
+            "Setelah commit langsung `redirect(url_for('index'))`.",
+            "CSS bersifat statis."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 149,
+            "hl": [
+              3,
+              4
+            ],
+            "lines": [
+              "@app.route(\"/selesai/<int:id>\")",
+              "def selesai(id):",
+              "    conn = connectdb()",
+              "    conn.execute(\"UPDATE laporan SET status = 'Sudah Diperbaiki' WHERE id = ?\", (id,))",
+              "    conn.commit(); conn.close(); return redirect(url_for(\"index\"))"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Ringkasan Laporan Belum Diperbaiki",
+          "q": "Kotak ringkasan `'Laporan Belum Diperbaiki'` memakai query `SELECT COUNT(*) FROM laporan WHERE status = 'Dilaporkan'`. Apa efek klik tombol 1-klik `/selesai/<id>` terhadap angka ini?",
+          "opts": [
+            "Angkanya langsung berkurang 1 setelah halaman me-reload ke `'/'`",
+            "Angkanya tetap sama sampai besok",
+            "Angkanya berubah jadi None",
+            "Baris laporan hilang dari tabel"
+          ],
+          "ans": 0,
+          "right": "Karena status baris berubah dari `'Dilaporkan'` ke `'Sudah Diperbaiki'`, syarat `WHERE status = 'Dilaporkan'` tidak lagi menghitung baris itu.",
+          "wrong": [
+            "",
+            "Langsung diperbarui saat redirect.",
+            "`COUNT(*)` selalu angka bulat >= 0.",
+            "Baris tetap tampil di tabel."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 103,
+            "hl": [
+              1
+            ],
+            "lines": [
+              "ringkasan = conn.execute(\"SELECT COUNT(*) FROM laporan WHERE status = 'Dilaporkan'\").fetchone()[0]"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Pencarian Pelapor atau Detail Keluhan",
+          "q": "Teknisi mencari `'Proyektor'` di kolom Search. Query `index()` akan mencari di kolom...",
+          "opts": [
+            "`pelapor` dan `keluhan` (`WHERE pelapor LIKE ? OR keluhan LIKE ?`)",
+            "`id` saja",
+            "`warna` saja",
+            "`status` saja"
+          ],
+          "ans": 0,
+          "right": "Klausa `OR keluhan LIKE ?` memungkinkan teknisi mencari kata kunci kerusakan langsung (seperti Proyektor, AC, Keran).",
+          "wrong": [
+            "",
+            "Mencari di pelapor & keluhan.",
+            "`warna` berisi kode hex.",
+            "Status dicari terpisah."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 99,
+            "hl": [
+              2
+            ],
+            "lines": [
+              "if q:",
+              "    rows = conn.execute(\"SELECT * FROM laporan WHERE pelapor LIKE ? OR keluhan LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Guard 404 di Edit",
+          "q": "Jika URL `/edit/777` dibuka saat ID 777 sudah dihapus, apa respon route `edit(id)`?",
+          "opts": [
+            "`if not row:` menutup koneksi DB dan mengembalikan `'Data tidak ditemukan', 404`",
+            "Crash Error 500 `TypeError`",
+            "Menampilkan form kosong tanpa pesan",
+            "Membuat laporan baru ID 777"
+          ],
+          "ans": 0,
+          "right": "Menjaga halaman tidak crash bila ada yang mengetik ID sembarang di address bar browser.",
+          "wrong": [
+            "",
+            "Justru menghindari Error 500.",
+            "Langsung return teks 404 sebelum render_template.",
+            "Tidak mengeksekusi INSERT."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 128,
+            "hl": [
+              3,
+              4
+            ],
+            "lines": [
+              "row = conn.execute(\"SELECT * FROM laporan WHERE id = ?\", (id,)).fetchone()",
+              "if not row:",
+              "    conn.close(); return \"Data tidak ditemukan\", 404"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Badge Warna Merah/Kuning/Hijau Tanpa Red Squiggle",
+          "q": "Mengapa pada `index.html`, pewarnaan status memakai class `.badge-red`, `.badge-yellow`, dan `.badge-green` alih-alih `style='background:{{ r.warna }}'`?",
+          "opts": [
+            "Supaya VS Code CSS linter tidak menampilkan garis merah palsu di HTML akibat sintaks Jinja `{{ }}` di dalam `style=\"\"`",
+            "Karena SQLite tidak mengenal hex warna",
+            "Agar tombol Edit ikut menjadi kuning",
+            "Karena HTML melarang atribut class"
+          ],
+          "ans": 0,
+          "right": "Memakai class CSS `.badge-red`/`.badge-yellow`/`.badge-green` membuat kode HTML 100% valid di VS Code Problems (`0 errors`)!",
+          "wrong": [
+            "",
+            "Database tetap menyimpan kode hex `#DC2626`/`#FACC15`/`#16A34A`.",
+            "Tombol Edit memakai class `.btn`.",
+            "Justru `class=` adalah cara paling bersih di HTML."
+          ],
+          "code": {
+            "file": "templates/index.html",
+            "start": 27,
+            "hl": [
+              1
+            ],
+            "lines": [
+              "<td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.hasil_atau_urgensi }}</span></td>"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Nilai Lama Saat Edit Form",
+          "q": "Saat mengedit pengaduan ID #1, bagaimana teks lama `'Keran air patah'` bisa langsung terisi di kotak input `keluhan`?",
+          "opts": [
+            "Lewat atribut Jinja2 `value=\"{{ request.form.get('keluhan', row.keluhan) }}\"` pada `<input>`",
+            "Karena browser menyimpan password",
+            "Dari query pencarian `?q=`",
+            "Dari file `style.css`"
+          ],
+          "ans": 0,
+          "right": "`request.form.get('keluhan', row.keluhan)` menampilkan isian baru jika submit POST error validasi, atau data `row.keluhan` dari DB saat GET pertama kali!",
+          "wrong": [
+            "",
+            "Berasal dari variabel `row` di Jinja2.",
+            "Tidak ada hubungannya dengan `?q=`.",
+            "CSS tidak mengisi value input."
+          ],
+          "code": {
+            "file": "templates/edit.html",
+            "start": 23,
+            "hl": [
+              1
+            ],
+            "lines": [
+              "<input type=\"text\" name=\"keluhan\" value=\"{{ request.form.get('keluhan', row.keluhan) }}\" required>"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "kantin",
+      "num": 21,
+      "badge": "KASUS #21 • FOLDER 21 (KASIR DISKON 10%)",
+      "folderHint": "PERSIAPAN UCP 3/kumpulan studi kasus latihan ucp 3/21 Kasir Penjualan Kantin Mahasiswa",
+      "title": "Kasir Penjualan Kantin Kampus",
+      "source": "Kasir Kantin Kampus",
+      "color": "#b45309",
+      "targetMin": 40,
+      "story": "Pengelola kantin mahasiswa membutuhkan sistem POS web sederhana berbasis Flask + SQLite untuk mencatat pesanan menu, menghitung total harga + diskon otomatis, menandai skala order dengan warna, dan menjumlahkan total omzet harian.",
+      "schema": "CREATE TABLE IF NOT EXISTS penjualan (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    pembeli TEXT NOT NULL,\n    menu TEXT NOT NULL,\n    jumlah INTEGER NOT NULL,\n    metode TEXT NOT NULL,\n    total INTEGER NOT NULL,\n    kategori TEXT NOT NULL,\n    warna TEXT NOT NULL\n);",
+      "reqs": [
+        "1) Nama Pembeli, 2) Menu ('Nasi Ayam Geprek'=15000, 'Soto Kampus'=12000, 'Mie Goreng Spesial'=13000, 'Paket Kopi'=18000), 3) Jumlah Porsi (1-100), 4) Bayar Hitung total = harga * jumlah (diskon 10% bila jumlah >= 5) -> (total, skala, warna):",
+        "**Aturan:** 1. total >= 150000 -> ('Order Besar (VIP)', '#DC2626')",
+        "**Aturan:** 2. total >= 50000 -> ('Order Sedang', '#FACC15')",
+        "**Aturan:** 3. else -> ('Order Reguler', '#16A34A')",
+        "- Pembeli wajib isi; menu & metode dipilih; jumlah porsi bulat 1 - 100.",
+        "- Tampilkan total omzet kantin (COALESCE SUM), Search nama/menu, Edit, & Hapus."
+      ],
+      "steps": [
+        "Tahap 1 — Buka folder `21 Kasir Penjualan Kantin Mahasiswa`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `penjualan`.",
+        "Tahap 2 — Buat fungsi logika bertingkat `def hitung_kasir(menu, qty):` yang mengembalikan tuple hasil klasifikasi & kode warna hex (`#DC2626`, `#FACC15`, `#16A34A`).",
+        "Tahap 3 — Tulis `proses_input(existing=None)` untuk validasi ketat semua input (kosong/angka/rentang/dropdown) sebelum menyentuh database.",
+        "Tahap 4 — Buat route `'/'` (tampil tabel + Search `?q=`) dan `'/add'` (`GET` & `POST` -> `INSERT` + `commit()` + `redirect`).",
+        "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, lalu uji input salah & benar di browser."
+      ],
+      "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"kasir_kantin.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS penjualan (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            pembeli TEXT NOT NULL,\n            menu TEXT NOT NULL,\n            jumlah INTEGER NOT NULL,\n            metode TEXT NOT NULL,\n            total INTEGER NOT NULL,\n            kategori TEXT NOT NULL,\n            warna TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\nHARGA_MENU = {\n    \"Nasi Ayam Geprek\": 15000,\n    \"Soto Kampus\": 12000,\n    \"Mie Goreng Spesial\": 13000,\n    \"Paket Kopi\": 18000,\n}\n\ndef hitung_kasir(menu, qty):\n    subtotal = HARGA_MENU[menu] * qty\n    if qty >= 5:\n        subtotal *= 0.9\n    total = int(round(subtotal))\n    if total >= 150000:\n        return total, \"Order Besar (VIP)\", \"#DC2626\"\n    elif total >= 50000:\n        return total, \"Order Sedang\", \"#FACC15\"\n    else:\n        return total, \"Order Reguler\", \"#16A34A\"\n\n\ndef proses_input(existing=None):\n        pembeli = request.form.get(\"pembeli\", \"\").strip()\n        menu = request.form.get(\"menu\", \"\").strip()\n        qty_s = request.form.get(\"jumlah\", \"\").strip()\n        metode = request.form.get(\"metode\", \"\").strip()\n\n        if not pembeli:\n            return None, \"Nama pembeli tidak boleh kosong!\"\n        if menu not in HARGA_MENU or metode not in (\"Tunai\", \"QRIS\", \"E-Wallet\"):\n            return None, \"Menu dan metode bayar wajib dipilih!\"\n        try:\n            jumlah = int(qty_s)\n            if not (1 <= jumlah <= 100):\n                return None, \"Jumlah porsi harus bilangan bulat 1 - 100!\"\n        except ValueError:\n            return None, \"Jumlah porsi harus bilangan bulat!\"\n\n        total, kategori, warna = hitung_kasir(menu, jumlah)\n        return (pembeli, menu, jumlah, metode, total, kategori, warna), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    if q:\n        rows = conn.execute(\"SELECT * FROM penjualan WHERE pembeli LIKE ? OR menu LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM penjualan ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COALESCE(SUM(total), 0) FROM penjualan\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO penjualan (pembeli, menu, jumlah, metode, total, kategori, warna) VALUES (?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM penjualan WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE penjualan SET pembeli = ?, menu = ?, jumlah = ?, metode = ?, total = ?, kategori = ?, warna = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM penjualan WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.pembeli }}</td><td>{{ r.menu }}</td><td>{{ r.jumlah }}</td><td>{{ r.metode }}</td><td>{{ r.total }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.kategori }}</span></td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"8\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Pembeli:</label>\n        <input type=\"text\" name=\"pembeli\" value=\"{{ form.get('pembeli', '') }}\" placeholder=\"Contoh: Dinda\" required>\n        <label>Menu Kantin:</label>\n        <select name=\"menu\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Nasi Ayam Geprek\" {% if (form.get(\"menu\")) == 'Nasi Ayam Geprek' %}selected{% endif %}>Nasi Ayam Geprek</option>\n            <option value=\"Soto Kampus\" {% if (form.get(\"menu\")) == 'Soto Kampus' %}selected{% endif %}>Soto Kampus</option>\n            <option value=\"Mie Goreng Spesial\" {% if (form.get(\"menu\")) == 'Mie Goreng Spesial' %}selected{% endif %}>Mie Goreng Spesial</option>\n            <option value=\"Paket Kopi\" {% if (form.get(\"menu\")) == 'Paket Kopi' %}selected{% endif %}>Paket Kopi</option>\n        </select>\n        <label>Jumlah Porsi (1-100):</label>\n        <input type=\"number\" name=\"jumlah\" value=\"{{ form.get('jumlah', '') }}\" min=\"1\" max=\"100\" required>\n        <label>Metode Bayar:</label>\n        <select name=\"metode\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Tunai\" {% if (form.get(\"metode\")) == 'Tunai' %}selected{% endif %}>Tunai</option>\n            <option value=\"QRIS\" {% if (form.get(\"metode\")) == 'QRIS' %}selected{% endif %}>QRIS</option>\n            <option value=\"E-Wallet\" {% if (form.get(\"metode\")) == 'E-Wallet' %}selected{% endif %}>E-Wallet</option>\n        </select>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"menu\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Nasi Ayam Geprek\" {% if (row.menu) == 'Nasi Ayam Geprek' %}selected{% endif %}>Nasi Ayam Geprek</option>\n            <option value=\"Soto Kampus\" {% if (row.menu) == 'Soto Kampus' %}selected{% endif %}>Soto Kampus</option>\n            <option value=\"Mie Goreng Spesial\" {% if (row.menu) == 'Mie Goreng Spesial' %}selected{% endif %}>Mie Goreng Spesial</option>\n            <option value=\"Paket Kopi\" {% if (row.menu) == 'Paket Kopi' %}selected{% endif %}>Paket Kopi</option>\n        </select>",
+      "quizzes": [
+        {
+          "stage": "Tahap 1 • Skema Kasir Penjualan Kantin",
+          "q": "Pada tabel `penjualan` (`kasir_kantin.db`), nilai `total` disimpan dengan tipe `INTEGER NOT NULL`. Dari mana nilai `total` berasal saat kasir menambah pesanan?",
+          "opts": [
+            "Dihitung otomatis di Python via `hitung_kasir(menu, jumlah)` menggunakan kamus `HARGA_MENU`",
+            "Dihitung di HTML oleh kasir",
+            "Dimasukkan manual lewat input form",
+            "Selalu bernilai 15000"
+          ],
+          "ans": 0,
+          "right": "Kasir hanya memilih `menu` dan `jumlah` porsi, sedangkan harga satuan (`HARGA_MENU`) + diskon + total selalu dihitung aman di backend Python.",
+          "wrong": [
+            "",
+            "HTML tidak menghitung harga.",
+            "Mencegah kasir menginput total harga sembarangan.",
+            "Tiap menu punya tarif berbeda."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 50,
+            "hl": [
+              1,
+              4
+            ],
+            "lines": [
+              "HARGA_MENU = {\"Nasi Ayam Geprek\": 15000, \"Soto Kampus\": 12000, \"Mie Goreng Spesial\": 13000, \"Paket Kopi\": 18000}",
+              "...",
+              "    jumlah INTEGER NOT NULL, metode TEXT NOT NULL, total INTEGER NOT NULL, kategori TEXT NOT NULL, warna TEXT NOT NULL"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 2 • Diskon 10% Saat Pembelian >= 5 Porsi",
+          "q": "Mahasiswa memesan `6` porsi `'Nasi Ayam Geprek'` (@ Rp 15.000). Berapa nilai `total`, `kategori`, dan `warna` dari `hitung_kasir(menu, qty)`?",
+          "opts": [
+            "`total = 81000` (diskon 10% dari 90.000), `'Order Sedang'`, `'#FACC15'`",
+            "`total = 90000`, `'Order Sedang'`, `'#FACC15'`",
+            "`total = 81000`, `'Order Reguler'`, `'#16A34A'`",
+            "`total = 150000`, `'Order Besar (VIP)'`, `'#DC2626'`"
+          ],
+          "ans": 0,
+          "right": "Karena `qty = 6 >= 5`, `subtotal = 90.000 * 0.9 = 81.000`. Lalu `81.000 >= 50.000` (< 150.000) masuk cabang `'Order Sedang'` kuning!",
+          "wrong": [
+            "",
+            "Lupa menerapkan syarat `if qty >= 5: subtotal *= 0.9`!",
+            "81.000 sudah >= 50.000.",
+            "Bukan 150.000."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 70,
+            "hl": [
+              3,
+              4,
+              8
+            ],
+            "lines": [
+              "def hitung_kasir(menu, qty):",
+              "    subtotal = HARGA_MENU[menu] * qty",
+              "    if qty >= 5:",
+              "        subtotal *= 0.9",
+              "    total = int(round(subtotal))",
+              "    if total >= 150000: return total, \"Order Besar (VIP)\", \"#DC2626\"",
+              "    elif total >= 50000: return total, \"Order Sedang\", \"#FACC15\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 2 • Mengapa Memakai int(round(subtotal)) Setelah Perkalian 0.9",
+          "q": "Apa alasan menulis `total = int(round(subtotal))` sesudah mengalikan `0.9` di Python?",
+          "opts": [
+            "Karena perkalian dengan float `0.9` mengubah hasil menjadi tipe `float` (misal `81000.0`); `round` lalu `int` menjadikannya bilangan bulat rupiah bersih tanpa koma!",
+            "Supaya harga dikali 10",
+            "Karena Python tidak bisa mengalikan float",
+            "Agar hasilnya jadi string teks"
+          ],
+          "ans": 0,
+          "right": "Di Python `int * 0.9` selalu menghasilkan `float` (dan kadang muncul pecahan `.00000001` floating-point); `int(round(...))` membungkusnya jadi integer rupiah rapi.",
+          "wrong": [
+            "",
+            "Tidak dikali 10.",
+            "Bisa mengalikan float, hasilnya float.",
+            "Hasil `int(...)` adalah integer."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 72,
+            "hl": [
+              3
+            ],
+            "lines": [
+              "if qty >= 5:",
+              "    subtotal *= 0.9",
+              "total = int(round(subtotal))"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Whitelist Menu & Metode Bayar",
+          "q": "Jika terdapat 2 dropdown (`menu` dan `metode`), mengapa validasi menulis `if menu not in HARGA_MENU or metode not in ('Tunai', 'QRIS', 'Transfer'):`?",
+          "opts": [
+            "Memastikan menu ada di kamus `HARGA_MENU` (cegah `KeyError`) SEKALIGUS memastikan metode bayar benar-benar dipilih",
+            "Supaya pembeli hanya boleh bayar Tunai",
+            "Agar diskon hilang saat pakai QRIS",
+            "Untuk menghapus menu di DB"
+          ],
+          "ans": 0,
+          "right": "Cek `menu not in HARGA_MENU` sangat penting agar lookup `HARGA_MENU[menu]` pada baris berikutnya tidak pernah crash.",
+          "wrong": [
+            "",
+            "QRIS dan Transfer juga sah.",
+            "Diskon bergantung `qty >= 5`, bukan metode bayar.",
+            "Hanya mengecek validitas pilihan."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 91,
+            "hl": [
+              1,
+              2
+            ],
+            "lines": [
+              "if menu not in HARGA_MENU or metode not in (\"Tunai\", \"QRIS\", \"Transfer\"):",
+              "    return None, \"Menu dan metode bayar wajib dipilih!\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Batas Jumlah Porsi 1-100",
+          "q": "Pembeli tidak sengaja mengetik `jumlah = '0'` atau `'250'`. Apa pesan yang dikembalikan `proses_input()`?",
+          "opts": [
+            "'Jumlah porsi harus bilangan bulat 1 - 100!' dan perintah INSERT tidak dijalankan",
+            "Disimpan dengan total = 0",
+            "Otomatis diubah jadi 1 porsi",
+            "Error 404 Not Found"
+          ],
+          "ans": 0,
+          "right": "Validasi `1 <= qty <= 100` menghentikan pemesanan tidak masuk akal di level server.",
+          "wrong": [
+            "",
+            "Tidak tersimpan sama sekali.",
+            "User diminta mengisi ulang jumlah porsi.",
+            "Route `/add` tetap ada (bukan 404)."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 94,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "qty = int(qty_s)",
+              "if not (1 <= qty <= 100):",
+              "    return None, \"Jumlah porsi harus bilangan bulat 1 - 100!\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Ringkasan Total Omzet Kantin (COALESCE SUM)",
+          "q": "Pada kotak ringkasan atas di halaman `'/'`, query `SELECT COALESCE(SUM(total), 0) FROM penjualan` menghasilkan...",
+          "opts": [
+            "Total seluruh uang penjualan kantin dalam rupiah (dan `0` jika belum ada penjualan)",
+            "Jumlah porsi terjual",
+            "Banyaknya transaksi Order Besar",
+            "Harga menu termahal"
+          ],
+          "ans": 0,
+          "right": "`SUM(total)` menjumlahkan kolom `total` seluruh baris transaksi kantin.",
+          "wrong": [
+            "",
+            "Jumlah porsi adalah `SUM(jumlah)`.",
+            "Order Besar adalah `COUNT(*) WHERE ...`.",
+            "Menu termahal adalah `MAX(total)`."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 113,
+            "hl": [
+              1
+            ],
+            "lines": [
+              "ringkasan = conn.execute(\"SELECT COALESCE(SUM(total), 0) FROM penjualan\").fetchone()[0]"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Mencari Nama Pembeli atau Menu",
+          "q": "Di kasir kantin, ketik `'Soto'` pada bar Search dan `'Soto Kampus'` tampil semua. Query SQL apa yang bekerja di balik layar?",
+          "opts": [
+            "SELECT * FROM penjualan WHERE pembeli LIKE ? OR menu LIKE ? ORDER BY id DESC",
+            "SELECT * FROM penjualan WHERE metode = ?",
+            "SELECT COUNT(*) FROM penjualan",
+            "UPDATE penjualan SET menu = ?"
+          ],
+          "ans": 0,
+          "right": "Mencocokkan `%Soto%` terhadap kolom `pembeli` maupun `menu` pakai operator `LIKE`.",
+          "wrong": [
+            "",
+            "Bukan filter metode bayar.",
+            "Itu ringkasan.",
+            "Search hanya membaca (SELECT)."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 109,
+            "hl": [
+              2
+            ],
+            "lines": [
+              "if q:",
+              "    rows = conn.execute(\"SELECT * FROM penjualan WHERE pembeli LIKE ? OR menu LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Edit Porsi Menghitung Ulang Diskon & Total",
+          "q": "Jika transaksi `4` porsi Paket Kopi (`72.000`, tanpa diskon) di-edit di `/edit/1` menjadi `5` porsi (`90.000 * 0.9 = 81.000`), apa yang otomatis berubah?",
+          "opts": [
+            "Kolom `total` ter-update menjadi `81000` (karena `qty >= 5` sekarang True!) melalui `proses_input()` di route `/edit/<id>`",
+            "Total tetap 90000 tanpa diskon",
+            "Harus hapus transaksi lalu buat baru",
+            "HTML melarang edit jumlah porsi"
+          ],
+          "ans": 0,
+          "right": "Memanggil `proses_input()` di `/edit` membuat diskon 10% otomatis aktif saat jumlah porsi naik menjadi >= 5, dan langsung mati jika turun < 5!",
+          "wrong": [
+            "",
+            "Diskon langsung terhitung otomatis.",
+            "Langsung ter-update via `UPDATE penjualan SET ...`.",
+            "Input jumlah bisa di-edit bebas 1-100."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 145,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "data, error = proses_input(existing=row)",
+              "conn.execute(\"UPDATE penjualan SET pembeli=?, menu=?, jumlah=?, metode=?, total=?, kategori=?, warna=? WHERE id=?\", (*data, id))"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Menambah Menu Baru Saat Ujian",
+          "q": "Saat penguji meminta: *'Tambahkan menu Es Teh Manis seharga Rp 5.000!'*, di file mana saja kamu harus menambahkannya?",
+          "opts": [
+            "Tambahkan `'Es Teh Manis': 5000` ke dictionary `HARGA_MENU` di `app.py`, lalu tambahkan `<option value='Es Teh Manis'>` di `add.html` dan `edit.html`!",
+            "Cukup di `add.html` saja",
+            "Cukup di `style.css`",
+            "Hapus file `app.py`"
+          ],
+          "ans": 0,
+          "right": "Karena validasi menu mengecek `if menu not in HARGA_MENU`, menambahkan ke `HARGA_MENU` otomatis membuka akses validasi SEKALIGUS mendaftarkan harganya!",
+          "wrong": [
+            "",
+            "Kalau hanya di HTML, Python akan menolaknya saat dicek `not in HARGA_MENU`.",
+            "`style.css` cuma untuk gaya.",
+            "Tetap edit `app.py` & templates."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 63,
+            "hl": [
+              1,
+              5
+            ],
+            "lines": [
+              "HARGA_MENU = {",
+              "    \"Nasi Ayam Geprek\": 15000,",
+              "    \"Soto Kampus\": 12000,",
+              "    \"Mie Goreng Spesial\": 13000,",
+              "    \"Paket Kopi\": 18000,",
+              "}"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Mengapa Order Besar Berwarna Merah (#DC2626)",
+          "q": "Pada `hitung_kasir()`, transaksi >= Rp 150.000 memakai `'#DC2626'` (`.badge-red`) sebagai penanda visual. Di HTML, kode warna hex di kolom `warna` dibandingkan dengan Jinja2 pada file...",
+          "opts": [
+            "`templates/index.html` untuk memilih class `.badge-red`, `.badge-yellow`, atau `.badge-green`",
+            "`templates/add.html` saja",
+            "`static/style.css` memakai `{% if %}`",
+            "`init_db()`"
+          ],
+          "ans": 0,
+          "right": "File `.css` tidak membaca Jinja2 `{% if %}`; logika penentu class `.badge-*` ditulis di `templates/index.html`.",
+          "wrong": [
+            "",
+            "`add.html` hanya form tambah.",
+            "File CSS statis murni CSS tanpa Jinja2.",
+            "`init_db()` hanya bikin tabel."
+          ],
+          "code": {
+            "file": "templates/index.html",
+            "start": 27,
+            "hl": [
+              1
+            ],
+            "lines": [
+              "<td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.kategori }}</span></td>"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "absensi",
+      "num": 22,
+      "badge": "KASUS #22 • FOLDER 22 (SP TELAT & FILTER)",
+      "folderHint": "PERSIAPAN UCP 3/kumpulan studi kasus latihan ucp 3/22 Absensi dan Kedisiplinan Karyawan",
+      "title": "Absensi & Kedisiplinan Karyawan",
+      "source": "Absensi & Kedisiplinan",
+      "color": "#be123c",
+      "targetMin": 35,
+      "story": "Bagian SDM ingin mencatat kehadiran karyawan harian berdasarkan jumlah menit keterlambatan untuk mengklasifikasikan kategori sanksi secara bertingkat warna, serta memudahkan HR memfilter pegawai yang sering terlambat berat.",
+      "schema": "CREATE TABLE IF NOT EXISTS kehadiran (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    nama TEXT NOT NULL,\n    divisi TEXT NOT NULL,\n    tanggal TEXT NOT NULL,\n    menit_telat INTEGER NOT NULL,\n    status_hadir TEXT NOT NULL,\n    warna TEXT NOT NULL\n);",
+      "reqs": [
+        "1) Nama Karyawan (text tanpa angka), 2) Divisi (dropdown),",
+        "3) Tanggal Hadir (<input type='date'>), 4) Menit Terlambat (0 - 300) Rancang evaluasi_disiplin(menit) -> (status_hadir, warna):",
+        "**Aturan:** 1. menit >= 30 -> ('Terlambat Berat (SP)', '#DC2626')",
+        "**Aturan:** 2. 10 <= menit <= 29 -> ('Terlambat Ringan', '#FACC15')",
+        "**Aturan:** 3. else -> ('Tepat Waktu', '#16A34A')",
+        "- Nama wajib isi tanpa angka; divisi dipilih; tanggal diisi; menit bulat 0-300.",
+        "- Sediakan tombol filter status (?filter=...), Search nama (?q=...), Edit, Hapus."
+      ],
+      "steps": [
+        "Tahap 1 — Buka folder `22 Absensi dan Kedisiplinan Karyawan`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `kehadiran`.",
+        "Tahap 2 — Buat fungsi logika bertingkat `def evaluasi_disiplin(menit):` yang mengembalikan tuple hasil klasifikasi & kode warna hex (`#DC2626`, `#FACC15`, `#16A34A`).",
+        "Tahap 3 — Tulis `proses_input(existing=None)` untuk validasi ketat semua input (kosong/angka/rentang/dropdown) sebelum menyentuh database.",
+        "Tahap 4 — Buat route `'/'` (tampil tabel + Search `?q=` + Filter `?filter=`) dan `'/add'` (`GET` & `POST` -> `INSERT` + `commit()` + `redirect`).",
+        "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, lalu uji input salah & benar di browser."
+      ],
+      "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"absensi.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS kehadiran (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            nama TEXT NOT NULL,\n            divisi TEXT NOT NULL,\n            tanggal TEXT NOT NULL,\n            menit_telat INTEGER NOT NULL,\n            status_hadir TEXT NOT NULL,\n            warna TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef evaluasi_disiplin(menit):\n    if menit >= 30:\n        return \"Terlambat Berat (SP)\", \"#DC2626\"\n    elif 10 <= menit <= 29:\n        return \"Terlambat Ringan\", \"#FACC15\"\n    else:\n        return \"Tepat Waktu\", \"#16A34A\"\n\n\ndef proses_input(existing=None):\n        nama = request.form.get(\"nama\", \"\").strip()\n        divisi = request.form.get(\"divisi\", \"\").strip()\n        tanggal = request.form.get(\"tanggal\", \"\").strip()\n        mnt_s = request.form.get(\"menit_telat\", \"\").strip()\n\n        if not nama or any(c.isdigit() for c in nama) or not tanggal:\n            return None, \"Nama (tanpa angka) dan tanggal wajib diisi!\"\n        if divisi not in (\"IT Support\", \"Akademik\", \"Keuangan\", \"Kebersihan\"):\n            return None, \"Divisi wajib dipilih!\"\n        try:\n            menit_telat = int(mnt_s)\n            if not (0 <= menit_telat <= 300):\n                return None, \"Menit terlambat harus bilangan bulat 0 - 300!\"\n        except ValueError:\n            return None, \"Menit terlambat harus bilangan bulat!\"\n\n        status_hadir, warna = evaluasi_disiplin(menit_telat)\n        return (nama, divisi, tanggal, menit_telat, status_hadir, warna), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    flt = request.args.get(\"filter\", \"\").strip()\n    if flt in ('Terlambat Berat (SP)', 'Terlambat Ringan', 'Tepat Waktu'):\n        rows = conn.execute(\"SELECT * FROM kehadiran WHERE status_hadir = ? ORDER BY id DESC\", (flt,)).fetchall()\n    elif q:\n        rows = conn.execute(\"SELECT * FROM kehadiran WHERE nama LIKE ? OR divisi LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM kehadiran ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COUNT(*) FROM kehadiran WHERE status_hadir = 'Terlambat Berat (SP)'\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan, flt=flt)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO kehadiran (nama, divisi, tanggal, menit_telat, status_hadir, warna) VALUES (?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM kehadiran WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE kehadiran SET nama = ?, divisi = ?, tanggal = ?, menit_telat = ?, status_hadir = ?, warna = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM kehadiran WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.nama }}</td><td>{{ r.divisi }}</td><td>{{ r.tanggal }}</td><td>{{ r.menit_telat }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.status_hadir }}</span></td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"7\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Karyawan:</label>\n        <input type=\"text\" name=\"nama\" value=\"{{ form.get('nama', '') }}\" placeholder=\"Tanpa angka\" required>\n        <label>Divisi:</label>\n        <select name=\"divisi\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"IT Support\" {% if (form.get(\"divisi\")) == 'IT Support' %}selected{% endif %}>IT Support</option>\n            <option value=\"Akademik\" {% if (form.get(\"divisi\")) == 'Akademik' %}selected{% endif %}>Akademik</option>\n            <option value=\"Keuangan\" {% if (form.get(\"divisi\")) == 'Keuangan' %}selected{% endif %}>Keuangan</option>\n            <option value=\"Kebersihan\" {% if (form.get(\"divisi\")) == 'Kebersihan' %}selected{% endif %}>Kebersihan</option>\n        </select>\n        <label>Tanggal Hadir:</label>\n        <input type=\"date\" name=\"tanggal\" value=\"{{ form.get('tanggal', '') }}\" required>\n        <label>Menit Telat (0-300):</label>\n        <input type=\"number\" name=\"menit_telat\" value=\"{{ form.get('menit_telat', '') }}\" min=\"0\" max=\"300\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"divisi\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"IT Support\" {% if (row.divisi) == 'IT Support' %}selected{% endif %}>IT Support</option>\n            <option value=\"Akademik\" {% if (row.divisi) == 'Akademik' %}selected{% endif %}>Akademik</option>\n            <option value=\"Keuangan\" {% if (row.divisi) == 'Keuangan' %}selected{% endif %}>Keuangan</option>\n            <option value=\"Kebersihan\" {% if (row.divisi) == 'Kebersihan' %}selected{% endif %}>Kebersihan</option>\n        </select>",
+      "quizzes": [
+        {
+          "stage": "Tahap 1 • Skema Absensi Karyawan",
+          "q": "Pada kasus Absensi Karyawan (`absensi.db`), kolom `menit_telat` memakai tipe `INTEGER NOT NULL` dan `tanggal` memakai `TEXT NOT NULL`. Mengapa tanggal di SQLite umumnya disimpan sebagai `TEXT`?",
+          "opts": [
+            "Karena input `<input type='date'>` HTML mengirim format standar string ISO `'2026-12-30'` yang ringan disimpan & mudah ditampilkan sebagai `TEXT` di SQLite",
+            "Karena SQLite tidak mendukung huruf sama sekali",
+            "Supaya `menit_telat` jadi teks",
+            "Karena tanggal wajib berupa integer 1-30"
+          ],
+          "ans": 0,
+          "right": "SQLite tidak memiliki tipe `DATE` khusus; format string `'YYYY-MM-DD'` disimpan bersih di kolom `TEXT`.",
+          "wrong": [
+            "",
+            "SQLite mendukung TEXT dan INTEGER.",
+            "`menit_telat` tetap INTEGER.",
+            "Format tanggal lengkap `YYYY-MM-DD` memakai `-`."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 46,
+            "hl": [
+              3,
+              4
+            ],
+            "lines": [
+              "CREATE TABLE IF NOT EXISTS kehadiran (",
+              "    id INTEGER PRIMARY KEY AUTOINCREMENT, nama TEXT NOT NULL,",
+              "    divisi TEXT NOT NULL, tanggal TEXT NOT NULL, menit_telat INTEGER NOT NULL,",
+              "    status_hadir TEXT NOT NULL, warna TEXT NOT NULL )"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 2 • Aturan Disiplin Karyawan",
+          "q": "Karyawan hadir terlambat tepat `10` menit (`menit = 10`). Nilai kembalian `evaluasi_disiplin(10)` adalah...",
+          "opts": [
+            "('Terlambat Ringan', '#FACC15')",
+            "('Tepat Waktu', '#16A34A')",
+            "('Terlambat Berat (SP)', '#DC2626')",
+            "Ditolak validasi"
+          ],
+          "ans": 0,
+          "right": "Kondisi `elif 10 <= menit <= 29:` bernilai True pada batas bawah inklusif `10` -> kuning `'Terlambat Ringan'`!",
+          "wrong": [
+            "",
+            "< 10 menit (0..9) baru Tepat Waktu.",
+            ">= 30 menit baru Terlambat Berat (SP).",
+            "10 masuk rentang 0-300."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 62,
+            "hl": [
+              3
+            ],
+            "lines": [
+              "def evaluasi_disiplin(menit):",
+              "    if menit >= 30: return \"Terlambat Berat (SP)\", \"#DC2626\"",
+              "    elif 10 <= menit <= 29: return \"Terlambat Ringan\", \"#FACC15\"",
+              "    return \"Tepat Waktu\", \"#16A34A\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 2 • Kehadiran Tepat Waktu (0 Menit Telat)",
+          "q": "Karyawan datang sebelum jam masuk sehingga mencatat `menit_telat = 0`. Apakah cabang `if-elif-else` menanganinya?",
+          "opts": [
+            "Masuk cabang `else` mengembalikan `('Tepat Waktu', '#16A34A')` setelah lolos validasi `0 <= menit <= 300`",
+            "Gagal validasi karena 0 dianggap kosong",
+            "Masuk cabang kuning",
+            "Error ValueError"
+          ],
+          "ans": 0,
+          "right": "Karena validasi mengecek `except ValueError:` (bukan `if not menit:` — angka 0 falsy!), integer `0` tetap diproses aman hingga cabang `else`!",
+          "wrong": [
+            "",
+            "Perbedaan penting: string `'0'` non-kosong dan `int('0') == 0` lolos `0 <= menit <= 300`.",
+            "10 <= 0 False.",
+            "`int('0')` tidak memicu ValueError."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 82,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "menit = int(m_s)",
+              "if not (0 <= menit <= 300):",
+              "    return None, \"Menit terlambat harus bilangan bulat 0 - 300!\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Validasi Nama Karyawan Tanpa Angka",
+          "q": "HRD salah mengetik nama `'Andi88'`. Baris kode mana yang langsung memblokir input sebelum disimpan ke `absensi.db`?",
+          "opts": [
+            "`if not nama or any(c.isdigit() for c in nama) or not tgl:`",
+            "`if divisi not in (...):`",
+            "`conn.commit()`",
+            "`ORDER BY id DESC`"
+          ],
+          "ans": 0,
+          "right": "`any(c.isdigit() for c in nama)` mengembalikan True begitu menemukan angka `'8'` di `'Andi88'`.",
+          "wrong": [
+            "",
+            "Itu cek dropdown divisi.",
+            "Hanya mengunci transaksi yang sudah valid.",
+            "Hanya mengurutkan baris SELECT."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 77,
+            "hl": [
+              1,
+              2
+            ],
+            "lines": [
+              "if not nama or any(c.isdigit() for c in nama) or not tgl:",
+              "    return None, \"Nama (tanpa angka) dan tanggal wajib diisi!\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Filter Status Kedisiplinan",
+          "q": "Manajer ingin melihat daftar semua karyawan yang terkena SP (`/?filter=Terlambat+Berat+(SP)`). Query mana yang dijalankan `index()`?",
+          "opts": [
+            "SELECT * FROM kehadiran WHERE status_hadir = ? ORDER BY id DESC",
+            "SELECT * FROM kehadiran WHERE nama LIKE ? OR divisi LIKE ?",
+            "SELECT COUNT(*) FROM kehadiran",
+            "DELETE FROM kehadiran WHERE status_hadir = ?"
+          ],
+          "ans": 0,
+          "right": "Parameter `filter` dicocokkan ke daftar status kedisiplinan lalu difilter menggunakan `WHERE status_hadir = ?`.",
+          "wrong": [
+            "",
+            "Itu query untuk pencarian teks `?q=`.",
+            "Itu untuk angka banner ringkasan.",
+            "Filter cuma membaca tabel."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 98,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "if flt in ('Terlambat Berat (SP)', 'Terlambat Ringan', 'Tepat Waktu'):",
+              "    rows = conn.execute(\"SELECT * FROM kehadiran WHERE status_hadir = ? ORDER BY id DESC\", (flt,)).fetchall()"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Pencarian Nama atau Divisi",
+          "q": "Jika HRD mengetik `'IT'` pada bar Search, mengapa seluruh catatan absensi divisi IT tampil?",
+          "opts": [
+            "Karena query pencarian mencari di kolom `nama` dan `divisi`: `WHERE nama LIKE ? OR divisi LIKE ?`",
+            "Karena `divisi` adalah filter tombol",
+            "Karena `ORDER BY` mengurutkan divisi",
+            "Karena semua karyawan bernama IT"
+          ],
+          "ans": 0,
+          "right": "Satu input pencarian `?q=` sekaligus mengecek nama karyawan maupun nama divisinya.",
+          "wrong": [
+            "",
+            "Tombol filter memfilter `status_hadir`.",
+            "Urutan berdasarkan `id DESC`.",
+            "Bisa cocok ke kolom `divisi` berkat `OR divisi LIKE ?`."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 100,
+            "hl": [
+              2
+            ],
+            "lines": [
+              "elif q:",
+              "    rows = conn.execute(\"SELECT * FROM kehadiran WHERE nama LIKE ? OR divisi LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Ringkasan Total Terlambat Berat (SP)",
+          "q": "Apa fungsi baris `ringkasan = conn.execute(\"SELECT COUNT(*) FROM kehadiran WHERE status_hadir = 'Terlambat Berat (SP)'\").fetchone()[0]`?",
+          "opts": [
+            "Menghitung berapa kali kejadian keterlambatan berat (>= 30 menit) untuk ditampilkan di bagian ringkasan atas",
+            "Menjumlahkan total menit telat",
+            "Mengubah status menjadi SP otomatis",
+            "Menghapus karyawan yang terkena SP"
+          ],
+          "ans": 0,
+          "right": "Menampilkan statistik jumlah kasus pelanggaran berat langsung di atas tabel.",
+          "wrong": [
+            "",
+            "Total menit itu `SUM(menit_telat)`.",
+            "SELECT hanya membaca.",
+            "Tidak menghapus baris."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 104,
+            "hl": [
+              1
+            ],
+            "lines": [
+              "ringkasan = conn.execute(\"SELECT COUNT(*) FROM kehadiran WHERE status_hadir = 'Terlambat Berat (SP)'\").fetchone()[0]"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Edit Koreksi Menit Terlambat",
+          "q": "Karena mesin fingerprint sempat error, menit terlambat seorang staf dikoreksi di `/edit/1` dari `35` menit jadi `5` menit. Apa yang terjadi sesudah klik Simpan?",
+          "opts": [
+            "`proses_input()` menghitung ulang `evaluasi_disiplin(5)` -> status berubah dari merah `'Terlambat Berat (SP)'` menjadi hijau `'Tepat Waktu'` via `UPDATE`",
+            "Hanya angkanya yang berubah, warna tetap merah",
+            "Membuat baris duplikat baru",
+            "Error karena status SP tidak boleh di-edit"
+          ],
+          "ans": 0,
+          "right": "Karena kolom `status_hadir` dan `warna` ikut di-update saat `POST /edit/<id>`, perubahan menit otomatis menghapus label SP!",
+          "wrong": [
+            "",
+            "Status dan warna ikut dihitung ulang & disimpan.",
+            "`UPDATE` mengubah baris ID tersebut.",
+            "Semua kolom input bisa di-edit."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 138,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "data, error = proses_input(existing=row)",
+              "conn.execute(\"UPDATE kehadiran SET nama=?, divisi=?, tanggal=?, menit_telat=?, status_hadir=?, warna=? WHERE id=?\", (*data, id))"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Penanganan Input Desimal pada Menit Telat",
+          "q": "User mengetik `menit_telat = '15.5'`. Mengapa program menolak dengan pesan `'Menit terlambat harus bilangan bulat!'`?",
+          "opts": [
+            "Karena `int('15.5')` gagal di Python dan langsung ditangkap oleh blok `except ValueError:`",
+            "Karena 15.5 > 300",
+            "Karena SQLite menolak titik",
+            "Karena ada `.replace(',', '.')`"
+          ],
+          "ans": 0,
+          "right": "Di Python, fungsi `int()` tidak mengonversi string berisi titik desimal — langsung memicu `ValueError`.",
+          "wrong": [
+            "",
+            "15.5 bukan ditolak oleh batas 300, melainkan oleh `int()`.",
+            "Kegagalan terjadi saat parsing `int()` di Python.",
+            "Kolom menit_telat sengaja memakai `int()`, bukan `float()`."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 81,
+            "hl": [
+              1,
+              4,
+              5
+            ],
+            "lines": [
+              "try:",
+              "    menit = int(m_s)",
+              "    if not (0 <= menit <= 300): ...",
+              "except ValueError:",
+              "    return None, \"Menit terlambat harus bilangan bulat!\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Mempertahankan Tanggal Lama di edit.html",
+          "q": "Pada `templates/edit.html`, input bertipe `<input type='date'>` tetap menampilkan tanggal sebelumnya saat dibuka karena...",
+          "opts": [
+            "Atribut `value=\"{{ request.form.get('tanggal', row.tanggal) }}\"` mencetak string `'YYYY-MM-DD'` ke elemen input date",
+            "SQLite otomatis mengisi calendar browser",
+            "Dari CSS `style.css`",
+            "Karena `required` diisi oleh Flask"
+          ],
+          "ans": 0,
+          "right": "Format string `YYYY-MM-DD` dari kolom `TEXT` SQLite langsung dikenali oleh `<input type='date'>` HTML5 saat ditempel di `value=`.",
+          "wrong": [
+            "",
+            "Harus dikirim lewat `value=` di Jinja2.",
+            "CSS tidak mengisi tanggal.",
+            "`required` hanya mewajibkan isi form."
+          ],
+          "code": {
+            "file": "templates/edit.html",
+            "start": 22,
+            "hl": [
+              1
+            ],
+            "lines": [
+              "<input type=\"date\" name=\"tanggal\" value=\"{{ request.form.get('tanggal', row.tanggal) }}\" required>"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cuaca",
+      "num": 23,
+      "badge": "KASUS #23 • FOLDER 23 (IOT AQI & FILTER)",
+      "folderHint": "PERSIAPAN UCP 3/kumpulan studi kasus latihan ucp 3/23 Deteksi Cuaca dan Kualitas Udara IoT",
+      "title": "Monitoring Kualitas Udara IoT (AQI)",
+      "source": "Monitoring Kualitas Udara",
+      "color": "#0d9488",
+      "targetMin": 35,
+      "story": "Pengembangan modul IoT Raspberry Pi: mencatat hasil bacaan sensor kualitas udara (Air Quality Index / AQI) dan kecepatan angin di titik lingkungan kampus, menilai status kesehatan udara bertingkat warna, dan memfilter per area sensor.",
+      "schema": "CREATE TABLE IF NOT EXISTS udara_iot (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    node_sensor TEXT NOT NULL,\n    area TEXT NOT NULL,\n    aqi INTEGER NOT NULL,\n    angin REAL NOT NULL,\n    status_udara TEXT NOT NULL,\n    warna TEXT NOT NULL\n);",
+      "reqs": [
+        "1) Kode Node Sensor, 2) Area Kampus (dropdown),",
+        "3) Skor AQI (0 - 500 bulat), 4) Kecepatan Angin km/jam (0 - 150 desimal) Rancang evaluasi_aqi(aqi, angin) -> (status_udara, warna):",
+        "**Aturan:** 1. aqi >= 151 -> ('Tidak Sehat (Bahaya)', '#DC2626')",
+        "**Aturan:** 2. 51 <= aqi <= 150 -> ('Sedang (Sensitif)', '#FACC15')",
+        "**Aturan:** 3. else -> ('Udara Baik / Sehat', '#16A34A')",
+        "- Node sensor tidak kosong; area dipilih; AQI bulat 0-500; angin float 0-150.",
+        "- Sediakan tombol filter area (?filter=...), Search node (?q=...), Edit, Hapus."
+      ],
+      "steps": [
+        "Tahap 1 — Buka folder `23 Deteksi Cuaca dan Kualitas Udara IoT`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `udara_iot`.",
+        "Tahap 2 — Buat fungsi logika bertingkat `def evaluasi_aqi(aqi, angin):` yang mengembalikan tuple hasil klasifikasi & kode warna hex (`#DC2626`, `#FACC15`, `#16A34A`).",
+        "Tahap 3 — Tulis `proses_input(existing=None)` untuk validasi ketat semua input (kosong/angka/rentang/dropdown) sebelum menyentuh database.",
+        "Tahap 4 — Buat route `'/'` (tampil tabel + Search `?q=` + Filter `?filter=`) dan `'/add'` (`GET` & `POST` -> `INSERT` + `commit()` + `redirect`).",
+        "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, lalu uji input salah & benar di browser."
+      ],
+      "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"kualitas_udara.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS udara_iot (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            node_sensor TEXT NOT NULL,\n            area TEXT NOT NULL,\n            aqi INTEGER NOT NULL,\n            angin REAL NOT NULL,\n            status_udara TEXT NOT NULL,\n            warna TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef evaluasi_aqi(aqi, angin):\n    if aqi >= 151:\n        return \"Tidak Sehat (Bahaya)\", \"#DC2626\"\n    elif 51 <= aqi <= 150:\n        return \"Sedang (Sensitif)\", \"#FACC15\"\n    else:\n        return \"Udara Baik / Sehat\", \"#16A34A\"\n\n\ndef proses_input(existing=None):\n        node_sensor = request.form.get(\"node_sensor\", \"\").strip().upper()\n        area = request.form.get(\"area\", \"\").strip()\n        aqi_s = request.form.get(\"aqi\", \"\").strip()\n        ang_s = request.form.get(\"angin\", \"\").strip().replace(\",\", \".\")\n\n        if not node_sensor:\n            return None, \"Kode sensor node wajib diisi!\"\n        if area not in (\"Gerbang Depan\", \"Parkiran Motor\", \"Taman Kampus\", \"Area Bengkel\"):\n            return None, \"Area kampus wajib dipilih!\"\n        try:\n            aqi = int(aqi_s); angin = float(ang_s)\n            if not (0 <= aqi <= 500) or not (0 <= angin <= 150):\n                return None, \"AQI (0-500) dan Kecepatan angin (0-150) harus valid!\"\n        except ValueError:\n            return None, \"AQI dan Kecepatan angin harus angka valid!\"\n\n        status_udara, warna = evaluasi_aqi(aqi, angin)\n        return (node_sensor, area, aqi, angin, status_udara, warna), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    flt = request.args.get(\"filter\", \"\").strip()\n    if flt in ('Gerbang Depan', 'Parkiran Motor', 'Taman Kampus', 'Area Bengkel'):\n        rows = conn.execute(\"SELECT * FROM udara_iot WHERE area = ? ORDER BY id DESC\", (flt,)).fetchall()\n    elif q:\n        rows = conn.execute(\"SELECT * FROM udara_iot WHERE node_sensor LIKE ? OR area LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM udara_iot ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COUNT(*) FROM udara_iot WHERE status_udara = 'Tidak Sehat (Bahaya)'\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan, flt=flt)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO udara_iot (node_sensor, area, aqi, angin, status_udara, warna) VALUES (?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM udara_iot WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE udara_iot SET node_sensor = ?, area = ?, aqi = ?, angin = ?, status_udara = ?, warna = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM udara_iot WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.node_sensor }}</td><td>{{ r.area }}</td><td>{{ r.aqi }}</td><td>{{ r.angin }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.status_udara }}</span></td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"7\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Kode Sensor Node:</label>\n        <input type=\"text\" name=\"node_sensor\" value=\"{{ form.get('node_sensor', '') }}\" placeholder=\"Contoh: NODE-01\" required>\n        <label>Area Kampus:</label>\n        <select name=\"area\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Gerbang Depan\" {% if (form.get(\"area\")) == 'Gerbang Depan' %}selected{% endif %}>Gerbang Depan</option>\n            <option value=\"Parkiran Motor\" {% if (form.get(\"area\")) == 'Parkiran Motor' %}selected{% endif %}>Parkiran Motor</option>\n            <option value=\"Taman Kampus\" {% if (form.get(\"area\")) == 'Taman Kampus' %}selected{% endif %}>Taman Kampus</option>\n            <option value=\"Area Bengkel\" {% if (form.get(\"area\")) == 'Area Bengkel' %}selected{% endif %}>Area Bengkel</option>\n        </select>\n        <label>Skor AQI (0-500):</label>\n        <input type=\"number\" name=\"aqi\" value=\"{{ form.get('aqi', '') }}\" min=\"0\" max=\"500\" required>\n        <label>Kecepatan Angin (0-150):</label>\n        <input type=\"text\" name=\"angin\" value=\"{{ form.get('angin', '') }}\" placeholder=\"Contoh: 12.5\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"area\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Gerbang Depan\" {% if (row.area) == 'Gerbang Depan' %}selected{% endif %}>Gerbang Depan</option>\n            <option value=\"Parkiran Motor\" {% if (row.area) == 'Parkiran Motor' %}selected{% endif %}>Parkiran Motor</option>\n            <option value=\"Taman Kampus\" {% if (row.area) == 'Taman Kampus' %}selected{% endif %}>Taman Kampus</option>\n            <option value=\"Area Bengkel\" {% if (row.area) == 'Area Bengkel' %}selected{% endif %}>Area Bengkel</option>\n        </select>",
+      "quizzes": [
+        {
+          "stage": "Tahap 1 • Skema Stasiun Udara IoT",
+          "q": "Pada tabel `udara_iot` (`kualitas_udara.db`), kolom `aqi` memakai `INTEGER` sedangkan `angin` memakai `REAL`. Apa alasannya?",
+          "opts": [
+            "Skor indeks AQI selalu bilangan bulat `0-500`, sedangkan kecepatan angin (km/jam) bisa berupa pecahan desimal misal `12.4`",
+            "Agar angin bisa diisi huruf",
+            "Karena AQI maksimal 10",
+            "Supaya SQLite tidak butuh primary key"
+          ],
+          "ans": 0,
+          "right": "Memilih `INTEGER` untuk nilai cacahan/indeks bulat dan `REAL` untuk pengukuran fisik kontinu adalah praktik desain skema SQLite yang tepat.",
+          "wrong": [
+            "",
+            "Angin wajib angka float valid.",
+            "AQI maksimal 500.",
+            "Primary key `id` tetap wajib."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 46,
+            "hl": [
+              3,
+              4
+            ],
+            "lines": [
+              "CREATE TABLE IF NOT EXISTS udara_iot (",
+              "    id INTEGER PRIMARY KEY AUTOINCREMENT, node_sensor TEXT NOT NULL,",
+              "    area TEXT NOT NULL, aqi INTEGER NOT NULL, angin REAL NOT NULL,",
+              "    status_udara TEXT NOT NULL, warna TEXT NOT NULL )"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 2 • Klasifikasi AQI Sederhana 3 Tingkat",
+          "q": "Jika sensor di `Parkiran Motor` membaca `aqi = 125` dan `angin = 8.5`, apa kembalian `evaluasi_aqi(125, 8.5)`?",
+          "opts": [
+            "('Sedang (Sensitif)', '#FACC15')",
+            "('Tidak Sehat (Bahaya)', '#DC2626')",
+            "('Udara Baik / Sehat', '#16A34A')",
+            "Ditolak validasi"
+          ],
+          "ans": 0,
+          "right": "Cabang 1 (`aqi >= 151`) False. Turun ke cabang 2 `elif 51 <= aqi <= 150:` (True karena `125` di rentang 51-150) -> `'Sedang (Sensitif)'` kuning!",
+          "wrong": [
+            "",
+            ">= 151 baru Tidak Sehat.",
+            "0-50 baru Udara Baik / Sehat.",
+            "Angka 125 dan 8.5 valid."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 62,
+            "hl": [
+              3
+            ],
+            "lines": [
+              "def evaluasi_aqi(aqi, angin):",
+              "    if aqi >= 151: return \"Tidak Sehat (Bahaya)\", \"#DC2626\"",
+              "    elif 51 <= aqi <= 150: return \"Sedang (Sensitif)\", \"#FACC15\"",
+              "    return \"Udara Baik / Sehat\", \"#16A34A\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Validasi Batas AQI & Angin + Koma Desimal",
+          "q": "Jika petugas mengetik `angin = '14,2'` dan `aqi = '501'`, mengapa penyimpanan gagal?",
+          "opts": [
+            "`angin` berhasil dikonversi jadi `14.2` (berkat `.replace(',', '.')`), tetapi `aqi = 501` melebihi batas `0 <= aqi <= 500`!",
+            "Keduanya gagal di `ValueError`",
+            "`14,2` menyebabkan `angin` gagal dulu",
+            "Disimpan karena anginnya valid"
+          ],
+          "ans": 0,
+          "right": "Setiap input angka diperiksa bersama-sama batas fisiknya (`0-500` untuk AQI, `0-150` untuk kecepatan angin) — jika satu salah, INSERT dibatalkan!",
+          "wrong": [
+            "",
+            "501 valid `int()` tapi gagal di pengecekan rentang.",
+            "`.replace(',', '.')` menyelamatkan `14,2`.",
+            "Semua syarat harus lolos bersama."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 76,
+            "hl": [
+              2,
+              3,
+              4
+            ],
+            "lines": [
+              "ang_s = request.form.get(\"angin\", \"\").strip().replace(\",\", \".\")",
+              "aqi = int(aqi_s); angin = float(ang_s)",
+              "if not (0 <= aqi <= 500) or not (0 <= angin <= 150):",
+              "    return None, \"AQI (0-500) dan Kecepatan angin (0-150) harus valid!\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Filter Berdasarkan Area Kampus",
+          "q": "Berbeda dari kasus #17/#22 yang memfilter status hasil, kasus #23 memfilter kolom `area` (`Gerbang Depan`, `Parkiran Motor`, `Taman Kampus`, `Area Bengkel`). Bagaimana cara kerjanya?",
+          "opts": [
+            "Tombol `url_for('index', filter='Parkiran Motor')` memicu `SELECT * FROM udara_iot WHERE area = ? ORDER BY id DESC`",
+            "Mencari lewat `WHERE status_udara = ?`",
+            "Menghapus sensor area lain",
+            "Mengubah nama node_sensor"
+          ],
+          "ans": 0,
+          "right": "`filter_col` bisa dipasang pada kolom kategori mana saja di database — di kasus IoT ini dipasangkan pada `area` sensor.",
+          "wrong": [
+            "",
+            "Di kasus #23 filter memakai kolom `area`.",
+            "Hanya menampilkan data area tersebut.",
+            "Tidak mengubah data."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 98,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "if flt in ('Gerbang Depan', 'Parkiran Motor', 'Taman Kampus', 'Area Bengkel'):",
+              "    rows = conn.execute(\"SELECT * FROM udara_iot WHERE area = ? ORDER BY id DESC\", (flt,)).fetchall()"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Ringkasan Area Kualitas Udara Berbahaya",
+          "q": "Angka statistik `'Area Kualitas Udara Berbahaya'` di `index()` dihitung melalui...",
+          "opts": [
+            "`SELECT COUNT(*) FROM udara_iot WHERE status_udara = 'Tidak Sehat (Bahaya)'`",
+            "`SELECT MAX(aqi) FROM udara_iot`",
+            "`SELECT SUM(angin) FROM udara_iot`",
+            "`SELECT COUNT(*) FROM udara_iot`"
+          ],
+          "ans": 0,
+          "right": "Menghitung jumlah pembacaan log sensor yang berstatus zona merah `'Tidak Sehat (Bahaya)'`.",
+          "wrong": [
+            "",
+            "Itu skor AQI tertinggi.",
+            "Itu total kecepatan angin.",
+            "Itu jumlah semua baris tanpa membedakan aman/bahaya."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 104,
+            "hl": [
+              1
+            ],
+            "lines": [
+              "ringkasan = conn.execute(\"SELECT COUNT(*) FROM udara_iot WHERE status_udara = 'Tidak Sehat (Bahaya)'\").fetchone()[0]"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Cek Kode Sensor Node Kosong",
+          "q": "Jika kolom `node_sensor` hanya diisi spasi kosong `'   '`, bagaimana baris kode menahannya?",
+          "opts": [
+            "`.strip()` mengubah `'   '` jadi string kosong `''`, lalu `if not node:` langsung return pesan error",
+            "SQLite menyimpannya sebagai `'NODE-0'`",
+            "Browser tidak mengizinkan spasi",
+            "Fungsi `evaluasi_aqi` yang menolak"
+          ],
+          "ans": 0,
+          "right": "Pola `.strip()` + `if not node:` adalah standar anti-kosong di setiap route form Flask.",
+          "wrong": [
+            "",
+            "Tidak ada nilai autofill SQLite.",
+            "Ketik spasi bisa lolos atribut HTML `required`, makanya wajib `.strip()` di Python!",
+            "Validasi berjalan sebelum `evaluasi_aqi`."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 74,
+            "hl": [
+              1,
+              2
+            ],
+            "lines": [
+              "node = request.form.get(\"node_sensor\", \"\").strip()",
+              "if not node: return None, \"Kode sensor node wajib diisi!\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Mencari Node atau Nama Area",
+          "q": "Operator mengetik `'NODE-04'` di kotak pencarian. Baris SQLite mana yang memproses pencarian tersebut?",
+          "opts": [
+            "`SELECT * FROM udara_iot WHERE node_sensor LIKE ? OR area LIKE ? ORDER BY id DESC`",
+            "`SELECT * FROM udara_iot WHERE area = ?`",
+            "`DELETE FROM udara_iot WHERE node_sensor = ?`",
+            "`UPDATE udara_iot SET area = ?`"
+          ],
+          "ans": 0,
+          "right": "Parameter `q` dikirim lewat `?q=NODE-04` dan dicari ke kolom `node_sensor` maupun `area` memakai `LIKE`.",
+          "wrong": [
+            "",
+            "Itu blok `filter` dropdown area.",
+            "Bukan hapus.",
+            "Bukan update."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 100,
+            "hl": [
+              2
+            ],
+            "lines": [
+              "elif q:",
+              "    rows = conn.execute(\"SELECT * FROM udara_iot WHERE node_sensor LIKE ? OR area LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Edit Angka AQI Memperbarui Status",
+          "q": "Saat petugas mengoreksi pembacaan AQI di `/edit/1` dari `180` menjadi `40`, status pada baris itu otomatis menjadi `'Udara Baik / Sehat'` karena...",
+          "opts": [
+            "`edit()` memanggil `proses_input()` yang mengeksekusi ulang `evaluasi_aqi(40, ...)` sebelum `UPDATE`",
+            "File `kualitas_udara.db` menghapus baris lama lalu buat baru",
+            "Jinja2 menghitung ulang di browser",
+            "CSS berubah warna tiap detik"
+          ],
+          "ans": 0,
+          "right": "Logika 3 tingkat selalu dipanggil ulang saat Edit disubmit sehingga database tetap sinkron.",
+          "wrong": [
+            "",
+            "Memakai `UPDATE ... WHERE id = ?`, ID tetap sama.",
+            "Jinja2 cuma menampilkan nilai dari SQLite.",
+            "CSS membaca class dari HTML hasil Jinja2."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 138,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "data, error = proses_input(existing=row)",
+              "conn.execute(\"UPDATE udara_iot SET node_sensor=?, area=?, aqi=?, angin=?, status_udara=?, warna=? WHERE id=?\", (*data, id))"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Mengurutkan Data Terbaru Paling Atas",
+          "q": "Kenapa di hampir semua query `SELECT` di `index()`, bagian akhirnya selalu diberi `ORDER BY id DESC`?",
+          "opts": [
+            "Supaya data pembacaan sensor terbaru yang barusan di-input langsung muncul di baris paling atas tabel!",
+            "Supaya data lama dihapus otomatis",
+            "Supaya angka AQI diurutkan dari terbesar",
+            "Karena SQLite melarang SELECT tanpa DESC"
+          ],
+          "ans": 0,
+          "right": "`id` bertambah otomatis (`1, 2, 3...`), sehingga mengurutkan `DESC` (besar ke kecil) otomatis menaruh data terbaru di baris ke-1.",
+          "wrong": [
+            "",
+            "Data lama tetap tersimpan di bawahnya.",
+            "Mengurutkan berdasarkan `id`, bukan `aqi`.",
+            "Tanpa `ORDER BY` pun boleh, tapi data baru nongkrong di paling bawah."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 103,
+            "hl": [
+              1
+            ],
+            "lines": [
+              "rows = conn.execute(\"SELECT * FROM udara_iot ORDER BY id DESC\").fetchall()"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Memeriksa Tipe Dropdown Area Sebelum Simpan",
+          "q": "Jika ada opsi area `'Gedung Pascasarjana'` dimasukkan lewat Inspect Element tetapi tidak ada di tuple validasi Python, apa yang terjadi?",
+          "opts": [
+            "Ditolak oleh `if area not in ('Gerbang Depan', 'Parkiran Motor', 'Taman Kampus', 'Area Bengkel'):` dengan pesan error!",
+            "Otomatis tersimpan ke database",
+            "Otomatis masuk filter Gerbang Depan",
+            "Server mati"
+          ],
+          "ans": 0,
+          "right": "Whitelist Python menjadi garis pertahanan terakhir terhadap manipulasi form HTML.",
+          "wrong": [
+            "",
+            "Server tetap menolak opsi di luar whitelist.",
+            "Tidak menebak area lain.",
+            "Server hanya me-render ulang form beserta pesan error."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 79,
+            "hl": [
+              1,
+              2
+            ],
+            "lines": [
+              "if area not in (\"Gerbang Depan\", \"Parkiran Motor\", \"Taman Kampus\", \"Area Bengkel\"):",
+              "    return None, \"Area kampus wajib dipilih!\""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "apotek",
+      "num": 24,
+      "badge": "KASUS #24 • FOLDER 24 (STOK & EXPIRED)",
+      "folderHint": "PERSIAPAN UCP 3/kumpulan studi kasus latihan ucp 3/24 Manajemen Stok Barang Apotek Klinik",
+      "title": "Manajemen Stok Obat Apotek Klinik",
+      "source": "Stok Barang Apotek Klinik",
+      "color": "#15803d",
+      "targetMin": 35,
+      "story": "Apotek klinik kampus memerlukan web Flask + SQLite untuk mencatat jumlah stok obat & alat medis serta sisa hari menuju kedaluwarsa, agar apoteker langsung melihat peringatan obat kritis yang stoknya menipis atau mendekati expired.",
+      "schema": "CREATE TABLE IF NOT EXISTS stok_obat (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    nama_obat TEXT NOT NULL,\n    kategori TEXT NOT NULL,\n    stok INTEGER NOT NULL,\n    sisa_hari INTEGER NOT NULL,\n    status_obat TEXT NOT NULL,\n    warna TEXT NOT NULL\n);",
+      "reqs": [
+        "1) Nama Obat, 2) Kategori ('Analgesik', 'Antibiotik', 'Vitamin', 'Alat Medis'),",
+        "3) Jumlah Stok (0-10000), 4) Sisa Hari Expired (0-1000) Rancang cek_status_obat(stok, sisa_hari) -> (status_obat, warna):",
+        "**Aturan:** 1. stok < 10 or sisa_hari <= 30 -> ('Kritis / Segera Restock', '#DC2626')",
+        "**Aturan:** 2. stok <= 30 or sisa_hari <= 90 -> ('Perlu Pantau', '#FACC15')",
+        "**Aturan:** 3. else -> ('Stok Aman', '#16A34A')",
+        "- Nama obat diisi; kategori dipilih; stok 0-10000 & sisa hari 0-1000 bulat.",
+        "- Tampilkan total item obat Kritis, Search nama/kategori (?q=...), Edit, & Hapus."
+      ],
+      "steps": [
+        "Tahap 1 — Buka folder `24 Manajemen Stok Barang Apotek Klinik`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `stok_obat`.",
+        "Tahap 2 — Buat fungsi logika bertingkat `def cek_status_obat(stok, sisa_hari):` yang mengembalikan tuple hasil klasifikasi & kode warna hex (`#DC2626`, `#FACC15`, `#16A34A`).",
+        "Tahap 3 — Tulis `proses_input(existing=None)` untuk validasi ketat semua input (kosong/angka/rentang/dropdown) sebelum menyentuh database.",
+        "Tahap 4 — Buat route `'/'` (tampil tabel + Search `?q=`) dan `'/add'` (`GET` & `POST` -> `INSERT` + `commit()` + `redirect`).",
+        "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, lalu uji input salah & benar di browser."
+      ],
+      "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"apotek_klinik.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS stok_obat (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            nama_obat TEXT NOT NULL,\n            kategori TEXT NOT NULL,\n            stok INTEGER NOT NULL,\n            sisa_hari INTEGER NOT NULL,\n            status_obat TEXT NOT NULL,\n            warna TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef cek_status_obat(stok, sisa_hari):\n    if stok < 10 or sisa_hari <= 30:\n        return \"Kritis / Segera Restock\", \"#DC2626\"\n    elif stok <= 30 or sisa_hari <= 90:\n        return \"Perlu Pantau\", \"#FACC15\"\n    else:\n        return \"Stok Aman\", \"#16A34A\"\n\n\ndef proses_input(existing=None):\n        nama_obat = request.form.get(\"nama_obat\", \"\").strip()\n        kategori = request.form.get(\"kategori\", \"\").strip()\n        stk_s = request.form.get(\"stok\", \"\").strip()\n        hr_s = request.form.get(\"sisa_hari\", \"\").strip()\n\n        if not nama_obat:\n            return None, \"Nama obat tidak boleh kosong!\"\n        if kategori not in (\"Analgesik\", \"Antibiotik\", \"Vitamin\", \"Alat Medis\"):\n            return None, \"Kategori obat wajib dipilih!\"\n        try:\n            stok = int(stk_s); sisa_hari = int(hr_s)\n            if not (0 <= stok <= 10000) or not (0 <= sisa_hari <= 1000):\n                return None, \"Stok (0-10000) dan Sisa hari (0-1000) harus valid!\"\n        except ValueError:\n            return None, \"Stok dan Sisa hari harus bilangan bulat!\"\n\n        status_obat, warna = cek_status_obat(stok, sisa_hari)\n        return (nama_obat, kategori, stok, sisa_hari, status_obat, warna), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    if q:\n        rows = conn.execute(\"SELECT * FROM stok_obat WHERE nama_obat LIKE ? OR kategori LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM stok_obat ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COUNT(*) FROM stok_obat WHERE status_obat = 'Kritis / Segera Restock'\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO stok_obat (nama_obat, kategori, stok, sisa_hari, status_obat, warna) VALUES (?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM stok_obat WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE stok_obat SET nama_obat = ?, kategori = ?, stok = ?, sisa_hari = ?, status_obat = ?, warna = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM stok_obat WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.nama_obat }}</td><td>{{ r.kategori }}</td><td>{{ r.stok }}</td><td>{{ r.sisa_hari }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.status_obat }}</span></td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"7\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Obat:</label>\n        <input type=\"text\" name=\"nama_obat\" value=\"{{ form.get('nama_obat', '') }}\" placeholder=\"Contoh: Paracetamol 500mg\" required>\n        <label>Kategori:</label>\n        <select name=\"kategori\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Analgesik\" {% if (form.get(\"kategori\")) == 'Analgesik' %}selected{% endif %}>Analgesik</option>\n            <option value=\"Antibiotik\" {% if (form.get(\"kategori\")) == 'Antibiotik' %}selected{% endif %}>Antibiotik</option>\n            <option value=\"Vitamin\" {% if (form.get(\"kategori\")) == 'Vitamin' %}selected{% endif %}>Vitamin</option>\n            <option value=\"Alat Medis\" {% if (form.get(\"kategori\")) == 'Alat Medis' %}selected{% endif %}>Alat Medis</option>\n        </select>\n        <label>Jumlah Stok (0-10000):</label>\n        <input type=\"number\" name=\"stok\" value=\"{{ form.get('stok', '') }}\" min=\"0\" max=\"10000\" required>\n        <label>Sisa Hari Expired (0-1000):</label>\n        <input type=\"number\" name=\"sisa_hari\" value=\"{{ form.get('sisa_hari', '') }}\" min=\"0\" max=\"1000\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>\n\n<!-- 3. Dropdown otomatis selected saat Edit (templates/edit.html) -->\n<select name=\"kategori\" required>\n            <option value=\"\">-- Pilih --</option>\n            <option value=\"Analgesik\" {% if (row.kategori) == 'Analgesik' %}selected{% endif %}>Analgesik</option>\n            <option value=\"Antibiotik\" {% if (row.kategori) == 'Antibiotik' %}selected{% endif %}>Antibiotik</option>\n            <option value=\"Vitamin\" {% if (row.kategori) == 'Vitamin' %}selected{% endif %}>Vitamin</option>\n            <option value=\"Alat Medis\" {% if (row.kategori) == 'Alat Medis' %}selected{% endif %}>Alat Medis</option>\n        </select>",
+      "quizzes": [
+        {
+          "stage": "Tahap 1 • Skema Inventaris Obat Apotek",
+          "q": "Dalam tabel `stok_obat` (`apotek_klinik.db`), ada 2 parameter angka penentu kritis: `stok` dan `sisa_hari` (menjelang expired). Apa tipe data SQLite kedua kolom tersebut?",
+          "opts": [
+            "`INTEGER NOT NULL` karena jumlah stok & sisa hari adalah bilangan bulat",
+            "`REAL` karena obat bisa setengah hari",
+            "`TEXT NOT NULL`",
+            "`BOOLEAN`"
+          ],
+          "ans": 0,
+          "right": "Jumlah stok kemasan maupun sisa hari menuju tanggal kadaluarsa disimpan sebagai bilangan bulat `INTEGER`.",
+          "wrong": [
+            "",
+            "Memakai satuan bulat box/strip dan hari.",
+            "Jika TEXT tidak bisa dibandingkan numerik tanpa cast.",
+            "Menyimpan jumlah angka."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 46,
+            "hl": [
+              3,
+              4
+            ],
+            "lines": [
+              "CREATE TABLE IF NOT EXISTS stok_obat (",
+              "    id INTEGER PRIMARY KEY AUTOINCREMENT, nama_obat TEXT NOT NULL,",
+              "    kategori TEXT NOT NULL, stok INTEGER NOT NULL, sisa_hari INTEGER NOT NULL,",
+              "    status_obat TEXT NOT NULL, warna TEXT NOT NULL )"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 2 • Kondisi Kritis (Stok Hampir Habis ATAU Dekat Expired)",
+          "q": "Obat `Paracetamol` masih punya `stok = 80` strip (banyak!), tetapi `sisa_hari = 20` hari lagi kadaluarsa. Status apa yang dikembalikan `cek_status_obat(stok, sisa_hari)`?",
+          "opts": [
+            "'Kritis / Segera Restock', '#DC2626'",
+            "'Perlu Pantau', '#FACC15'",
+            "'Stok Aman', '#16A34A'",
+            "Ditolak validasi"
+          ],
+          "ans": 0,
+          "right": "Cabang pertama `if stok < 10 or sisa_hari <= 30:` langsung bernilai True karena `20 <= 30`, meskipun stoknya masih 80!",
+          "wrong": [
+            "",
+            "Sisa hari <= 30 langsung berstatus Kritis Merah.",
+            "Tidak aman karena sebentar lagi expired.",
+            "80 dan 20 valid semua."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 62,
+            "hl": [
+              2
+            ],
+            "lines": [
+              "def cek_status_obat(stok, sisa_hari):",
+              "    if stok < 10 or sisa_hari <= 30: return \"Kritis / Segera Restock\", \"#DC2626\"",
+              "    elif stok <= 30 or sisa_hari <= 90: return \"Perlu Pantau\", \"#FACC15\"",
+              "    return \"Stok Aman\", \"#16A34A\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 2 • Uji Batas Kuning (Perlu Pantau)",
+          "q": "Obat `Amoxicillin` memiliki `stok = 25` dan `sisa_hari = 180` (6 bulan). Mengapa masuk `'Perlu Pantau'` (#FACC15)?",
+          "opts": [
+            "Stok `25 >= 10` dan `180 > 30` (lolos cabang 1), tetapi `25 <= 30` memenuhi syarat cabang 2 `elif`!",
+            "Karena `180 <= 90`",
+            "Karena semua antibiotik warna kuning",
+            "Karena stok > 20"
+          ],
+          "ans": 0,
+          "right": "Cabang 1 False (`25 >= 10` dan `180 > 30`), namun `stok <= 30` di `elif` True sehingga diberi label peringatan kuning.",
+          "wrong": [
+            "",
+            "180 > 90.",
+            "Tidak membedakan jenis nama obat di aturan ini.",
+            "Batasnya `<= 30`."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 63,
+            "hl": [
+              3
+            ],
+            "lines": [
+              "if stok < 10 or sisa_hari <= 30: return \"Kritis / Segera Restock\", \"#DC2626\"",
+              "elif stok <= 30 or sisa_hari <= 90: return \"Perlu Pantau\", \"#FACC15\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Validasi Stok & Sisa Hari Mulai dari 0",
+          "q": "Apoteker melaporkan stok obat yang habis (`stok = 0`) atau baru expired hari ini (`sisa_hari = 0`). Apakah `proses_input()` menerimanya?",
+          "opts": [
+            "Ya! Rentangnya `0 <= stok <= 10000` dan `0 <= sisa_hari <= 1000` — angka `0` diterima dan otomatis diberi status merah Kritis!",
+            "Ditolak karena stok 0 dilarang",
+            "Error DivisionByZero",
+            "Diubah menjadi stok = 1"
+          ],
+          "ans": 0,
+          "right": "Stok habis (`0`) adalah kondisi nyata paling penting di apotek untuk segera ditandai merah `'Kritis / Segera Restock'`!",
+          "wrong": [
+            "",
+            "Batas bawah `0 <=` sengaja mengizinkan 0.",
+            "Tidak ada operasi pembagian.",
+            "Data tetap 0."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 82,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "stok = int(st_s); sisa = int(exp_s)",
+              "if not (0 <= stok <= 10000) or not (0 <= sisa <= 1000):",
+              "    return None, \"Stok (0-10000) dan Sisa hari (0-1000) harus valid!\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Kategori Obat & Nama Wajib",
+          "q": "Mengapa di `add.html` dan `proses_input()`, kategori obat dibatasi dropdown (`Antibiotik`, `Analgesik`, `Vitamin`, `Alat Medis`)?",
+          "opts": [
+            "Supaya penulisan kategori rapi seragam (tidak muncul 'antibiotik' vs 'Antibiotik' vs 'Obat') sehingga pencarian `?q=` lebih akurat",
+            "Supaya apoteker tidak bisa edit data",
+            "Karena SQLite menolak string > 10 huruf",
+            "Agar `stok` selalu bernilai sama"
+          ],
+          "ans": 0,
+          "right": "Dropdown combobox menjaga konsistensi kategorisasi data di database relasional.",
+          "wrong": [
+            "",
+            "Tetap bebas di-edit lewat `/edit/<id>`.",
+            "SQLite bebas panjang teksnya.",
+            "Tidak memengaruhi angka stok."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 79,
+            "hl": [
+              1,
+              2
+            ],
+            "lines": [
+              "if kat not in (\"Antibiotik\", \"Analgesik\", \"Vitamin\", \"Alat Medis\"):",
+              "    return None, \"Kategori obat wajib dipilih!\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Ringkasan Obat Kritis",
+          "q": "Pada bagian atas halaman `'/'`, bagaimana jumlah obat merah `'Obat Kritis / Segera Restock'` dihitung?",
+          "opts": [
+            "`SELECT COUNT(*) FROM stok_obat WHERE status_obat = 'Kritis / Segera Restock'`",
+            "`SELECT SUM(stok) FROM stok_obat`",
+            "`SELECT MIN(sisa_hari) FROM stok_obat`",
+            "`SELECT COUNT(*) FROM stok_obat WHERE kategori = 'Vitamin'`"
+          ],
+          "ans": 0,
+          "right": "Menghitung berapa banyak item obat yang butuh perhatian mendesak dari tim farmasi klinik.",
+          "wrong": [
+            "",
+            "`SUM(stok)` menjumlah seluruh item fisik obat.",
+            "`MIN` hanya angka terkecil.",
+            "Mencakup semua kategori obat."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 101,
+            "hl": [
+              1
+            ],
+            "lines": [
+              "ringkasan = conn.execute(\"SELECT COUNT(*) FROM stok_obat WHERE status_obat = 'Kritis / Segera Restock'\").fetchone()[0]"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Pencarian Obat atau Kategori",
+          "q": "Saat apoteker mengetik `'Vitamin'` di kotak Cari, obat `'Vitamin C'` kategori `'Vitamin'` tampil. Query apa yang dipakai?",
+          "opts": [
+            "`SELECT * FROM stok_obat WHERE nama_obat LIKE ? OR kategori LIKE ? ORDER BY id DESC`",
+            "`SELECT * FROM stok_obat WHERE status_obat = ?`",
+            "`UPDATE stok_obat SET stok = ?`",
+            "`DELETE FROM stok_obat WHERE kategori = ?`"
+          ],
+          "ans": 0,
+          "right": "Klausa `WHERE nama_obat LIKE ? OR kategori LIKE ?` sekaligus mencocokkan nama obat maupun kategorinya.",
+          "wrong": [
+            "",
+            "Tidak ada filter tombol di kasus 24, memakai bar Search.",
+            "Tidak mengubah data.",
+            "Tidak menghapus data."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 97,
+            "hl": [
+              2
+            ],
+            "lines": [
+              "if q:",
+              "    rows = conn.execute(\"SELECT * FROM stok_obat WHERE nama_obat LIKE ? OR kategori LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Restock via Edit Langsung Ubah Badge Hijau",
+          "q": "Saat stok `Paracetamol` yang tadinya `5` (merah Kritis, sisa hari `200`) ditambah di `/edit/1` menjadi `50`, warna statusnya otomatis menjadi...",
+          "opts": [
+            "Hijau `'Stok Aman'` (`#16A34A`) karena `edit()` menjalankan ulang `cek_status_obat(50, 200)` sebelum `UPDATE`",
+            "Tetap merah sampai dihapus",
+            "Kuning `'Perlu Pantau'`",
+            "Error karena stok bertambah"
+          ],
+          "ans": 0,
+          "right": "`50` (> 30) dan `200` (> 90) otomatis jatuh ke cabang `else` `'Stok Aman'`!",
+          "wrong": [
+            "",
+            "Langsung diperbarui oleh `UPDATE`.",
+            "Batas kuning hanya `<= 30`.",
+            "Stok sampai 10.000 diperbolehkan."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 135,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "data, error = proses_input(existing=row)",
+              "conn.execute(\"UPDATE stok_obat SET nama_obat=?, kategori=?, stok=?, sisa_hari=?, status_obat=?, warna=? WHERE id=?\", (*data, id))"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Konfirmasi Hapus JavaScript di index.html",
+          "q": "Pada link tombol `Hapus` di `templates/index.html`, terdapat atribut `onclick=\"return confirm('Yakin hapus data ini?');\"`. Apa gunanya saat user menekan tombol 'Cancel'?",
+          "opts": [
+            "`confirm()` mengembalikan `false` sehingga browser membatalkan klik link dan route `/delete/<id>` tidak jadi dijalankan!",
+            "Browser tetap memanggil `/delete/<id>`",
+            "Membuat tabel terkunci selamanya",
+            "Mengirim request POST ke Flask"
+          ],
+          "ans": 0,
+          "right": "Pengaman UX sederhana di HTML: mencegah data terhapus tidak sengaja hanya karena salah klik.",
+          "wrong": [
+            "",
+            "Batal menuju href bila return false.",
+            "Hanya membatalkan 1 aksi klik itu.",
+            "Link `<a>` mengirim GET jika dikonfirmasi OK."
+          ],
+          "code": {
+            "file": "templates/index.html",
+            "start": 32,
+            "hl": [
+              1
+            ],
+            "lines": [
+              "<a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a>"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 1 • Mengapa connectdb() Selalu Memanggil conn.row_factory = sqlite3.Row",
+          "q": "Jika baris `conn.row_factory = sqlite3.Row` lupa ditulis pada `app.py` folder 24, error atau dampak apa yang muncul di `templates/index.html`?",
+          "opts": [
+            "Kolom `{{ r.nama_obat }}`, `{{ r.stok }}`, dll tampil kosong (atau error saat diakses pakai `row['nama_obat']`) karena SQLite hanya mengembalikan tuple angka `r[0], r[1]`!",
+            "Database tidak bisa dibuat",
+            "Port 5000 tertutup",
+            "Tombol Tambah hilang"
+          ],
+          "ans": 0,
+          "right": "`sqlite3.Row` wajib ada agar tiap kolom dapat dipanggil memakai nama kolom (`r.nama_obat`) dengan jelas.",
+          "wrong": [
+            "",
+            "`sqlite3.connect` tetap membuat DB.",
+            "Server Flask tetap jalan.",
+            "Form tetap tampil."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 39,
+            "hl": [
+              3
+            ],
+            "lines": [
+              "def connectdb():",
+              "    conn = sqlite3.connect(DB_NAME)",
+              "    conn.row_factory = sqlite3.Row",
+              "    return conn"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "kebugaran",
+      "num": 25,
+      "badge": "KASUS #25 • FOLDER 25 (TES FISIK & FILTER)",
+      "folderHint": "PERSIAPAN UCP 3/kumpulan studi kasus latihan ucp 3/25 Evaluasi Kebugaran dan Olahraga Mahasiswa",
+      "title": "Evaluasi Kebugaran & Tes Fisik Mahasiswa",
+      "source": "Evaluasi Kebugaran Mahasiswa",
+      "color": "#4338ca",
+      "targetMin": 35,
+      "story": "Unit kegiatan olahraga mahasiswa membangun web Flask + SQLite untuk mencatat hasil tes jasmani peserta (jarak lari, push-up 1 menit, detak nadi setelah lari), lalu menentukan predikat kebugaran bertingkat warna beserta filter status.",
+      "schema": "CREATE TABLE IF NOT EXISTS tes_fisik (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    nama TEXT NOT NULL,\n    nim TEXT NOT NULL,\n    lari_meter INTEGER NOT NULL,\n    pushup INTEGER NOT NULL,\n    detak_nadi INTEGER NOT NULL,\n    predikat TEXT NOT NULL,\n    warna TEXT NOT NULL\n);",
+      "reqs": [
+        "1) Nama (tanpa angka), 2) NIM (5-15 digit), 3) Jarak Lari Meter (100-10000),",
+        "4) Jumlah Push-Up 1 Menit (0-100), 5) Detak Nadi / Menit (40-220) Rancang nilai_kebugaran(lari, pushup, nadi) -> (predikat, warna):",
+        "**Aturan:** 1. lari < 1600 or pushup < 15 or nadi > 180 -> ('Kurang Bugar', '#DC2626')",
+        "**Aturan:** 2. lari < 2400 or pushup < 30 -> ('Cukup Bugar', '#FACC15')",
+        "**Aturan:** 3. else -> ('Sangat Bugar', '#16A34A')",
+        "- Nama tanpa angka; NIM digit 5-15; lari 100-10000, pushup 0-100, nadi 40-220.",
+        "- Sediakan tombol filter predikat (?filter=...), Search nama/NIM (?q=...), Edit, Hapus."
+      ],
+      "steps": [
+        "Tahap 1 — Buka folder `25 Evaluasi Kebugaran dan Olahraga Mahasiswa`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `tes_fisik`.",
+        "Tahap 2 — Buat fungsi logika bertingkat `def nilai_kebugaran(lari, pushup, nadi):` yang mengembalikan tuple hasil klasifikasi & kode warna hex (`#DC2626`, `#FACC15`, `#16A34A`).",
+        "Tahap 3 — Tulis `proses_input(existing=None)` untuk validasi ketat semua input (kosong/angka/rentang/dropdown) sebelum menyentuh database.",
+        "Tahap 4 — Buat route `'/'` (tampil tabel + Search `?q=` + Filter `?filter=`) dan `'/add'` (`GET` & `POST` -> `INSERT` + `commit()` + `redirect`).",
+        "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, lalu uji input salah & benar di browser."
+      ],
+      "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"kebugaran.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS tes_fisik (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            nama TEXT NOT NULL,\n            nim TEXT NOT NULL,\n            lari_meter INTEGER NOT NULL,\n            pushup INTEGER NOT NULL,\n            detak_nadi INTEGER NOT NULL,\n            predikat TEXT NOT NULL,\n            warna TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef nilai_kebugaran(lari, pushup, nadi):\n    if lari < 1600 or pushup < 15 or nadi > 180:\n        return \"Kurang Bugar\", \"#DC2626\"\n    elif lari < 2400 or pushup < 30:\n        return \"Cukup Bugar\", \"#FACC15\"\n    else:\n        return \"Sangat Bugar\", \"#16A34A\"\n\n\ndef proses_input(existing=None):\n        nama = request.form.get(\"nama\", \"\").strip()\n        nim = request.form.get(\"nim\", \"\").strip()\n        lari_s = request.form.get(\"lari_meter\", \"\").strip()\n        push_s = request.form.get(\"pushup\", \"\").strip()\n        nadi_s = request.form.get(\"detak_nadi\", \"\").strip()\n\n        if not nama or any(c.isdigit() for c in nama):\n            return None, \"Nama tidak boleh kosong atau berisi angka!\"\n        if not nim.isdigit() or not (5 <= len(nim) <= 15):\n            return None, \"NIM wajib berupa angka 5 - 15 digit!\"\n        try:\n            lari_meter = int(lari_s); pushup = int(push_s); detak_nadi = int(nadi_s)\n            if not (100 <= lari_meter <= 10000) or not (0 <= pushup <= 100) or not (40 <= detak_nadi <= 220):\n                return None, \"Lari (100-10000), push-up (0-100), dan nadi (40-220) harus valid!\"\n        except ValueError:\n            return None, \"Lari, push-up, dan detak nadi harus bilangan bulat!\"\n\n        predikat, warna = nilai_kebugaran(lari_meter, pushup, detak_nadi)\n        return (nama, nim, lari_meter, pushup, detak_nadi, predikat, warna), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    conn = connectdb()\n\n    flt = request.args.get(\"filter\", \"\").strip()\n    if flt in ('Kurang Bugar', 'Cukup Bugar', 'Sangat Bugar'):\n        rows = conn.execute(\"SELECT * FROM tes_fisik WHERE predikat = ? ORDER BY id DESC\", (flt,)).fetchall()\n    elif q:\n        rows = conn.execute(\"SELECT * FROM tes_fisik WHERE nama LIKE ? OR nim LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM tes_fisik ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COUNT(*) FROM tes_fisik WHERE predikat = 'Sangat Bugar'\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan, flt=flt)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO tes_fisik (nama, nim, lari_meter, pushup, detak_nadi, predikat, warna) VALUES (?, ?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM tes_fisik WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE tes_fisik SET nama = ?, nim = ?, lari_meter = ?, pushup = ?, detak_nadi = ?, predikat = ?, warna = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM tes_fisik WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.nama }}</td><td>{{ r.nim }}</td><td>{{ r.lari_meter }}</td><td>{{ r.pushup }}</td><td>{{ r.detak_nadi }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.predikat }}</span></td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"8\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Nama Mahasiswa:</label>\n        <input type=\"text\" name=\"nama\" value=\"{{ form.get('nama', '') }}\" placeholder=\"Tanpa angka\" required>\n        <label>NIM:</label>\n        <input type=\"text\" name=\"nim\" value=\"{{ form.get('nim', '') }}\" placeholder=\"5-15 digit angka\" required>\n        <label>Jarak Lari (m, 100-10000):</label>\n        <input type=\"number\" name=\"lari_meter\" value=\"{{ form.get('lari_meter', '') }}\" min=\"100\" max=\"10000\" required>\n        <label>Push-up 1 Mnt (0-100):</label>\n        <input type=\"number\" name=\"pushup\" value=\"{{ form.get('pushup', '') }}\" min=\"0\" max=\"100\" required>\n        <label>Detak Nadi (40-220):</label>\n        <input type=\"number\" name=\"detak_nadi\" value=\"{{ form.get('detak_nadi', '') }}\" min=\"40\" max=\"220\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>",
+      "quizzes": [
+        {
+          "stage": "Tahap 1 • Skema Tes Kebugaran Mahasiswa",
+          "q": "Tabel `tes_fisik` (`kebugaran.db`) menyimpan identitas (`nama`, `nim`) dan 3 indikator kebugaran (`lari_meter`, `pushup`, `detak_nadi`). Apa kolom luaran hasil perhitungannya?",
+          "opts": [
+            "`predikat` dan `warna`",
+            "`total` dan `status`",
+            "`bmi` dan `kategori`",
+            "`sks` dan `ipk`"
+          ],
+          "ans": 0,
+          "right": "Setiap tabel memakai nama kolom luaran spesifik sesuai topik kasusnya — pada kasus #25 bernama `predikat` dan `warna`.",
+          "wrong": [
+            "",
+            "Itu di kasus kasir/tagihan.",
+            "Itu di kasus Posyandu.",
+            "Itu bukan kolom kebugaran."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 50,
+            "hl": [
+              4
+            ],
+            "lines": [
+              "    lari_meter INTEGER NOT NULL, pushup INTEGER NOT NULL, detak_nadi INTEGER NOT NULL,",
+              "    predikat TEXT NOT NULL, warna TEXT NOT NULL )"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 2 • Evaluasi 3 Indikator Fisik Sekaligus",
+          "q": "Seorang mahasiswa kuat lari `2600` m (jauh) dan push-up `35` kali (banyak), tetapi detak nadinya melonjak berbahaya ke `nadi = 190` bpm (> 180). Apa hasil `nilai_kebugaran(2600, 35, 190)`?",
+          "opts": [
+            "'Kurang Bugar', '#DC2626'",
+            "'Cukup Bugar', '#FACC15'",
+            "'Sangat Bugar', '#16A34A'",
+            "Ditolak validasi"
+          ],
+          "ans": 0,
+          "right": "Cabang pertama memakai `or nadi > 180` (`190 > 180` True)! Demi keselamatan fisik, detak nadi terlalu tinggi langsung menandai `'Kurang Bugar'` merah.",
+          "wrong": [
+            "",
+            "Syarat `nadi > 180` langsung menangkap di `if` pertama.",
+            "Tidak bugar karena detak jantung over-limit.",
+            "190 masuk rentang valid 40-220."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 63,
+            "hl": [
+              2
+            ],
+            "lines": [
+              "def nilai_kebugaran(lari, pushup, nadi):",
+              "    if lari < 1600 or pushup < 15 or nadi > 180: return \"Kurang Bugar\", \"#DC2626\"",
+              "    elif lari < 2400 or pushup < 30: return \"Cukup Bugar\", \"#FACC15\"",
+              "    return \"Sangat Bugar\", \"#16A34A\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 2 • Syarat Mendapat Predikat 'Sangat Bugar'",
+          "q": "Berapa minimal nilai agar mahasiswa lolos mendapat predikat hijau `'Sangat Bugar'` (`#16A34A`)?",
+          "opts": [
+            "Lari `>= 2400` meter, Push-up `>= 30` kali, DAN detak nadi `<= 180` bpm (tidak memicu cabang 1 maupun 2)",
+            "Cukup lari >= 1600 meter saja",
+            "Asal push-up = 15",
+            "Detak nadi >= 180"
+          ],
+          "ans": 0,
+          "right": "Supaya jatuh ke `else`, semua syarat cabang 1 (`< 1600`, `< 15`, `> 180`) dan cabang 2 (`< 2400`, `< 30`) harus bernilai False!",
+          "wrong": [
+            "",
+            "Lari 1600 masuk Cukup Bugar (< 2400).",
+            "15 masih < 30.",
+            "Nadi > 180 langsung merah."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 64,
+            "hl": [
+              4
+            ],
+            "lines": [
+              "if lari < 1600 or pushup < 15 or nadi > 180: return \"Kurang Bugar\", \"#DC2626\"",
+              "elif lari < 2400 or pushup < 30: return \"Cukup Bugar\", \"#FACC15\"",
+              "return \"Sangat Bugar\", \"#16A34A\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Validasi NIM Wajib 5-15 Digit",
+          "q": "Mengapa validasi menulis `if not nim.isdigit() or not (5 <= len(nim) <= 15):` bukan sekadar `if not nim:`?",
+          "opts": [
+            "Karena NIM mahasiswa seharusnya angka murni (bukan huruf/simbol) dengan panjang wajar 5–15 digit, bukan `'1'` atau `'abc'`",
+            "Supaya NIM selalu disimpan menjadi integer tanpa angka 0 di depan",
+            "Agar nama boleh diisi angka",
+            "Untuk menghitung rata-rata NIM"
+          ],
+          "ans": 0,
+          "right": "Menyimpan NIM sebagai teks + memvalidasi `.isdigit()` menjaga nol di depan (`012345`) tidak hilang, sekaligus menolak huruf.",
+          "wrong": [
+            "",
+            "NIM disimpan sebagai `TEXT` agar nol di awal aman.",
+            "Nama tetap dicek bebas angka.",
+            "NIM adalah identitas."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 81,
+            "hl": [
+              1,
+              2
+            ],
+            "lines": [
+              "if not nim.isdigit() or not (5 <= len(nim) <= 15):",
+              "    return None, \"NIM wajib berupa angka 5 - 15 digit!\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Validasi 3 Angka Bulat Tes Fisik",
+          "q": "Pelatih mengisi `detak_nadi = '25'` (< 40) atau `lari_meter = '50'` (< 100). Apa pesan error yang muncul?",
+          "opts": [
+            "'Lari (100-10000), push-up (0-100), dan nadi (40-220) harus valid!' dan penyimpanan dihentikan",
+            "Disimpan dengan predikat Kurang Bugar",
+            "Nadi dinaikkan jadi 40 otomatis",
+            "Database error"
+          ],
+          "ans": 0,
+          "right": "Batas rentang realistis medis menghentikan salah ketik angka di luar batas sebelum masuk SQLite.",
+          "wrong": [
+            "",
+            "Validasi berjalan sebelum `nilai_kebugaran`.",
+            "Tidak mengubah input user.",
+            "Ditolak bersih di Python."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 84,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "lari = int(l_s); pushup = int(p_s); nadi = int(n_s)",
+              "if not (100 <= lari <= 10000) or not (0 <= pushup <= 100) or not (40 <= nadi <= 220):",
+              "    return None, \"Lari (100-10000), push-up (0-100), dan nadi (40-220) harus valid!\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Filter Predikat Kebugaran",
+          "q": "Pada `index()`, saat memilih tombol filter `'Sangat Bugar'`, URL `?filter=Sangat+Bugar` memicu query...",
+          "opts": [
+            "`SELECT * FROM tes_fisik WHERE predikat = ? ORDER BY id DESC`",
+            "`SELECT * FROM tes_fisik WHERE nama LIKE ? OR nim LIKE ?`",
+            "`SELECT COUNT(*) FROM tes_fisik`",
+            "`DELETE FROM tes_fisik WHERE predikat = ?`"
+          ],
+          "ans": 0,
+          "right": "Mengambil hanya mahasiswa yang memiliki kolom `predikat` tepat sama dengan nilai filter terpilih.",
+          "wrong": [
+            "",
+            "Itu query untuk bar pencarian `?q=`.",
+            "Itu untuk statistik jumlah di box atas.",
+            "Filter tidak pernah menghapus data."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 100,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "if flt in ('Kurang Bugar', 'Cukup Bugar', 'Sangat Bugar'):",
+              "    rows = conn.execute(\"SELECT * FROM tes_fisik WHERE predikat = ? ORDER BY id DESC\", (flt,)).fetchall()"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Ringkasan Mahasiswa Sangat Bugar",
+          "q": "Query `SELECT COUNT(*) FROM tes_fisik WHERE predikat = 'Sangat Bugar'` pada `index()` bertujuan untuk...",
+          "opts": [
+            "Menampilkan berapa jumlah mahasiswa yang sudah mencapai predikat hijau `'Sangat Bugar'` di bagian ringkasan",
+            "Menjumlahkan total jarak lari",
+            "Mengambil nama mahasiswa paling bugar",
+            "Mengurutkan tabel dari bugar ke kurang"
+          ],
+          "ans": 0,
+          "right": "Memberi angka ringkasan cepat kepada dosen/konselor olahraga tepat di atas tabel.",
+          "wrong": [
+            "",
+            "Itu `SUM(lari_meter)`.",
+            "Itu `SELECT nama ... LIMIT 1`.",
+            "Urutan tabel tetap berdasarkan `id DESC`."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 106,
+            "hl": [
+              1
+            ],
+            "lines": [
+              "ringkasan = conn.execute(\"SELECT COUNT(*) FROM tes_fisik WHERE predikat = 'Sangat Bugar'\").fetchone()[0]"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Pencarian Mahasiswa Berdasarkan Nama / NIM",
+          "q": "Jika pelatih mengetik `'2024014'` di kotak Search, mahasiswa bersangkutan tetap ketemu meski itu NIM (bukan nama) karena...",
+          "opts": [
+            "Query pencarian memeriksa `WHERE nama LIKE ? OR nim LIKE ?`",
+            "NIM disimpan di kolom nama",
+            "Filter `predikat` membaca NIM",
+            "SQLite mencari ke seluruh tabel di disk"
+          ],
+          "ans": 0,
+          "right": "Operator `OR nim LIKE ?` membuat bar Search berguna baik saat mencari nama maupun saat mencari potongan NIM.",
+          "wrong": [
+            "",
+            "NIM punya kolomnya sendiri (`nim`).",
+            "Filter memeriksa `predikat`.",
+            "Hanya memeriksa kolom yang disebut di query."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 102,
+            "hl": [
+              2
+            ],
+            "lines": [
+              "elif q:",
+              "    rows = conn.execute(\"SELECT * FROM tes_fisik WHERE nama LIKE ? OR nim LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Edit Tes Ulang Meningkatkan Predikat",
+          "q": "Mahasiswa melakukan tes ulang dan nilainya di-update lewat `/edit/1` dari lari `1500` ke `2500` (pushup `35`, nadi `140`). Predikatnya berubah ke `'Sangat Bugar'` karena...",
+          "opts": [
+            "Route `/edit/<id>` memanggil ulang `proses_input()` sehingga `nilai_kebugaran()` dievaluasi ulang sebelum `UPDATE`",
+            "Tombol Hapus ditekan otomatis",
+            "Browser mengganti warna di local storage",
+            "Nilai lama diabaikan HTML"
+          ],
+          "ans": 0,
+          "right": "Satu sumber kebenaran: fungsi `proses_input()` menjalankan validasi + hitung klasifikasi yang identik di `/add` maupun `/edit`.",
+          "wrong": [
+            "",
+            "Hanya `UPDATE`, tanpa `DELETE`.",
+            "Semua disimpan di SQLite.",
+            "Saat Edit GET awal, nilai lama ditampilkan dari DB via `row`."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 139,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "data, error = proses_input(existing=row)",
+              "conn.execute(\"UPDATE tes_fisik SET nama=?, nim=?, lari_meter=?, pushup=?, detak_nadi=?, predikat=?, warna=? WHERE id=?\", (*data, id))"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Mengembalikan Status Aktif Filter atau Reset",
+          "q": "Ketika pelatih selesai memfilter `'Kurang Bugar'` dan ingin melihat semua mahasiswa lagi, tombol `'Semua'` mengarah ke `{{ url_for('index') }}`. Apa nilai `flt` dan `q` saat URL `'/'` dibuka?",
+          "opts": [
+            "Keduanya string kosong `''`, sehingga `index()` masuk cabang `else` menjalankan `SELECT * FROM tes_fisik ORDER BY id DESC`",
+            "Keduanya None yang memicu error",
+            "Tetap memfilter 'Kurang Bugar'",
+            "Menampilkan tabel kosong"
+          ],
+          "ans": 0,
+          "right": "`request.args.get('filter', '')` mengembalikan default `''` ketika parameter URL tidak ada, sehingga cabang `else` menampilkan semua baris.",
+          "wrong": [
+            "",
+            "Argumen ke-2 `''` menjaga nilai default aman agar tidak None.",
+            "Parameter `filter` sudah hilang dari URL.",
+            "Seluruh baris di DB ditampilkan."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 102,
+            "hl": [
+              3,
+              4
+            ],
+            "lines": [
+              "    elif q:",
+              "        rows = conn.execute(...).fetchall()",
+              "    else:",
+              "        rows = conn.execute(\"SELECT * FROM tes_fisik ORDER BY id DESC\").fetchall()"
             ]
           }
         }
@@ -6157,15 +9509,15 @@ window.MP_UCP3_DATA = {
     },
     {
       "stage": "Logika & Warna",
-      "q": "Penguji menunjuk `index.html` baris `style='background:{{ r.warna }};...'` dan bertanya: **'Bagaimana caranya warna badge tabel bisa otomatis berubah merah/kuning/hijau tanpa bikin 3 kelas CSS?'**",
+      "q": "Penguji menunjuk `index.html` baris class `.badge-red` / `.badge-yellow` / `.badge-green` dan bertanya: **'Bagaimana caranya warna badge tabel bisa otomatis berubah merah/kuning/hijau saat tampil?'**",
       "opts": [
-        "Kode warna hex (`#DC2626` dll) ikut disimpan ke kolom `warna` di SQLite, lalu langsung ditempel Jinja2 `{{ r.warna }}` ke CSS `background:`!",
+        "Kode warna hex (`#DC2626` dll) ikut disimpan di kolom `warna` SQLite, lalu Jinja2 di `index.html` memetakan ke class CSS `.badge-red`, `.badge-yellow`, atau `.badge-green` (bersih tanpa garis merah VS Code!)",
         "Browser menebak warna dari panjang nama mahasiswa",
         "Flask mengedit file `style.css` tiap ada data masuk",
         "SQLite punya warna bawaan merah-kuning-hijau"
       ],
       "ans": 0,
-      "right": "Jawab ke penguji: *'Fungsi aturan ngembaliin kode hex warna -> ikut saya simpan di kolom `warna` DB -> pas tampil di HTML tinggal tempel pakai `{{ r.warna }}` ke inline CSS `background:`.'*",
+      "right": "Jawab ke penguji: *'Fungsi aturan ngembaliin kode hex warna -> ikut saya simpan di kolom `warna` DB -> pas tampil di HTML dicek Jinja2 untuk memilih class CSS `.badge-red`/`.badge-yellow`/`.badge-green`.'*",
       "wrong": [
         "",
         "Tidak menebak dari panjang teks.",
@@ -6179,7 +9531,7 @@ window.MP_UCP3_DATA = {
           1
         ],
         "lines": [
-          "<td><span class='badge' style='background:{{ r.warna }};color:{% if r.warna == \"#FACC15\" %}#000{% else %}#fff{% endif %};'>{{ r.hasil }}</span></td>"
+          "<td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.hasil }}</span></td>"
         ]
       }
     },
@@ -6247,29 +9599,31 @@ window.MP_UCP3_DATA = {
     },
     {
       "stage": "Logika & Warna",
-      "q": "Penguji menunjuk kondisi `color:{% if r.warna == '#FACC15' %}#000{% else %}#fff{% endif %}` dan nanya: **'Kenapa ribet-ribet dikasih `if` di situ?'**",
+      "q": "Penguji menunjuk rule CSS `.badge-yellow { background: #FACC15; color: #000; }` dan nanya: **'Kenapa cuma kuning yang `color: #000` sedangkan merah dan hijau `#fff`?'**",
       "opts": [
-        "Biar khusus badge warna kuning (`#FACC15`) tulisannya hitam (`#000`) supaya gampang kebaca, sedangkan merah & hijau tulisannya putih (`#fff`)",
+        "Biar khusus badge warna kuning (`#FACC15`) tulisannya hitam (`#000`) supaya tajam terbaca, sedangkan merah & hijau tulisannya putih (`#fff`)",
         "Supaya badge kuning hilang dari tabel",
         "Untuk membedakan halaman Add dan Edit",
         "Karena `#FACC15` itu kode warna hitam"
       ],
       "ans": 0,
-      "right": "Jawab ke penguji: *'Soal kontras mata Pak/Bu — teks putih di atas kuning terang itu silau nggak kebaca, jadi dibikin hitam khusus pas warnanya `#FACC15`.'*",
+      "right": "Jawab ke penguji: *'Soal kontras mata Pak/Bu — teks putih di atas kuning terang itu silau nggak kebaca, jadi dibikin hitam khusus di class `.badge-yellow`.'*",
       "wrong": [
         "",
         "Badge kuning tetap muncul tajam.",
-        "Itu hanya di tabel `index.html`.",
+        "Itu hanya di tabel `index.html` via `style.css`.",
         "`#FACC15` adalah warna kuning."
       ],
       "code": {
-        "file": "templates/index.html",
-        "start": 27,
+        "file": "static/style.css",
+        "start": 96,
         "hl": [
-          1
+          2
         ],
         "lines": [
-          "<span class='badge' style='background:{{ r.warna }};color:{% if r.warna == \"#FACC15\" %}#000{% else %}#fff{% endif %};'>{{ r.hasil }}</span>"
+          ".badge-red { background: #DC2626; color: #fff; }",
+          ".badge-yellow { background: #FACC15; color: #000; }",
+          ".badge-green { background: #16A34A; color: #fff; }"
         ]
       }
     },

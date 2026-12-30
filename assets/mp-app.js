@@ -288,7 +288,7 @@
   };
 
   window.mpResetAll = function () {
-    if (!confirm("Reset semua checklist, 95 quiz, dan status interview UCP 3?")) return;
+    if (!confirm("Reset semua checklist, seluruh quiz, dan status interview UCP 3?")) return;
     state = { checks: {}, quiz: {}, intDone: {} };
     saveState(state);
     renderPage();
@@ -396,7 +396,7 @@
         ${roadHtml}
       </div>
 
-      <div class="section-kicker">Peta ${M.cases.length} Studi Kasus (01–15, Sinkron dengan Folder Latihan VS Code)</div>
+      <div class="section-kicker">Peta ${M.cases.length} Studi Kasus (01–${M.cases.length}, Sinkron dengan Folder Latihan VS Code)</div>
       <div class="tile-grid">${tiles}</div>
     `;
   }
@@ -511,7 +511,7 @@
     `;
   }
 
-  // ==================== 3. 15 STUDI KASUS & 165 QUIZ ====================
+  // ==================== 3. 25 STUDI KASUS & 265 QUIZ ====================
   const _uP = new URLSearchParams(window.location.search);
   let curCaseId = _uP.get("case") || "klinik";
   if (curCaseId !== "mix" && !M.cases.some(c => c.id === curCaseId)) curCaseId = "klinik";

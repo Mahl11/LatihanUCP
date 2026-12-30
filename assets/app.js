@@ -900,14 +900,14 @@
           <div>
             <div class="tile-top" style="margin-bottom:10px;">
               <span class="tile-badge" style="background:#1d4ed8;">UCP 3 • BESOK UJIAN</span>
-              <span class="tile-score" style="color:#1d4ed8;">Quiz ${mpAnsweredQuiz}/165 • Wawancara ${mpIntOk}/25</span>
+              <span class="tile-score" style="color:#1d4ed8;">Quiz ${mpAnsweredQuiz}/265 • Wawancara ${mpIntOk}/25</span>
             </div>
             <h2 style="margin:0 0 6px;font-size:20px;color:#0f172a;">💻 Pemrograman Multiplatform</h2>
-            <p class="tile-hint" style="font-size:13.5px;line-height:1.5;">15 Studi Kasus Lengkap (Folder 01–15 VS Code), Refresh Dasar Analogi Simpel, 165 Soal Kode Real, &amp; 25 Quiz Wawancara VS Code.</p>
+            <p class="tile-hint" style="font-size:13.5px;line-height:1.5;">25 Studi Kasus Lengkap (Folder 01–25 VS Code), Refresh Dasar Analogi Simpel, 265 Soal Kode Real, &amp; 25 Quiz Wawancara VS Code.</p>
           </div>
           <div class="portal-meta">
-            <span class="stat-chip">🗂️ 15 Studi Kasus</span>
-            <span class="stat-chip">🧩 165 Quiz Kode</span>
+            <span class="stat-chip">🗂️ 25 Studi Kasus</span>
+            <span class="stat-chip">🧩 265 Quiz Kode</span>
             <span class="stat-chip">🎤 25 Quiz Wawancara</span>
           </div>
           <div class="tile-cta" style="color:#1d4ed8;font-size:14px;"><span>Masuk Belajar Multiplatform UCP 3</span><span>→</span></div>
