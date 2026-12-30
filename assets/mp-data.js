@@ -2,7 +2,7 @@ window.MP_UCP3_DATA = {
   "nav": [
     {
       "id": "mp-home",
-      "label": "🏠 Hub 25 Kasus",
+      "label": "🏠 Hub 26 Kasus",
       "href": "multiplatform.html"
     },
     {
@@ -12,7 +12,7 @@ window.MP_UCP3_DATA = {
     },
     {
       "id": "mp-kasus",
-      "label": "💻 25 Kasus + Quiz",
+      "label": "💻 26 Kasus + Quiz",
       "href": "multiplatform-kasus.html"
     },
     {
@@ -71,7 +71,7 @@ window.MP_UCP3_DATA = {
         },
         {
           "id": "c6",
-          "text": "Kerjakan `10 Quiz Kode` pada Kasus #01 (Klinik) & Kasus #03 (Beasiswa Filter)."
+          "text": "Kerjakan `10 Quiz Kode` pada Kasus #01 (Klinik), #03 (Beasiswa), & #26 (Soal Asli KRS TI)."
         }
       ]
     },
@@ -112,7 +112,7 @@ window.MP_UCP3_DATA = {
       "items": [
         {
           "id": "c11",
-          "text": "Kejar target `>= 210/265` Quiz Kode + `>= 22/25` Quiz Wawancara VS Code."
+          "text": "Kejar target `>= 220/275` Quiz Kode + `>= 22/25` Quiz Wawancara VS Code."
         },
         {
           "id": "c12",
@@ -9155,6 +9155,352 @@ window.MP_UCP3_DATA = {
               "        rows = conn.execute(...).fetchall()",
               "    else:",
               "        rows = conn.execute(\"SELECT * FROM tes_fisik ORDER BY id DESC\").fetchall()"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "krs",
+      "num": 26,
+      "badge": "KASUS #26 • FOLDER 26 (SOAL ASLI UCP DULU)",
+      "folderHint": "PERSIAPAN UCP 3/kumpulan studi kasus latihan ucp 3/26 Sistem KRS Program Studi TI",
+      "title": "Sistem KRS Program Studi Teknologi Informasi",
+      "source": "Soal Asli UCP (Sistem KRS TI)",
+      "color": "#1d4ed8",
+      "targetMin": 45,
+      "story": "SOAL ASLI UCP DULU (KASUS #26): SISTEM KRS PROGRAM STUDI TEKNOLOGI INFORMASI Yogi adalah karyawan Program Studi Teknologi Informasi. Yogi diminta membuat project Sistem KRS dengan database lokal SQLite dan antarmuka Flask CRUD (Ref NIM: 20240140118).",
+      "schema": "CREATE TABLE IF NOT EXISTS krs_matkul (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    mata_kuliah TEXT NOT NULL,\n    dosen TEXT NOT NULL,\n    sks INTEGER NOT NULL,\n    semester INTEGER NOT NULL,\n    beban TEXT NOT NULL,\n    warna TEXT NOT NULL\n);",
+      "reqs": [
+        "1) Primary Key otomatis (id INTEGER PRIMARY KEY AUTOINCREMENT)",
+        "2) Mata Kuliah, Dosen Pengampu (tanpa angka), Jumlah SKS (1-6), Semester (1-8) Rancang klasifikasi_beban(sks, semester) -> (beban, warna):",
+        "**Aturan:** 1. sks >= 4 -> ('Matkul Inti / Berat', '#DC2626'), 2. sks == 3 -> ('Matkul Reguler', '#FACC15'), 3. else -> ('Matkul Ringan', '#16A34A').",
+        "- Mata kuliah & dosen wajib diisi (tanpa angka di nama dosen); SKS 1-6; Semester 1-8.",
+        "- Kode lama gagal karena mencampur Flask + Tkinter, beda DB (`books.db` vs `krs_project.db`), beda tabel (`mahasiswa` vs `students`), koma gantung di SQL, dan `except nama:`.",
+        "- Tampilkan semua daftar mata kuliah + Total SKS + Search `?q=` + Filter `?filter=`.",
+        "- Tambah data baru -> setelah simpan munculkan pemberitahuan (`notif`) bahwa data berhasil disimpan.",
+        "- Ubah data (`/edit/<id>`) -> tampilkan data lama dulu di form sebelum diubah, lalu sediakan konfirmasi berubah atau batal berubah (`Batal Ubah`).",
+        "- Hapus data (`/delete/<id>`) -> wajib menyetujui kesepakatan sistem (`confirm()`); jika Cancel, otomatis batal menghapus."
+      ],
+      "steps": [
+        "Tahap 1 — Buka folder `26 Sistem KRS Program Studi TI`, tulis `connectdb()` (pakai `sqlite3.Row`) & `init_db()` untuk tabel `krs_matkul`.",
+        "Tahap 2 — Buat fungsi logika bertingkat `def klasifikasi_beban(sks, semester):` yang mengembalikan tuple hasil klasifikasi & kode warna hex (`#DC2626`, `#FACC15`, `#16A34A`).",
+        "Tahap 3 — Tulis `proses_input(existing=None)` untuk validasi ketat semua input (kosong/angka/rentang/dropdown) sebelum menyentuh database.",
+        "Tahap 4 — Buat route `'/'` (tampil tabel + Search `?q=` + Filter `?filter=`) dan `'/add'` (`GET` & `POST` -> `INSERT` + `commit()` + `redirect`).",
+        "Tahap 5 — Lengkapi `'/edit/<int:id>'` (hitung ulang aturan saat update!), `'/delete/<int:id>'`, lalu uji input salah & benar di browser."
+      ],
+      "appPy": "import os\nimport sqlite3\nfrom flask import Flask, render_template, request, redirect, url_for\n\napp = Flask(__name__)\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nDB_NAME = os.path.join(BASE_DIR, \"krs_prodi.db\")\n\n\ndef connectdb():\n    conn = sqlite3.connect(DB_NAME)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n\ndef init_db():\n    conn = connectdb()\n    conn.execute('''\n        CREATE TABLE IF NOT EXISTS krs_matkul (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            mata_kuliah TEXT NOT NULL,\n            dosen TEXT NOT NULL,\n            sks INTEGER NOT NULL,\n            semester INTEGER NOT NULL,\n            beban TEXT NOT NULL,\n            warna TEXT NOT NULL\n        )\n    ''')\n    conn.commit()\n    conn.close()\n\n\ndef klasifikasi_beban(sks, semester):\n    if sks >= 4:\n        return \"Matkul Inti / Berat\", \"#DC2626\"\n    elif sks == 3:\n        return \"Matkul Reguler\", \"#FACC15\"\n    else:\n        return \"Matkul Ringan\", \"#16A34A\"\n\n\ndef proses_input(existing=None):\n        matkul = request.form.get(\"mata_kuliah\", \"\").strip()\n        dosen = request.form.get(\"dosen\", \"\").strip()\n        sks_s = request.form.get(\"sks\", \"\").strip()\n        sem_s = request.form.get(\"semester\", \"\").strip()\n\n        if not matkul or not dosen or any(c.isdigit() for c in dosen):\n            return None, \"Mata Kuliah dan Nama Dosen (tanpa angka) wajib diisi!\"\n        try:\n            sks = int(sks_s)\n            semester = int(sem_s)\n            if not (1 <= sks <= 6) or not (1 <= semester <= 8):\n                return None, \"Jumlah SKS harus 1 - 6 dan Semester mata kuliah harus 1 - 8!\"\n        except ValueError:\n            return None, \"Jumlah SKS dan Semester wajib berupa bilangan bulat!\"\n\n        beban, warna = klasifikasi_beban(sks, semester)\n        return (matkul, dosen, sks, semester, beban, warna), None\n\n\n@app.route(\"/\")\ndef index():\n    q = request.args.get(\"q\", \"\").strip()\n    notif = request.args.get(\"notif\", \"\").strip()\n    conn = connectdb()\n\n    flt = request.args.get(\"filter\", \"\").strip()\n    if flt in ('Matkul Inti / Berat', 'Matkul Reguler', 'Matkul Ringan'):\n        rows = conn.execute(\"SELECT * FROM krs_matkul WHERE beban = ? ORDER BY id DESC\", (flt,)).fetchall()\n    elif q:\n        rows = conn.execute(\"SELECT * FROM krs_matkul WHERE mata_kuliah LIKE ? OR dosen LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()\n    else:\n        rows = conn.execute(\"SELECT * FROM krs_matkul ORDER BY id DESC\").fetchall()\n    ringkasan = conn.execute(\"SELECT COALESCE(SUM(sks), 0) FROM krs_matkul\").fetchone()[0]\n    conn.close()\n    return render_template(\"index.html\", rows=rows, q=q, ringkasan=ringkasan, flt=flt, notif=notif)\n\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        data, error = proses_input()\n        if error:\n            return render_template(\"add.html\", error=error, form=request.form)\n        conn = connectdb()\n        conn.execute(\n            \"INSERT INTO krs_matkul (mata_kuliah, dosen, sks, semester, beban, warna) VALUES (?, ?, ?, ?, ?, ?)\",\n            data,\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\", notif=\"Data mata kuliah berhasil disimpan ke database!\"))\n    return render_template(\"add.html\", form={})\n\n\n@app.route(\"/edit/<int:id>\", methods=[\"GET\", \"POST\"])\ndef edit(id):\n    conn = connectdb()\n    row = conn.execute(\"SELECT * FROM krs_matkul WHERE id = ?\", (id,)).fetchone()\n    if not row:\n        conn.close()\n        return \"Data tidak ditemukan\", 404\n\n    if request.method == \"POST\":\n        data, error = proses_input(existing=row)\n        if error:\n            conn.close()\n            return render_template(\"edit.html\", row=row, error=error)\n        conn.execute(\n            \"UPDATE krs_matkul SET mata_kuliah = ?, dosen = ?, sks = ?, semester = ?, beban = ?, warna = ? WHERE id = ?\",\n            (*data, id),\n        )\n        conn.commit()\n        conn.close()\n        return redirect(url_for(\"index\", notif=\"Data mata kuliah berhasil diperbarui!\"))\n\n    conn.close()\n    return render_template(\"edit.html\", row=row)\n\n\n@app.route(\"/delete/<int:id>\")\ndef delete(id):\n    conn = connectdb()\n    conn.execute(\"DELETE FROM krs_matkul WHERE id = ?\", (id,))\n    conn.commit()\n    conn.close()\n    return redirect(url_for(\"index\", notif=\"Data mata kuliah berhasil dihapus!\"))\n\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
+      "htmlCode": "<!-- 1. Looping tabel & badge warna (templates/index.html) -->\n<tbody>\n            {% for r in rows %}\n            <tr>\n                <td>{{ r.id }}</td><td>{{ r.mata_kuliah }}</td><td>{{ r.dosen }}</td><td>{{ r.sks }}</td><td>{{ r.semester }}</td><td><span class=\"badge {% if r.warna == '#DC2626' %}badge-red{% elif r.warna == '#FACC15' %}badge-yellow{% else %}badge-green{% endif %}\">{{ r.beban }}</span></td><td><div class=\"aksi-group\"><a href=\"{{ url_for('edit', id=r.id) }}\" class='btn'>Edit</a> <a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a></div></td>\n            </tr>\n            {% else %}\n            <tr>\n                <td colspan=\"7\" class=\"empty-row\">Belum ada data tersimpan.</td>\n            </tr>\n            {% endfor %}\n        </tbody>\n\n<!-- 2. Form input (templates/add.html) -->\n<form method=\"post\" class=\"form\">\n        <label>Mata Kuliah:</label>\n        <input type=\"text\" name=\"mata_kuliah\" value=\"{{ form.get('mata_kuliah', '') }}\" placeholder=\"Contoh: Pemrograman Multiplatform\" required>\n        <label>Dosen Pengampu:</label>\n        <input type=\"text\" name=\"dosen\" value=\"{{ form.get('dosen', '') }}\" placeholder=\"Contoh: Bapak Asroni\" required>\n        <label>Jumlah SKS (1-6):</label>\n        <input type=\"number\" name=\"sks\" value=\"{{ form.get('sks', '') }}\" min=\"1\" max=\"6\" required>\n        <label>Semester Matkul (1-8):</label>\n        <input type=\"number\" name=\"semester\" value=\"{{ form.get('semester', '') }}\" min=\"1\" max=\"8\" required>\n        <div class=\"form-actions\">\n            <button type=\"submit\" class=\"btn primary\">Proses & Simpan</button>\n            <a href=\"{{ url_for('index') }}\" class=\"btn\">Kembali</a>\n        </div>\n    </form>",
+      "quizzes": [
+        {
+          "stage": "Tahap 1 • Kenapa Kode Lama Campur Flask + Tkinter Gagal?",
+          "q": "Di soal KRS asli sebelumnya, muncul error karena `app.run(...)` dan `dataKRS().mainloop()` digabung serta file DB beda (`books.db` vs `krs_project.db`). Bagaimana struktur yang benar?",
+          "opts": [
+            "Pisahkan jadi aplikasi web murni Flask + SQLite dengan 1 database `krs_prodi.db`, 1 tabel `krs_matkul`, dan 1 `app.run()` saja!",
+            "Panggil Tkinter di dalam HTML Jinja2",
+            "Pakai 2 database berbeda untuk INSERT dan SELECT",
+            "Menulis koma di akhir kolom SQL sebelum `)`"
+          ],
+          "ans": 0,
+          "right": "Di UCP 3 kita membuat Web App murni dengan Flask + SQLite (`connectdb()` -> `krs_prodi.db`), bukan Tkinter GUI, dan tabel `CREATE TABLE` tidak boleh ada koma sebelum tanda `)`!",
+          "wrong": [
+            "",
+            "Tkinter hanya untuk aplikasi desktop UCP 2.",
+            "Jika INSERT dan SELECT beda tabel/DB, data tidak pernah muncul di layar!",
+            "Koma berlebih sebelum `)` bikin `sqlite3.OperationalError: near ')': syntax error`."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 40,
+            "hl": [
+              2,
+              3,
+              5
+            ],
+            "lines": [
+              "BASE_DIR = os.path.dirname(os.path.abspath(__file__))",
+              "DB_NAME = os.path.join(BASE_DIR, \"krs_prodi.db\")",
+              "def init_db():",
+              "    conn.execute('''CREATE TABLE IF NOT EXISTS krs_matkul (",
+              "        id INTEGER PRIMARY KEY AUTOINCREMENT, mata_kuliah TEXT NOT NULL, ... )''')"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 1 • Primary Key Otomatis & Kolom Wajib KRS",
+          "q": "Sesuai ketentuan soal Yogi (Karyawan Prodi TI), database lokal harus membuat primary key otomatis beserta mata kuliah, dosen pengampu, jumlah SKS, dan semester. Mana baris kolom yang benar?",
+          "opts": [
+            "`id INTEGER PRIMARY KEY AUTOINCREMENT, mata_kuliah TEXT NOT NULL, dosen TEXT NOT NULL, sks INTEGER NOT NULL, semester INTEGER NOT NULL`",
+            "`id TEXT, semester INTEGER,` (ada koma gantung)",
+            "`SELECT ID FROM students`",
+            "`nim INTEGER` saja tanpa matkul dan SKS"
+          ],
+          "ans": 0,
+          "right": "`INTEGER PRIMARY KEY AUTOINCREMENT` otomatis membuat ID `1, 2, 3...`, sementara `mata_kuliah`, `dosen`, `sks`, `semester` menyimpan seluruh rincian KRS matkul.",
+          "wrong": [
+            "",
+            "Koma di akhir kolom SQL langsung error syntax!",
+            "Nama tabelnya `krs_matkul`, harus konsisten.",
+            "Soal KRS Prodi meminta matkul, dosen, SKS, dan semester matkul."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 46,
+            "hl": [
+              2,
+              3,
+              4
+            ],
+            "lines": [
+              "CREATE TABLE IF NOT EXISTS krs_matkul (",
+              "    id INTEGER PRIMARY KEY AUTOINCREMENT,",
+              "    mata_kuliah TEXT NOT NULL, dosen TEXT NOT NULL,",
+              "    sks INTEGER NOT NULL, semester INTEGER NOT NULL, ... )"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 2 • Klasifikasi Beban SKS Mata Kuliah",
+          "q": "Jika mahasiswa mengambil mata kuliah `'Pemrograman Multiplatform'` dengan `sks = 4` dan `semester = 5`, apa kembalian fungsi `klasifikasi_beban(sks, semester)`?",
+          "opts": [
+            "'Matkul Inti / Berat', '#DC2626'",
+            "'Matkul Reguler', '#FACC15'",
+            "'Matkul Ringan', '#16A34A'",
+            "Ditolak validasi"
+          ],
+          "ans": 0,
+          "right": "Syarat `if sks >= 4:` langsung True -> badge merah `'Matkul Inti / Berat'`!",
+          "wrong": [
+            "",
+            "SKS = 3 baru Matkul Reguler.",
+            "SKS <= 2 baru Matkul Ringan.",
+            "4 masuk rentang SKS 1-6."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 58,
+            "hl": [
+              2
+            ],
+            "lines": [
+              "def klasifikasi_beban(sks, semester):",
+              "    if sks >= 4: return \"Matkul Inti / Berat\", \"#DC2626\"",
+              "    elif sks == 3: return \"Matkul Reguler\", \"#FACC15\"",
+              "    return \"Matkul Ringan\", \"#16A34A\""
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 3 • Mengganti 'except nama:' yang Salah di Kode Lama",
+          "q": "Pada kode lama tertulis `except nama:` saat validasi, padahal itu error Python (`TypeError`). Penulisan validasi SKS `1-6`, Semester `1-8`, & dosen tanpa angka yang benar adalah...",
+          "opts": [
+            "Gunakan `except ValueError:` untuk menangkap angka tidak valid, cek `any(c.isdigit() for c in dosen)`, lalu cek `1 <= sks <= 6` dan `1 <= semester <= 8`",
+            "Pakai `except nama:` agar error hilang",
+            "Izinkan SKS = 0 atau semester = 20 masuk database",
+            "Matikan server saat user salah ketik"
+          ],
+          "ans": 0,
+          "right": "`except` hanya boleh menangkap class Exception seperti `ValueError`, bukan variabel string `nama`!",
+          "wrong": [
+            "",
+            "`except nama:` memicu crash di Python.",
+            "SKS harus 1-6 dan semester matkul 1-8.",
+            "Server cukup me-return pesan error ke form."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 71,
+            "hl": [
+              1,
+              4,
+              5
+            ],
+            "lines": [
+              "if not matkul or not dosen or any(c.isdigit() for c in dosen):",
+              "    return None, \"Mata Kuliah dan Nama Dosen (tanpa angka) wajib diisi!\"",
+              "try:",
+              "    sks = int(sks_s); semester = int(sem_s)",
+              "    if not (1 <= sks <= 6) or not (1 <= semester <= 8): ...",
+              "except ValueError: ..."
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Munculkan Pemberitahuan Setelah Data Disimpan",
+          "q": "Ketentuan soal KRS mewajibkan: *'ketika selesai menambahkan data akan memunculkan pemberitahuan bahwa data telah disimpan'*. Bagaimana cara `add()` dan `index()` melakukannya?",
+          "opts": [
+            "`add()` memanggil `redirect(url_for('index', notif='Data mata kuliah berhasil disimpan ke database!'))`, lalu `index.html` menampilkannya di `{% if notif %}<div class='notif'>{{ notif }}</div>{% endif %}`!",
+            "Memanggil `msg.showinfo()` Tkinter dari Flask server",
+            "Menampilkan kotak error merah",
+            "Mengubah warna tabel jadi hitam"
+          ],
+          "ans": 0,
+          "right": "Di web Flask, kirim parameter `?notif=...` lewat `url_for('index', notif=...)` setelah `conn.commit()`, lalu tangkap `request.args.get('notif', '')` di `index()` untuk dicetak di banner `.notif`!",
+          "wrong": [
+            "",
+            "`tkinter.messagebox` hanya muncul di layar laptop lokal server dan bikin browser macet!",
+            "Kotak error hanya untuk kegagalan validasi.",
+            "Pemberitahuan memakai banner `.notif` hijau."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 112,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "conn.commit(); conn.close()",
+              "return redirect(url_for(\"index\", notif=\"Data mata kuliah berhasil disimpan ke database!\"))"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Ringkasan Total SKS Terdaftar (COALESCE SUM)",
+          "q": "Pada banner biru ringkasan atas halaman utama KRS, tertulis `'Total SKS Terdaftar'`. Query SQL yang tepat untuk menjumlahkan seluruh SKS mata kuliah adalah...",
+          "opts": [
+            "`SELECT COALESCE(SUM(sks), 0) FROM krs_matkul`",
+            "`SELECT COUNT(*) FROM krs_matkul`",
+            "`SELECT SUM(semester) FROM krs_matkul`",
+            "`SELECT MAX(sks) FROM krs_matkul`"
+          ],
+          "ans": 0,
+          "right": "`SUM(sks)` menjumlahkan total SKS dari semua mata kuliah yang terdaftar, dan `COALESCE(..., 0)` menjaga hasilnya tetap `0` bila tabel masih kosong.",
+          "wrong": [
+            "",
+            "`COUNT(*)` cuma menghitung jumlah matkul, bukan jumlah total SKS.",
+            "Yang dijumlahkan adalah SKS, bukan semester.",
+            "`MAX(sks)` hanya mencari SKS tertinggi."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 96,
+            "hl": [
+              1
+            ],
+            "lines": [
+              "ringkasan = conn.execute(\"SELECT COALESCE(SUM(sks), 0) FROM krs_matkul\").fetchone()[0]"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Pastikan Data Lama Terlihat Sebelum Diubah di Edit",
+          "q": "Soal mensyaratkan: *'ketika ingin mengubah data pastikan data yg ingin diubah harus bisa terlihat terlebih dahulu sebelum diubah ke data yg baru'*. Bagaimana `edit.html` menampilkan data lama?",
+          "opts": [
+            "Mengisi atribut `value=\"{{ row.mata_kuliah }}\"`, `value=\"{{ row.dosen }}\"`, `value=\"{{ row.sks }}\"`, `value=\"{{ row.semester }}\"` dari query `SELECT * FROM krs_matkul WHERE id = ?`",
+            "Menyembunyikan input dan langsung UPDATE kosong",
+            "Menampilkan tabel kosong saja",
+            "Mengambil dari halaman add.html"
+          ],
+          "ans": 0,
+          "right": "Saat `GET /edit/<id>` dibuka, Flask mengambil 1 baris `row = conn.execute(...).fetchone()` dan mengirimnya ke `edit.html` agar nilai lama tampil jelas di kolom form!",
+          "wrong": [
+            "",
+            "User tidak tahu data yang sedang di-edit kalau value-nya kosong.",
+            "Memakai form `edit.html` dengan value terisi.",
+            "`add.html` selalu kosong untuk tambah baru."
+          ],
+          "code": {
+            "file": "templates/edit.html",
+            "start": 13,
+            "hl": [
+              2,
+              4
+            ],
+            "lines": [
+              "<label>Mata Kuliah:</label>",
+              "<input type=\"text\" name=\"mata_kuliah\" value=\"{{ row.mata_kuliah }}\" required>",
+              "<label>Jumlah SKS (1-6):</label>",
+              "<input type=\"number\" name=\"sks\" value=\"{{ row.sks }}\" min=\"1\" max=\"6\" required>"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Pilihan Berubah atau Batal Berubah Setelah Edit",
+          "q": "Bagaimana `templates/edit.html` memenuhi syarat *'setelah melakukan perubahan data akan berubah atau batal berubah'*?",
+          "opts": [
+            "Tombol `Simpan Perubahan` diberi `onclick=\"return confirm('Yakin ingin mengubah data ini?');\"` DAN tersedia link `Batal Ubah` menuju `url_for('index', notif='Perubahan data dibatalkan.')`",
+            "Hanya ada tombol Tambah Data saja",
+            "Setiap klik Edit langsung menghapus data",
+            "Browser menutup jendela otomatis"
+          ],
+          "ans": 0,
+          "right": "User bisa membatalkan perubahan baik lewat tombol Cancel di dialog konfirmasi maupun mengklik tombol `Batal Ubah` sehingga database aman tidak terubah!",
+          "wrong": [
+            "",
+            "Itu halaman `/add`.",
+            "Edit memakai `UPDATE`, bukan `DELETE`.",
+            "Kembali ke daftar tabel `'/'` dengan notifikasi batal."
+          ],
+          "code": {
+            "file": "templates/edit.html",
+            "start": 22,
+            "hl": [
+              2,
+              3
+            ],
+            "lines": [
+              "<div class=\"form-actions\">",
+              "    <button type=\"submit\" class=\"btn primary\" onclick=\"return confirm('Yakin ingin mengubah data ini?');\">Simpan Perubahan</button>",
+              "    <a href=\"{{ url_for('index', notif='Perubahan data dibatalkan.') }}\" class=\"btn\">Batal Ubah</a>",
+              "</div>"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 5 • Hapus Wajib Setuju Kesepakatan Sistem",
+          "q": "Soal menyebut: *'sistem dapat menghapus data dgn catatan harus menyetujui kesepakatan dari sistem dan jika tidak maka otomatis membatalkan penghapusan'*. Baris mana di `index.html` yang mengerjakannya?",
+          "opts": [
+            "Atribut `onclick=\"return confirm('Yakin hapus data ini?');\"` pada link tombol Hapus — jika pilih Cancel, `confirm()` return `false` dan link `/delete/<id>` batal jalan!",
+            "Hapus semua baris saat diklik tanpa konfirmasi",
+            "Memakai CSS `.danger` untuk membatalkan klik",
+            "Route `/delete/<id>` menghapus tabel"
+          ],
+          "ans": 0,
+          "right": "Ketika dialog `confirm(...)` muncul dan user klik Cancel/Batal, nilai balik `false` membatalkan navigasi `<a href=...>` sehingga SQLite tidak tersentuh!",
+          "wrong": [
+            "",
+            "Wajib pakai dialog kesepakatan `confirm()`.",
+            "Class `.danger` hanya warna merah tombol.",
+            "Route `/delete/<id>` hanya menghapus 1 ID terpilih setelah user klik OK."
+          ],
+          "code": {
+            "file": "templates/index.html",
+            "start": 38,
+            "hl": [
+              1
+            ],
+            "lines": [
+              "<a href=\"{{ url_for('delete', id=r.id) }}\" class='btn danger' onclick=\"return confirm('Yakin hapus data ini?');\">Hapus</a>"
+            ]
+          }
+        },
+        {
+          "stage": "Tahap 4 • Pencarian Matkul atau Dosen di Daftar KRS",
+          "q": "Karyawan Prodi TI mengetik `'Asroni'` di kotak Cari. Mengapa mata kuliah yang diampu dosen tersebut langsung tampil meski user mencari nama dosennya?",
+          "opts": [
+            "Karena query pencarian memeriksa kedua kolom: `WHERE mata_kuliah LIKE ? OR dosen LIKE ?` dengan parameter `(f'%{q}%', f'%{q}%')`",
+            "Karena `filter` menyaring nama dosen",
+            "Karena `COALESCE(SUM(sks), 0)` menyaring teks",
+            "Karena `ORDER BY id DESC` mencari dosen"
+          ],
+          "ans": 0,
+          "right": "Klausa `OR dosen LIKE ?` memastikan satu kotak Search cukup untuk mencari baik berdasarkan nama mata kuliah maupun nama dosen pengampunya!",
+          "wrong": [
+            "",
+            "Tombol filter di kasus KRS menyaring `beban` SKS.",
+            "Ringkasan hanya menghitung total SKS.",
+            "`ORDER BY` hanya mengurutkan data terbaru di atas."
+          ],
+          "code": {
+            "file": "app.py",
+            "start": 92,
+            "hl": [
+              2
+            ],
+            "lines": [
+              "elif q:",
+              "    rows = conn.execute(\"SELECT * FROM krs_matkul WHERE mata_kuliah LIKE ? OR dosen LIKE ? ORDER BY id DESC\", (f\"%{q}%\", f\"%{q}%\")).fetchall()"
             ]
           }
         }

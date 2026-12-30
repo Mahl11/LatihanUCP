@@ -511,7 +511,7 @@
     `;
   }
 
-  // ==================== 3. 25 STUDI KASUS & 265 QUIZ ====================
+  // ==================== 3. 26 STUDI KASUS & 275 QUIZ ====================
   const _uP = new URLSearchParams(window.location.search);
   let curCaseId = _uP.get("case") || "klinik";
   if (curCaseId !== "mix" && !M.cases.some(c => c.id === curCaseId)) curCaseId = "klinik";
